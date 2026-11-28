@@ -1103,6 +1103,7 @@ ITEMS[345]={n:'Name tag',kind:'nametag',p:'tag',pal:{a:'#d8c8a0',b:'#6a5a40',c:'
 food(346,'Raw octopus','octo',{a:'#d87a9a',b:'#a04a6a',c:'#ffd0e0'},2);food(347,'Cooked octopus','octo',{a:'#b86040',b:'#7a3a20',c:'#f0b080'},6,2);
 mat(348,'Ink sac','dust',{a:'#1a1a22',b:'#000000',c:'#4a4a5a'});
 ITEMS[349]={n:'Fishing net',kind:'net',p:'net',pal:{a:'#d8d0b8',b:'#7a6a4a'},dur:40,max:1};
+ITEMS[401]={n:'Mace',kind:'sword',mace:1,p:'mace',pal:{a:'#5a5a62',b:'#6a4a2a',c:'#a8a8b0'},dmg:6,dur:500,max:1};
 ITEMS[393]={n:'Turtle shell',kind:'armor',slot:0,tier:TIERS.length-1,def:2,turtle:1,p:'helmet',pal:{a:'#4a9a3a',b:'#2a5a24',c:'#a8e070'},dur:275,max:1};
 ITEMS[350]={n:'Carved pumpkin',kind:'armor',slot:0,tier:5,def:0,p:'pumpkin',pal:{a:'#e88c20',b:'#a05a10',c:'#ffd040'},max:1};
 ITEMS[351]={n:'Snowball',kind:'snowball',p:'snowball',pal:{a:'#f4f8fc',b:'#c8d4e0',c:'#ffffff'},max:16};
@@ -1160,7 +1161,7 @@ ITEMS[259]={n:'Mop',kind:'mop',p:'mop',pal:{a:'#e0ddd2',b:'#8a6034',c:'#a8a59a'}
 ITEMS[260]={n:'Broom',kind:'broom',p:'broom',pal:{a:'#d8b850',b:'#7a5a32',c:'#c83a3a'},max:1};
 ITEMS[253]={n:'Void pearl',kind:'pearl',p:'pearl',pal:{a:'#1f8a7a',b:'#0e3a40',c:'#8af5de'},max:16};
 const RC=(out,n,p,k)=>RECIPES.push({out,n,p,k}),RS=(out,n,s)=>RECIPES.push({out,n,s});
-RS(7,4,[5]);RS(40,4,[18]);RS(1177,4,[1175]);RS(1180,4,[1178]);RS(1256,4,[1254]);RS(1263,4,[1261]);RS(130,1,[1258,1258]);
+RS(7,4,[5]);RS(40,4,[18]);RS(1177,4,[1175]);RS(1180,4,[1178]);RS(1256,4,[1254]);RS(1263,4,[1261]);RC(401,1,['B','S'],{B:32,S:130});RS(130,1,[1258,1258]);
 for(const sid in STAIRV){const st=STAIRV[sid];if(+sid!==st[0])continue;const mat=STAIR_MATS.find(m=>BL[st[0]].n===m[1]+' stairs')[0],mi=mat<100?mat:1000+mat;RC(1000+st[0],4,['P..','PP.','PPP'],{P:mi});}
 for(const sl in SLABOF){const mat=SLABOF[sl];RC(1000+(+sl),6,['PPP'],{P:mat<100?mat:1000+mat});}
 RS(251,2,[250]);RC(271,3,['G.G','.G.'],{G:16});RC(1133,1,['S.S','.S.','S.S'],{S:162});RC(279,6,['III','RRR'],{I:133,R:179});RC(263,3,['PP','PP','PP'],{P:'planks'});RC(270,2,['SS.','SL.','..S'],{S:162,L:136});RC(268,3,['PSP','PSP'],{P:'planks',S:130});RC(269,1,['SPS','SPS'],{S:130,P:'planks'});RC(265,16,['I.I','ISI','I.I'],{I:133,S:130});RC(266,6,['G.G','GSG','GRG'],{G:134,S:130,R:179});RC(264,1,['I.I','III'],{I:133});RC(365,1,['ENE','NWN','ENE'],{E:353,N:290,W:303});RC(376,1,['NDN','GWT','NDN'],{N:290,D:34,G:358,W:303,T:304});RC(366,1,['DED','GWG','DTD'],{D:34,E:354,G:358,W:303,T:304});RC(364,1,['P.P','PPP'],{P:'planks'});RC(267,1,['S','C'],{S:130,C:'stone'});RS(262,2,[172,131]);RC(1114,1,['GSG','SGS','GSG'],{G:262,S:4});RS(261,1,[253,251]);RC(259,1,['..S','.S.','W..'],{S:130,W:'wool'});RC(260,1,['..S','.S.','H..'],{S:130,H:161});
@@ -1265,6 +1266,7 @@ star:["...c....","...a....","..aaa...","caaaaac.","..aaa...",".a...a..","a.....a
 bubble:["..bbbb..",".bccaab.","bcaaaaab","baaaaaab","baaaaaab","baaaaaab",".baaaab.","..bbbb.."],
 pick:["caaaaac.","a..b..a.","...b....","...b....","...b....","...b....","...b....","........"],
 axe:["..caab..",".caaab..",".aaa.b..","..a..b..",".....b..",".....b..",".....b..","........"],
+mace:["..aaaa..",".acaaca.",".aaaaaa.",".acaaca.","..aaaa..","...bb...","...bb...","...bb..."],
 shovel:["...ca...","..caaa..","..aaaa..","...aa...","...bb...","...b....","...b....","..bbb..."],
 stick:[".......b","......b.",".....b..","....b...","...b....","..b.....",".b......","b......."],
 coal:["........","..bbb...",".baaab..","baacaab.","baaaab..",".bbab...","..bb....","........"],
@@ -4629,7 +4631,7 @@ function boxHits(x,y,z,w,h){for(let by=Math.floor(y);by<=Math.floor(y+h-1e-4);by
   if(FENCE_TALL){const fy=Math.floor(y)-1;for(let bz=Math.floor(z-w);bz<=Math.floor(z+w-1e-4);bz++)for(let bx=Math.floor(x-w);bx<=Math.floor(x+w-1e-4);bx++){const v=get(bx,fy,bz);if(v===FENCE||v===GATEC)return true;}}return false;}
 function inWeb(e){for(let x=Math.floor(e.x-e.w);x<=Math.floor(e.x+e.w);x++)for(let z=Math.floor(e.z-e.w);z<=Math.floor(e.z+e.w);z++)for(let y=Math.floor(e.y);y<=Math.floor(e.y+e.h);y++)if(get(x,y,z)===COBWEB)return true;return false;}
 function moveEntity(e,dt){FENCE_TALL=e!==P;e.webbed=inWeb(e);const ub=get(Math.floor(e.x),Math.floor(e.y-.08),Math.floor(e.z)),cd=CONVDIR[ub];
-  e.sf=ub===SOULSAND&&!(e.T&&e.T.lavaWalk)&&!(e===P&&P.riding)?.42:ub===HONEY?.35:1;e.under=ub;e.cvx=cd&&e.vy<=.5?cd[0]*2.4:0;e.cvz=cd&&e.vy<=.5?cd[1]*2.4:0;
+  e.sf=ub===SOULSAND&&e===P&&!P.riding&&lvlOf(armor[3],'soul')?1.25+.1*lvlOf(armor[3],'soul'):ub===SOULSAND&&!(e.T&&e.T.lavaWalk)&&!(e===P&&P.riding)?.42:ub===HONEY?.35:1;e.under=ub;e.cvx=cd&&e.vy<=.5?cd[0]*2.4:0;e.cvz=cd&&e.vy<=.5?cd[1]*2.4:0;
   if(e.webbed){e.vy=Math.max(-1.3,Math.min(e.vy,1.3));if(e===P)P.peak=P.y;}try{moveEntity2(e,dt);}finally{FENCE_TALL=true;}}
 function landTop(e,o){let best=null;for(let by=Math.floor(e.y);by<=Math.floor(o);by++)for(let bz=Math.floor(e.z-e.w);bz<=Math.floor(e.z+e.w-1e-4);bz++)for(let bx=Math.floor(e.x-e.w);bx<=Math.floor(e.x+e.w-1e-4);bx++){
     const v=get(bx,by,bz);if(!SOLID[v])continue;const sb=SHAPEBOX[v];if(!sb){const t=by+1;if(t<=o+1e-6&&(best==null||t>best))best=t;continue;}
@@ -4812,8 +4814,9 @@ function updateArrows(dt){for(let i=arrows.length-1;i>=0;i--){const a=arrows[i];
     if(a.owner==='player'&&!a.pearl&&MP.others.size){let hitP=null;for(const[id,o]of MP.others){if(o.dim!==dim||o.dead)continue;if(Math.abs(a.x-o.x)<.4&&Math.abs(a.z-o.z)<.4&&a.y>o.y&&a.y<o.y+1.85){hitP=id;break;}}
       if(hitP){const o=MP.others.get(hitP);if(o.oh===SHIELD&&!o.gm&&facingFrom(o.x-a.vx,o.z-a.vz,o.yaw,o.x,o.z)){sfx('clang');burst(a.x,a.y,a.z,[.9,.9,.95],6);flash((o.n||'They')+' blocked your arrow with a shield');killArrow(i);gone=2;break;}
         mpHit(hitP,a.dmg,'Shot by '+charCfg.name);killArrow(i);gone=2;break;}}
-    for(const m of mobs){if(m===a.owner||m.dying||P.riding===m&&a.owner==='player')continue;if(a.owner&&a.owner.T&&a.owner.T.friendly&&(m.T.villager||m.T.golem||m.T.soldier||m.tame||m.jailed))continue;if(a.owner&&a.owner.arena&&!m.arena)continue;
-      if(Math.abs(a.x-m.x)<m.w+.1&&Math.abs(a.z-m.z)<m.w+.1&&a.y>m.y&&a.y<m.y+m.h){if(a.boom&&m!==a.owner){projHit(a,m);killArrow(i);gone=2;break;}if(a.fire&&m.T.fireproof)continue;if(a.pearl){projHit(a,m);killArrow(i);gone=2;break;}hurtMob(m,a.dmg,a.owner==='player'?'player':a.owner);if(a.fire)m.fireT=4;else if(a.owner!=='player')dropItem(171,1,m.x,m.y+.6,m.z);killArrow(i);gone=2;break;}}}
+    for(const m of mobs){if(m===a.owner||m.dying||P.riding===m&&a.owner==='player'||a.hitSet&&a.hitSet.has(m))continue;if(a.owner&&a.owner.T&&a.owner.T.friendly&&(m.T.villager||m.T.golem||m.T.soldier||m.tame||m.jailed))continue;if(a.owner&&a.owner.arena&&!m.arena)continue;
+      if(Math.abs(a.x-m.x)<m.w+.1&&Math.abs(a.z-m.z)<m.w+.1&&a.y>m.y&&a.y<m.y+m.h){if(a.boom&&m!==a.owner){projHit(a,m);killArrow(i);gone=2;break;}if(a.fire&&m.T.fireproof)continue;if(a.pearl){projHit(a,m);killArrow(i);gone=2;break;}hurtMob(m,a.dmg,a.owner==='player'?'player':a.owner);if(a.flame&&!m.T.fireproof)m.fireT=5;if(a.punch){const l=Math.hypot(a.vx,a.vz)||1;m.kx+=a.vx/l*4*a.punch;m.kz+=a.vz/l*4*a.punch;}
+      if(a.pierce>0){a.pierce--;(a.hitSet=a.hitSet||new Set()).add(m);continue;}if(a.fire)m.fireT=4;else if(a.owner!=='player')dropItem(171,1,m.x,m.y+.6,m.z);killArrow(i);gone=2;break;}}}
   if(gone===2)continue;
   if(a.life>30||a.y<-10){killArrow(i);continue;}
   a.me.position.set(a.x,a.y,a.z);if(!a.stuck)a.me.lookAt(a.x+a.vx,a.y+a.vy,a.z+a.vz);
@@ -4823,6 +4826,17 @@ function captureBandit(m,src){const pr=villages.find(v=>v.prison);if(!pr)return 
   m.hp=0;m.dying=.02;m.mdl.g.visible=false;burst(m.x,m.y+1,m.z,[.8,.8,.9],10);capturedBandits++;if(capturedBandits<=40)spawnPrisoner(pr,capturedBandits-1);
   if(Math.hypot(src.x-P.x,src.z-P.z)<32)mobSay(src,pick1(['Bandit captured! Off to the prison with you!','Got one! Taking this bandit to prison.','You\'re under arrest, bandit!']));
   return true;}
+function playerMelee(m){const s=inv[sel],d=s&&itemDef(s.id);let dmg=attackDmg();
+  dmg+=UNDEAD.has(m.type)?2.5*lvlOf(s,'smite'):0;if(ARTHRO.has(m.type)){const b=lvlOf(s,'bane');dmg+=2.5*b;if(b){m.slowT=Math.max(m.slowT||0,1+.5*b);}}
+  if(d&&d.kind==='trident')dmg+=AQUATIC.has(m.type)?2.5*lvlOf(s,'imp'):0;
+  if(d&&d.mace){const fall=P.peak-P.y;dmg*=1+.15*lvlOf(s,'breach');
+    if(!P.ground&&P.vy<0&&fall>1.5){const sm=fall<=3?fall*4:fall<=8?12+(fall-3)*2:22+(fall-8);dmg+=sm+fall*.5*lvlOf(s,'density');
+      burst(m.x,m.y+.2,m.z,[.8,.8,.85],18);sfx('boom');for(const o of mobs)if(o!==m&&!o.dying&&!o.tame&&Math.hypot(o.x-m.x,o.z-m.z)<3.5&&Math.abs(o.y-m.y)<2){const dx=o.x-m.x,dz=o.z-m.z,l=Math.hypot(dx,dz)||1;o.kx=dx/l*8;o.kz=dz/l*8;o.vy=6;hurtMob(o,sm*.3,'player');}
+      P.peak=P.y;const w=lvlOf(s,'wind');if(w){P.vy=7+2.5*w;burst(P.x,P.y,P.z,[.9,.95,1],14);}flash('Smash attack! '+Math.round(dmg)+' damage');}}
+  hurtMob(m,dmg,'player');
+  const fa=lvlOf(s,'fireasp');if(fa&&!m.T.fireproof)m.fireT=Math.max(m.fireT||0,4*fa);
+  const kb=lvlOf(s,'kb');if(kb){m.kx*=1+.7*kb;m.kz*=1+.7*kb;}
+  const sw=lvlOf(s,'sweep');if(sw&&d&&d.kind==='sword'&&!d.mace){for(const o of mobs)if(o!==m&&!o.dying&&!o.tame&&!o.T.villager&&Math.hypot(o.x-m.x,o.z-m.z)<2.2&&Math.hypot(o.x-P.x,o.z-P.z)<4){hurtMob(o,1+dmg*sw/(sw+1),'player');}burst(m.x,m.y+m.h*.5,m.z,[1,1,1],5);}}
 function hurtMob(m,dmg,src){if(m.waiting||(fight&&fight.ready>0&&m.arena&&!m.bteam))return;
   if(m.arena&&!m.bteam&&!(src&&src.T)){if(src==='player'&&Math.random()<.5)flash('No cheating! Arena fights have to be fair');return;}
   if(m.puppet){if(src==='player'){mpSend({t:'mh',nid:m.nid,dmg});m.hurt=.3;sfx('hit');}return;}
@@ -4837,8 +4851,8 @@ if(m.dying)return;m.hp-=dmg;m.hurt=.35;sfx('hit');
   if(m.hp<=0){m.dying=.6;burst(m.x,m.y+m.h/2,m.z,[.9,.9,.9],10);if(P.riding===m)dismount();if(m.T.boss){m.dying=2.5;dragonDefeated(m);}if(m.T.bigBoss)witherDefeated(m);if(m.T.crystal)crystalBoom(m);
     if(src==='player'&&mode==='survival'&&!(m.baby>0)){
       if(m.type==='drowned'&&Math.random()<.3)dropItem(306,1,m.x,m.y+.6,m.z);if(m.type==='bandit'&&Math.random()<.25)dropItem(305,1,m.x,m.y+.6,m.z);if(m.type==='bandit'&&Math.random()<.04)dropItem(357,1,m.x,m.y+.6,m.z);
-      for(let[id,a,b]of m.T.drops){if(id===24){if(m.sheared)continue;if(m.type==='sheep')id=woolOf(m);}const k=a+Math.floor(Math.random()*(b-a+1));if(k>0)dropItem(id,k,m.x,m.y+.6,m.z);}
-      if(m.saddle)dropItem(175,1,m.x,m.y+.6,m.z);
+      const lo=lvlOf(inv[sel],'loot');for(let[id,a,b]of m.T.drops){if(id===24){if(m.sheared)continue;if(m.type==='sheep')id=woolOf(m);}const k=a+Math.floor(Math.random()*(b-a+1))+(lo?Math.floor(Math.random()*(lo+1)):0);if(k>0)dropItem(id,k,m.x,m.y+.6,m.z);}
+      if(m.saddle)dropItem(175,1,m.x,m.y+.6,m.z);spawnXp(m.x,m.y+.6,m.z,m.T.boss||m.T.bigBoss?50:m.T.hostile?5:1+(Math.random()*3|0));
       if(m.T.rare&&Math.random()<m.T.rare)dropItem([133,103,103][Math.random()*3|0],1,m.x,m.y+.6,m.z);}}}
 function updateMobs(dt){
   if(peaceful&&!P.dead&&P.hp<20){P.peaceT=(P.peaceT||0)+dt;if(P.peaceT>1){P.peaceT=0;P.hp=Math.min(20,P.hp+1);renderStats(true);}}
@@ -4861,7 +4875,7 @@ function updateMobs(dt){
     if(dist>96){m.mdl.g.visible=false;continue;}m.mdl.g.visible=true;
     if((Tp.hostile||Tp.fish)&&dist>76&&!m.jailed&&!m.keep){removeMob(m);mobs.splice(i,1);continue;}
     if(Tp.fish){fishTick(m,dt,sim);continue;}
-    let move=0,spd=Tp.spd;
+    let move=0,spd=Tp.spd;if(m.slowT>0){m.slowT-=dt;spd*=.35;}
     if(sim){m.atk-=dt;m.hurt-=dt;m.flee-=dt;m.think-=dt;m.anger-=dt;m.swing-=dt;m.love-=dt;m.breedCd-=dt;m.heartT-=dt;
       if(m.baby>0){m.baby-=dt;if(m.baby<=0)growUp(m);}
       if(m.type==='sheep')sheepColour(m);if(m.sheared){m.regrow-=dt;if(m.regrow<=0){m.sheared=false;if(m.mdl.wool)m.mdl.wool.visible=true;}}
@@ -4900,7 +4914,7 @@ function updateMobs(dt){
         else if(m.fusing>0&&td>5.5&&!m.ignited)m.fusing=0;if(m.fusing>0)move=0;}
       else{if(td<Tp.reach&&Math.abs(tgt.y-m.y)<1.9&&m.atk<=0){m.atk=Tp.golem?1.3:1;m.swing=.5;
           const dmg=Math.max(1,Math.round((Array.isArray(Tp.dmg)?Tp.dmg[0]+Math.floor(Math.random()*(Tp.dmg[1]-Tp.dmg[0]+1)):Tp.dmg)*(m.dmgMul||1)));
-          if(tgt===PL)damagePlayer(dmg,Tp.golem?'Flattened by an iron golem':'Slain by a '+Tp.n.toLowerCase(),m);else hurtMob(tgt,dmg,m);
+          if(tgt===PL){damagePlayer(dmg,Tp.golem?'Flattened by an iron golem':'Slain by a '+Tp.n.toLowerCase(),m);const th=armorLv('thorns');if(th&&Math.random()<.15*th){hurtMob(m,1+(Math.random()*4|0),null);burst(m.x,m.y+m.h*.6,m.z,[.4,.8,.3],6);}}else hurtMob(tgt,dmg,m);
           if(Tp.big){for(const h of mobs){if(h===tgt||h===m||h.dying)continue;const ok=m.arena?(h.arena&&h.team!==m.team):(h.T.villager||h.T.soldier||h.T.golem);if(ok&&Math.hypot(h.x-m.x,h.z-m.z)<Tp.reach+.8){hurtMob(h,dmg,m);h.kx+=(h.x-m.x)*3;h.kz+=(h.z-m.z)*3;h.vy=6;}}if(tgt!==PL){tgt.vy=7;}}}
         if(td<Tp.reach*.8)move=0;}}
     else if(m.flee>0){m.yawT=Math.atan2(dx,dz)+Math.sin(performance.now()/300)*.4;move=1;spd*=2;}
@@ -5463,13 +5477,62 @@ let charCfg=Object.assign({},DEFAULT_CHAR);
 try{const c=JSON.parse(localStorage.getItem(CHAR_KEY));if(c)charCfg=Object.assign({},DEFAULT_CHAR,c);}catch(e){}
 const playerModel=biped(charCfg);addArmorParts(playerModel);addHeldParts(playerModel);scene.add(playerModel.g);playerModel.g.visible=false;
 
-const ENCH={sharp:{n:'Sharpness',f:['sword','axe'],max:4},eff:{n:'Efficiency',f:['pick','axe','shovel','hoe'],max:4},
-  unb:{n:'Unbreaking',f:['sword','pick','axe','shovel','hoe','bow','shears','shield'],max:3},fort:{n:'Fortune',f:['pick'],max:3},
-  prot:{n:'Protection',f:['armor'],max:4},feather:{n:'Feather falling',f:['boots'],max:4},power:{n:'Power',f:['bow'],max:4}};
+const ANY=['any'];
+const ENCH={
+  mend:{n:'Mending',f:ANY,max:1,d:'Collected XP orbs repair this item'},
+  unb:{n:'Unbreaking',f:ANY,max:3,d:'A chance not to use up durability'},
+  vanish:{n:'Curse of vanishing',f:ANY,max:1,curse:1,d:'The item is destroyed when you die'},
+  prot:{n:'Protection',f:['armor'],max:4,d:'Less damage from most things'},
+  fprot:{n:'Fire protection',f:['armor'],max:4,d:'Less fire and lava damage, shorter burning'},
+  bprot:{n:'Blast protection',f:['armor'],max:4,d:'Less explosion damage and knockback'},
+  pprot:{n:'Projectile protection',f:['armor'],max:4,d:'Less damage from arrows, bullets and fireballs'},
+  thorns:{n:'Thorns',f:['armor'],max:3,d:'Hurts mobs that hit you'},
+  bind:{n:'Curse of binding',f:['armor'],max:1,curse:1,d:'You can’t take it off until you die'},
+  resp:{n:'Respiration',f:['helmet'],max:3,d:'Breathe longer underwater'},
+  aqua:{n:'Aqua affinity',f:['helmet'],max:1,d:'Mine at normal speed underwater'},
+  ssneak:{n:'Swift sneak',f:['legs'],max:3,d:'Walk faster while crouching'},
+  feather:{n:'Feather falling',f:['boots'],max:4,d:'Less fall damage'},
+  depth:{n:'Depth strider',f:['boots'],max:3,d:'Move faster in water'},
+  frost:{n:'Frost walker',f:['boots'],max:2,d:'Water under your feet freezes into ice'},
+  soul:{n:'Soul speed',f:['boots'],max:3,d:'Run fast on soul sand'},
+  sharp:{n:'Sharpness',f:['sword','spear','axe','trident'],max:5,d:'More melee damage'},
+  smite:{n:'Smite',f:['sword','spear','axe','mace'],max:5,d:'Much more damage to undead mobs'},
+  bane:{n:'Bane of arthropods',f:['sword','spear','axe','mace'],max:5,d:'Much more damage to spiders, and slows them'},
+  kb:{n:'Knockback',f:['sword','spear'],max:2,d:'Pushes mobs further back'},
+  fireasp:{n:'Fire aspect',f:['sword','spear','mace'],max:2,d:'Sets mobs on fire'},
+  loot:{n:'Looting',f:['sword','spear'],max:3,d:'Mobs drop more items'},
+  sweep:{n:'Sweeping edge',f:['sword'],max:3,d:'Your swing also hits mobs next to your target'},
+  breach:{n:'Breach',f:['mace'],max:4,d:'Mace hits pierce armour'},
+  density:{n:'Density',f:['mace'],max:5,d:'Smash attacks hit harder the further you fall'},
+  wind:{n:'Wind burst',f:['mace'],max:3,d:'Launches you back up after a smash attack'},
+  power:{n:'Power',f:['bow','crossbow','gun'],max:5,d:'Arrows and bullets do more damage'},
+  punch:{n:'Punch',f:['bow'],max:2,d:'Arrows knock mobs further back'},
+  flame:{n:'Flame',f:['bow'],max:1,d:'Arrows set mobs on fire'},
+  inf:{n:'Infinity',f:['bow'],max:1,d:'Never uses up arrows while you carry one'},
+  multi:{n:'Multishot',f:['crossbow'],max:1,d:'Shoots three arrows for the price of one'},
+  pierce:{n:'Piercing',f:['crossbow'],max:4,d:'Arrows go through several mobs'},
+  qc:{n:'Quick charge',f:['crossbow'],max:3,d:'Loads the crossbow faster'},
+  loyal:{n:'Loyalty',f:['trident'],max:3,d:'A thrown trident flies back to you'},
+  chan:{n:'Channeling',f:['trident'],max:1,d:'In rain, a trident hit calls down lightning'},
+  riptide:{n:'Riptide',f:['trident'],max:3,d:'In water or rain, throwing launches you forward'},
+  imp:{n:'Impaling',f:['trident'],max:5,d:'More damage to sea creatures'},
+  eff:{n:'Efficiency',f:['pick','axe','shovel','hoe','shears'],max:5,d:'Mine faster'},
+  silk:{n:'Silk touch',f:['pick','axe','shovel','hoe'],max:1,d:'Blocks drop themselves (ore, grass, glass…)'},
+  fort:{n:'Fortune',f:['pick','axe','shovel','hoe'],max:3,d:'More drops from ores'},
+  luck:{n:'Luck of the sea',f:['rod'],max:3,d:'More treasure, less junk when fishing'},
+  lure:{n:'Lure',f:['rod'],max:3,d:'Fish bite sooner'}};
+const ENCH_CLASH=[['prot','fprot','bprot','pprot'],['sharp','smite','bane','breach','density'],['mend','inf'],['depth','frost'],['multi','pierce'],['silk','fort'],['riptide','loyal'],['riptide','chan']];
+function enchClash(k,e){if(!e)return null;for(const g of ENCH_CLASH)if(g.includes(k))for(const o of g)if(o!==k&&e[o])return o;return null;}
+const UNDEAD=new Set(['zombie','drowned','husk','skeleton','mutantzombie','mutantskeleton','skelhorse','charred','wither']);
+const ARTHRO=new Set(['spider','mutantspider']);
+const AQUATIC=new Set(['cod','salmon','pufferfish','goldfish','whaleshark','nurseshark','greatwhite','bullshark','tigershark','octopus','dolphin','turtle','drowned']);
 const ROMAN=['','I','II','III','IV','V'];
-function itemCats(d){if(!d)return[];if(d.kind==='gun')return['bow'];if(d.kind==='sword'||d.kind==='spear'||d.kind==='trident')return['sword'];if(d.kind==='shield')return['shield'];if(d.kind==='tool')return[d.tool];if(d.kind==='bow')return['bow'];
-  if(d.kind==='armor')return d.slot===3?['armor','boots']:['armor'];return[];}
-function enchOptions(d){const c=itemCats(d);return Object.keys(ENCH).filter(k=>ENCH[k].f.some(f=>c.includes(f)));}
+function armorLv(k){let t=0;for(const a of armor)t+=lvlOf(a,k);return t;}
+function itemCats(d){if(!d)return[];const c=[];if(d.dur||d.kind==='armor')c.push('any');
+  if(d.kind==='gun')c.push('gun');else if(d.kind==='sword')c.push(d.mace?'mace':'sword');else if(d.kind==='spear')c.push('spear');else if(d.kind==='trident')c.push('trident');
+  else if(d.kind==='shield')c.push('shield');else if(d.kind==='tool')c.push(d.tool);else if(d.kind==='bow')c.push(d.crossbow?'crossbow':'bow');else if(d.kind==='rod')c.push('rod');
+  else if(d.kind==='armor')c.push('armor',['helmet','chest','legs','boots'][d.slot]);return c;}
+function enchOptions(d,noCurse){const c=itemCats(d);return Object.keys(ENCH).filter(k=>(!noCurse||!ENCH[k].curse)&&ENCH[k].f.some(f=>c.includes(f)));}
 function enchText(e){return e?Object.keys(e).map(k=>(ENCH[k]?ENCH[k].n:k)+' '+ROMAN[e[k]]).join(', '):'';}
 function lvlOf(s,k){return s&&s.ench&&s.ench[k]||0;}
 function defence(){return armor.reduce((s,a)=>s+(a?ITEMS[a.id].def:0),0);}
@@ -5492,7 +5555,7 @@ function wear(n){if(mode==='creative')return;const s=inv[sel];if(!s||s.dur==null
 function heldTool(){const s=inv[sel];const d=s&&itemDef(s.id);return d&&d.kind==='tool'?d:null;}
 function mineInfo(b){const def=BL[b],t=heldTool();const fast=t&&def.tool===t.tool;
   const can=def.lvl==null||(t&&t.tool==='pick'&&t.lvl>=def.lvl);
-  return{time:def.h*(can?1.5:5)/(fast?t.spd:1)/(1+.3*lvlOf(inv[sel],'eff'))*(fx.fatigue?3.5:1),can};}
+  return{time:def.h*(can?1.5:5)/(fast?t.spd:1)/(1+.3*lvlOf(inv[sel],'eff'))*(fx.fatigue?3.5:1)*(P.headWater&&!lvlOf(armor[0],'aqua')?4:1),can};}
 function useOne(){if(mode==='creative')return;const s=inv[sel];if(!s)return;s.count--;if(s.count<=0)inv[sel]=null;invChanged();}
 function invChanged(){if(MP.guest)mpCarrySoon();renderHotbar();if(ui==='inv')renderInv();setArmorLook(playerModel,armor);renderStats(true);save();}
 function starterKit(){inv.fill(null);armor.fill(null);offArr[0]=null;sel=0;}
@@ -5502,7 +5565,9 @@ function damagePlayer(amt,cause,src){
   if(mode==='creative'||P.dead||P.inv>0)return;
   if(fx.fireres&&/lava|burn|fire|fireball/i.test(cause))return;
   if(src||cause.indexOf('cactus')>=0){amt*=1-Math.min(20,defence())*.04;amt*=1-.035*toughN();}
-  {const pr=armor.reduce((a,x)=>a+lvlOf(x,'prot'),0);if(pr&&cause.indexOf('world')<0&&cause.indexOf('void')<0)amt*=1-Math.min(.6,pr*.04);}
+  {const pr=armorLv('prot');let cut=0;if(pr&&cause.indexOf('world')<0&&cause.indexOf('void')<0)cut+=pr*.04;
+    if(/burn|lava|fire|magma/i.test(cause))cut+=armorLv('fprot')*.08;if(/blown|blast|boom|explo/i.test(cause))cut+=armorLv('bprot')*.08;
+    if(/^shot|fireball|arrow|bullet|rocket/i.test(cause))cut+=armorLv('pprot')*.08;if(cut)amt*=1-Math.min(.8,cut);}
   P.hp-=amt;P.inv=.5;P.exh+=.1;sfx('hurt');if(P.hp<=0&&battle&&battle.in){battleKO();return;}
   const v=$('vig');v.style.transition='none';v.style.opacity='.9';requestAnimationFrame(()=>{v.style.transition='';v.style.opacity='0';});
   if(src){const dx=P.x-src.x,dz=P.z-src.z,l=Math.hypot(dx,dz)||1,kr=1-.2*toughN();P.kx=dx/l*7*kr;P.kz=dz/l*7*kr;P.vy=Math.max(P.vy,5*kr);if(src.T)P.lastAttacker=src;}
@@ -5511,7 +5576,19 @@ function damagePlayer(amt,cause,src){
 function useTotem(){let where=null;if(inv[sel]&&inv[sel].id===304)where=()=>{inv[sel]=null;};else if(offArr[0]&&offArr[0].id===304)where=()=>{offArr[0]=null;};
   if(!where)return false;where();P.hp=8;P.inv=2;P.burn=0;fx={};invChanged();sfx('portal');for(let k=0;k<3;k++)setTimeout(()=>burst(P.x,P.y+1,P.z,[1,.85,.25],16),k*150);
   burst(P.x,P.y+1,P.z,[.3,.9,.4],14);flash('Your totem of life saved you!');return true;}
-function die(cause){if(P.riding)dismount();P.dead=true;sfx('die');$('cause').textContent=cause+'.';primaryUp();showScreen('dead');if(document.pointerLockElement)document.exitPointerLock();save();}
+const xpOrbs=[],xpGeo=new THREE.BoxGeometry(.16,.16,.16),xpMat=new THREE.MeshBasicMaterial({color:0x9cff4a});
+function spawnXp(x,y,z,n){if(mode!=='survival'||n<=0)return;while(n>0){const v=Math.min(n,1+(Math.random()*3|0));n-=v;const me=new THREE.Mesh(xpGeo,xpMat);me.position.set(x,y,z);scene.add(me);
+  xpOrbs.push({x,y,z,vx:(Math.random()-.5)*3,vy:3+Math.random()*2,vz:(Math.random()-.5)*3,v,me,t:0});}}
+function xpTick(dt){for(let i=xpOrbs.length-1;i>=0;i--){const o=xpOrbs[i];o.t+=dt;const dx=P.x-o.x,dy=P.y+.9-o.y,dz=P.z-o.z,d=Math.hypot(dx,dy,dz);
+    if(d<7&&!P.dead&&o.t>.4){const sp=4+(7-d)*1.6;o.vx=dx/d*sp;o.vy=dy/d*sp;o.vz=dz/d*sp;}else{o.vy-=12*dt;o.vx*=.96;o.vz*=.96;}
+    o.x+=o.vx*dt;o.y+=o.vy*dt;o.z+=o.vz*dt;if(SOLID[get(Math.floor(o.x),Math.floor(o.y-.08),Math.floor(o.z))]&&o.vy<0){o.y=Math.floor(o.y-.08)+1.08;o.vy=0;o.vx*=.7;o.vz*=.7;}
+    o.me.position.set(o.x,o.y+Math.sin(o.t*5)*.05,o.z);o.me.rotation.y+=dt*3;
+    if(d<1.2&&!P.dead||o.t>300){scene.remove(o.me);xpOrbs.splice(i,1);if(o.t<=300)gainXp(o.v);}}}
+function gainXp(v){sfx('pop');const mend=[inv[sel],offArr[0],...armor].filter(s=>s&&s.dur!=null&&lvlOf(s,'mend')&&s.dur<(itemDef(s.id).dur||0));
+  if(mend.length){const s=mend[Math.random()*mend.length|0];s.dur=Math.min(itemDef(s.id).dur,s.dur+v*2);invChanged();}else{P.xp=(P.xp||0)+v;}}
+function die(cause){{const gone=[];const chk=(arr,i)=>{if(arr[i]&&lvlOf(arr[i],'vanish')){gone.push(itemDef(arr[i].id).n);arr[i]=null;}};
+  for(let i=0;i<inv.length;i++)chk(inv,i);for(let i=0;i<4;i++)chk(armor,i);chk(offArr,0);for(const a of armor)if(a&&a.ench&&a.ench.bind){delete a.ench.bind;}
+  if(gone.length)setTimeout(()=>flash('Curse of vanishing destroyed: '+gone.join(', ')),400);invChanged();}if(P.riding)dismount();P.dead=true;sfx('die');$('cause').textContent=cause+'.';primaryUp();showScreen('dead');if(document.pointerLockElement)document.exitPointerLock();save();}
 function respawn(){fx={};$('sickov').style.opacity='0';if(dim!==0)switchDim(0,0,0,false);const sp=bedSpawn();P.dead=false;P.hp=20;P.food=20;P.air=10;P.exh=0;P.x=sp.x;P.y=sp.y;P.z=sp.z;P.vx=P.vy=P.vz=P.kx=P.kz=0;P.peak=P.y;
   mobs.filter(m=>m.T.hostile&&!m.keep&&!m.jailed&&Math.hypot(m.x-P.x,m.z-P.z)<20).forEach(m=>{m.dying=.01;});renderStats(true);startPlay();}
 let fx={};
@@ -5575,9 +5652,15 @@ function touching(){let hit=0;const x0=Math.floor(P.x-P.w+.02),x1=Math.floor(P.x
     if(ISL[b]){const top=by+(ISL[get(bx,by+1,bz)]?1:lTop(b));if(P.y<top-.02)return LAVA;}
     else if(b===FIRE&&P.y<by+.9)hit=FIRE;}
   return hit;}
+const frosted=new Map();
+function frostTick(dt){const fw=lvlOf(armor[3],'frost');
+  if(fw&&P.ground&&!P.inWater&&!P.fly){const r=2+fw,y=Math.floor(P.y-.5);for(let dx=-r;dx<=r;dx++)for(let dz=-r;dz<=r;dz++){if(dx*dx+dz*dz>r*r)continue;const x=Math.floor(P.x)+dx,z=Math.floor(P.z)+dz;
+      if(get(x,y,z)===WATER&&!get(x,y+1,z)){setBlock(x,y,z,14);frosted.set(x+','+y+','+z,6+Math.random()*4);}}}
+  for(const[k,t]of frosted){const nt=t-dt;if(nt>0){frosted.set(k,nt);continue;}const[x,y,z]=k.split(',').map(Number);
+    if(Math.abs(P.x-x-.5)<1&&Math.abs(P.z-z-.5)<1&&Math.abs(P.y-y-1)<.6){frosted.set(k,1);continue;}frosted.delete(k);if(get(x,y,z)===14){setBlock(x,y,z,WATER);burst(x+.5,y+1,z+.5,[.8,.9,1],3);}}}
 function standingOn(id){const y=Math.floor(P.y-.06);for(const dx of[-P.w+.02,P.w-.02])for(const dz of[-P.w+.02,P.w-.02])if(get(Math.floor(P.x+dx),y,Math.floor(P.z+dz))===id)return true;return false;}
 function groundUnder(x,z){const y=Math.floor(P.y-.06);for(const dx of[-P.w,P.w])for(const dz of[-P.w,P.w])if(SOLID[get(Math.floor(x+dx),y,Math.floor(z+dz))])return true;return false;}
-function survival(dt){
+function survival(dt){xpTick(dt);frostTick(dt);
   if(mode==='creative'){P.hp=20;P.food=20;P.air=10;P.burn=0;$('fireov').style.display='none';if(Object.keys(fx).length){fx={};$('sickov').style.opacity='0';}return;}
   effTick(dt);
   P.inv-=dt;P.exh+=dt*.01;
@@ -5585,7 +5668,7 @@ function survival(dt){
   if(P.food>=18&&P.hp<20){P.regenT+=dt;if(P.regenT>=2.5){P.regenT=0;P.hp=Math.min(20,P.hp+1);P.exh+=.8;}}else P.regenT=0;
   if(P.food<=0){P.starveT+=dt;if(P.starveT>=4){P.starveT=0;damagePlayer(1,'Starved to death');}}else P.starveT=0;
   if(P.inWater&&mobs.some(m=>m.type==='dolphin'&&!m.dying&&Math.abs(m.x-P.x)<6&&Math.abs(m.z-P.z)<6&&Math.abs(m.y-P.y)<5)){if(!(fx.swim>0))flash('A dolphin is swimming with you. You swim faster!');fx.swim=Math.max(fx.swim||0,4);}
-  if(P.headWater&&!fx.water){P.airT+=dt*(armor[0]&&armor[0].id===393?.25:1);if(P.airT>=1.5){P.airT=0;if(P.air>0)P.air--;else damagePlayer(2,'Drowned');}}else{P.air=Math.min(10,P.air+dt*4);P.airT=0;}
+  if(P.headWater&&!fx.water){P.airT+=dt*(armor[0]&&armor[0].id===393?.25:1)/(1+lvlOf(armor[0],'resp'));if(P.airT>=1.5){P.airT=0;if(P.air>0)P.air--;else damagePlayer(2,'Drowned');}}else{P.air=Math.min(10,P.air+dt*4);P.airT=0;}
   {const hz=touching();P.hazT=(P.hazT||0)-dt;
     if(!P.spec&&hz===LAVA){P.burn=Math.max(P.burn||0,3);if(P.hazT<=0){P.hazT=.5;damagePlayer(4,'Tried to swim in lava');}}
     else if(!P.spec&&hz===FIRE){P.burn=Math.max(P.burn||0,2);if(P.hazT<=0){P.hazT=1;damagePlayer(1,'Burned to death');}}
@@ -5635,7 +5718,7 @@ function playerPhysics(dt){if(worldType==='one'){if(P.fly){P.fly=false;updateTou
   const sprint=!P.fly&&!P.crouch&&shift&&f>0&&(P.food>6||mode==='creative');
   if(DD&&P.ground&&!P.spec&&mode==='survival'&&Math.abs(P.vx)+Math.abs(P.vz)>1)makeNoise(P.x,P.y,P.z,sprint?dt*2.4:dt*.12);
   const trid=P.inWater&&!P.fly&&inv[sel]&&itemDef(inv[sel].id).kind==='trident';
-  let sp=(P.fly?(keys.ControlLeft?20:11):sprint?5.8:4.3)*(P.speed||1)*(fx.poison?.7:1)*(fx.speed?1.45:1)*(fx.slow?.55:1)*(P.crouch?.32:1);if((P.inWater||P.inLava)&&!P.fly)sp*=P.inLava?.35:trid?2.4:fx.swim?1.5:.55;
+  let sp=(P.fly?(keys.ControlLeft?20:11):sprint?5.8:4.3)*(P.speed||1)*(fx.poison?.7:1)*(fx.speed?1.45:1)*(fx.slow?.55:1)*(P.crouch?Math.min(1,.32+.15*lvlOf(armor[2],'ssneak')):1);if((P.inWater||P.inLava)&&!P.fly)sp*=P.inLava?.35:trid?2.4:Math.max(fx.swim?1.5:.55,.55+.3*lvlOf(armor[3],'depth'));
   const ice=P.ground&&!P.fly?get(Math.floor(P.x),Math.floor(P.y-.08),Math.floor(P.z)):0,slip=ice===14||ice===173?.12:ice===174?.06:1;if(slip<1)sp*=ice===174?1.6:1.3;
   const k=Math.min(1,dt*(P.ground||P.fly?14*slip:5));
   P.vx+=(mx*sp-P.vx)*k;P.vz+=(mz*sp-P.vz)*k;if(trid&&f>0){P.vy+=(fwd.y*sp*.8-P.vy)*Math.min(1,dt*6);if(Math.random()<.3)burst(P.x,P.y+.8,P.z,[.6,.9,1],1);}
@@ -5661,7 +5744,7 @@ function playerPhysics(dt){if(worldType==='one'){if(P.fly){P.fly=false;updateTou
   // fall damage
   if(P.fly||P.inWater||P.onLadder){P.peak=P.y;}
   else if(P.ground&&get(Math.floor(P.x),Math.floor(P.y-.08),Math.floor(P.z))===SLIME&&!shift){const fall=P.peak-P.y;if(fall>.7){P.vy=Math.sqrt(2*27*fall)*.82;P.ground=false;sfx('bounce');}P.peak=P.y;}
-  else if(P.ground){const fall=P.peak-P.y;const bt=fall>1.5&&!P.riding&&boatAt(P.x,P.y,P.z);if(bt){P.peak=P.y;const k=boatFree(bt);if(k>=0&&!bt.puppet)boatSit(bt,k);}if(fall>3.5&&!bt){const fd=Math.floor((fall-3)*(1-.15*lvlOf(armor[3],'feather')));if(fd>0)damagePlayer(fd,'Fell from a high place');}P.peak=P.y;}
+  else if(P.ground){const fall=P.peak-P.y;const bt=fall>1.5&&!P.riding&&boatAt(P.x,P.y,P.z);if(bt){P.peak=P.y;const k=boatFree(bt);if(k>=0&&!bt.puppet)boatSit(bt,k);}if(fall>3.5&&!bt){const fd=Math.floor((fall-3)*(1-.12*lvlOf(armor[3],'feather')));if(fd>0)damagePlayer(fd,'Fell from a high place');}P.peak=P.y;}
   else P.peak=Math.max(P.peak,P.y);
   P.sprinting=sprint;
   if(P.y<-40){if(mode==='survival'&&!P.dead&&voidBottom){P.vy=0;P.hp=0;renderStats(true);die('You fell into the void');}else if(!P.dead){P.x=spawnPt.x;P.y=spawnPt.y;P.z=spawnPt.z;P.vy=0;}}
@@ -5712,7 +5795,7 @@ function swordDeflect(){const s=inv[sel],d=s&&itemDef(s.id);if(!d||!['sword','sp
   if(n){sfx('clang');flash(n>1?'You knocked '+n+' shots away!':'Deflected!');}return n>0;}
 function primaryDown(){if(ui!=='play'||P.dead||P.spec)return;if(arc&&arc.game==='shoot'){arcShoot();return;}primary=true;mine.t=0;mine.k='';swordDeflect();
   if(pvpTarget&&!mobTarget){if(!battleCanHit(pvpTarget)){swing();return;}if(atkCd<=0){atkCd=.35;mpHit(pvpTarget,attackDmg(),'Slain by '+charCfg.name);const d=inv[sel]&&itemDef(inv[sel].id);if(d&&d.dur)wear(d.kind==='sword'?1:2);}swing();return;}
-  if(mobTarget){if(atkCd<=0){atkCd=.35;makeNoise(P.x,P.y,P.z,1.2);hurtMob(mobTarget,attackDmg(),'player');P.exh+=.1;const d=inv[sel]&&itemDef(inv[sel].id);if(d&&d.dur)wear(d.kind==='sword'?1:2);}swing();return;}
+  if(mobTarget){if(atkCd<=0){atkCd=.35;makeNoise(P.x,P.y,P.z,1.2);playerMelee(mobTarget);P.exh+=.1;const d=inv[sel]&&itemDef(inv[sel].id);if(d&&d.dur)wear(d.kind==='sword'?1:2);}swing();return;}
   swing();if(mode==='creative'&&target){breakAt(target,true);creativeRep=.28;}}
 function primaryUp(){primary=false;crack.visible=false;mine.t=0;mine.k='';$('prog').hidden=true;}
 function breakAt(t,harvest){const b=get(t.x,t.y,t.z);const def=BL[b];if(!def||def.h<0&&!(mode==='creative'&&(b===FRAME||b===FRAMEF))){if(b===FRAME||b===FRAMEF)flash('End portal frames can only be broken in Creative mode');else if(b===BEDROCK)flash('Bedrock can’t be broken');else if(b===HEDGE||b===CLOUD||b===SKYGLASS||b===ANCIENT)flash('Old magic protects the sky city. You can’t break this');return;}
@@ -5734,7 +5817,10 @@ function breakAt(t,harvest){const b=get(t.x,t.y,t.z);const def=BL[b];if(!def||de
   if(arc&&arcInside(t)){arcBroke(t,b);return;}
   if(mode!=='survival')return;
   if(!harvest){flash((def.lvl>0?'You need a better pickaxe to collect ':'You need a pickaxe to collect ')+def.n.toLowerCase());return;}
-  const fo=lvlOf(inv[sel],'fort');for(const[id,n]of blockDrops(b))dropItem(id,n+(fo&&id>=100&&def.drop>=100?Math.random()*(fo+1)|0:0),t.x+.5,t.y+.4+dy,t.z+.5);}
+  const fo=lvlOf(inv[sel],'fort'),silk=lvlOf(inv[sel],'silk')&&!def.shape&&!ISW[b]&&!ISL[b]&&b!==CHEST&&!def.cross;
+  if(silk){dropItem(blockItem(b),1,t.x+.5,t.y+.4+dy,t.z+.5);return;}
+  for(const[id,n]of blockDrops(b))dropItem(id,n+(fo&&id>=100&&def.drop>=100?Math.random()*(fo+1)|0:0),t.x+.5,t.y+.4+dy,t.z+.5);
+  if(def.drop>=100&&/ore/i.test(def.n))spawnXp(t.x+.5,t.y+.5,t.z+.5,1+(Math.random()*3|0));}
 function mining(dt){
   crack.visible=false;
   if(!primary||ui!=='play'){ $('prog').hidden=true;return;}
@@ -5901,10 +5987,13 @@ function rotateBlock(){const t=target;if(!t){flash('Look at a block you placed, 
   sfx('place');swing();flash(msg);}
 // spear: a short burst of speed that hurts whatever you run into
 const tridentMat=lam('#3ab0a0');
-function throwTrident(){const st=inv[sel];if(!st)return;inv[sel]=null;if(mode!=='creative'&&st.dur!=null)st.dur-=1;
+function throwTrident(){const st=inv[sel];if(!st)return;
+  const rt=lvlOf(st,'riptide');if(rt){const wet=P.inWater||(dim===0&&weather.rain>.25&&exposed(P.x,P.y+1.8,P.z));if(!wet){flash('Riptide only works in water or in the rain');return;}
+    const sp=14+7*rt;P.kx=fwd.x*sp;P.kz=fwd.z*sp;P.vy=Math.max(P.vy,fwd.y*sp+4);P.peak=P.y;burst(P.x,P.y+1,P.z,[.5,.9,1],16);sfx('whoosh');swing();if(mode!=='creative'&&st.dur!=null)st.dur-=1;invChanged();return;}
+  inv[sel]=null;if(mode!=='creative'&&st.dur!=null)st.dur-=1;
   const g=new THREE.Group();const sh=new THREE.Mesh(sbox(.07,.07,1.3),tridentMat);g.add(sh);for(const x of[-.12,0,.12]){const t=new THREE.Mesh(sbox(.05,.05,.3),tridentMat);t.position.set(x,0,-.7);g.add(t);}
   const cb=new THREE.Mesh(sbox(.3,.05,.05),tridentMat);cb.position.z=-.55;g.add(cb);g.position.set(eye.x+fwd.x*.6,eye.y+fwd.y*.6-.1,eye.z+fwd.z*.6);scene.add(g);
-  arrows.push({trident:true,x:g.position.x,y:g.position.y,z:g.position.z,vx:fwd.x*30,vy:fwd.y*30,vz:fwd.z*30,owner:'player',dmg:9+lvlOf(st,'sharp')*1.25,me:g,stack:st,slot:sel,hit:new Set(),life:0,stuck:0});
+  arrows.push({trident:true,x:g.position.x,y:g.position.y,z:g.position.z,vx:fwd.x*30,vy:fwd.y*30,vz:fwd.z*30,owner:'player',dmg:9+lvlOf(st,'sharp')*1.25,loyal:lvlOf(st,'loyal'),chan:lvlOf(st,'chan'),imp:lvlOf(st,'imp'),me:g,stack:st,slot:sel,hit:new Set(),life:0,stuck:0});
   swing();sfx('whoosh');invChanged();}
 function returnTrident(a){if(a.returned)return;a.returned=true;const st=a.stack;if(st.dur!=null&&st.dur<=0){flash('Your trident broke');sfx('break');return;}
   if(!inv[a.slot])inv[a.slot]=st;else if(!insertInto(inv,0,36,st))dropItem(st.id,1,P.x,P.y+1,P.z,st.dur,0,0,0,0,st.ench);sfx('pop');invChanged();}
@@ -5912,10 +6001,11 @@ function tridentTick(a,i,dt){
   if(!a.ret){a.vy-=10*dt;const sp=Math.hypot(a.vx,a.vy,a.vz),n=Math.max(1,Math.ceil(sp*dt/.3)),s=dt/n;
     for(let k=0;k<n&&!a.ret;k++){a.x+=a.vx*s;a.y+=a.vy*s;a.z+=a.vz*s;
       if(SOLID[get(Math.floor(a.x),Math.floor(a.y),Math.floor(a.z))]){a.ret=true;sfx('place');break;}
-      for(const m of mobs){if(m.dying||a.hit.has(m)||P.riding===m)continue;if(Math.abs(a.x-m.x)<m.w+.25&&Math.abs(a.z-m.z)<m.w+.25&&a.y>m.y-.1&&a.y<m.y+m.h+.1){a.hit.add(m);hurtMob(m,a.dmg,'player');burst(a.x,a.y,a.z,[.5,1,.9],6);a.ret=true;break;}}
+      for(const m of mobs){if(m.dying||a.hit.has(m)||P.riding===m)continue;if(Math.abs(a.x-m.x)<m.w+.25&&Math.abs(a.z-m.z)<m.w+.25&&a.y>m.y-.1&&a.y<m.y+m.h+.1){a.hit.add(m);hurtMob(m,a.dmg+(AQUATIC.has(m.type)?2.5*a.imp:0),'player');burst(a.x,a.y,a.z,[.5,1,.9],6);if(a.chan&&dim===0&&weather.rain>.25&&exposed(m.x,m.y+m.h,m.z))strikeAt(m.x,m.y,m.z,true);a.ret=true;break;}}
       for(const[id,o]of MP.others){if(a.ret||o.dim!==dim||o.dead)continue;if(Math.hypot(a.x-o.x,a.z-o.z)<.6&&a.y>o.y&&a.y<o.y+1.9){mpHit(id,a.dmg,'Speared by '+charCfg.name);a.ret=true;}}}
-    if(a.life>1.5)a.ret=true;}
-  else{const dx=P.x-a.x,dy=P.y+1.2-a.y,dz=P.z-a.z,l=Math.hypot(dx,dy,dz)||1,v=Math.min(34,12+a.life*8);
+    if(a.life>1.5)a.ret=true;
+    if(a.ret&&!a.loyal){const st=a.stack;dropItem(306,1,a.x,a.y+.2,a.z,st&&st.dur,0,0,0,.4,st&&st.ench);a.returned=true;killArrow(i);return;}}
+  else{const dx=P.x-a.x,dy=P.y+1.2-a.y,dz=P.z-a.z,l=Math.hypot(dx,dy,dz)||1,v=Math.min(34,12+a.life*8)*(.7+.15*(a.loyal||1));
     if(l<1.3||P.dead||a.life>10){returnTrident(a);killArrow(i);return;}a.vx=dx/l*v;a.vy=dy/l*v;a.vz=dz/l*v;a.x+=a.vx*dt;a.y+=a.vy*dt;a.z+=a.vz*dt;}
   a.me.position.set(a.x,a.y,a.z);a.me.rotation.set(0,0,0);a.me.lookAt(a.x-a.vx,a.y-a.vy,a.z-a.vz);if(Math.random()<.4)burst(a.x,a.y,a.z,[.5,1,.9],1);}
 function applyPotion(k){const p=POT[k];if(!p)return;
@@ -6053,12 +6143,15 @@ function dropHeld(all){const s=inv[sel];if(!s)return;const n=all?s.count:1;
   s.count-=n;if(s.count<=0)inv[sel]=null;swing();invChanged();}
 let charge=-1;
 function chargeTick(dt){if(charge<0)return;const s=inv[sel];if(!s||itemDef(s.id).kind!=='bow'||ui!=='play'){charge=-1;return;}
-  charge+=dt*(itemDef(s.id).crossbow?.8:1);const el=$('prog');el.hidden=false;el.style.setProperty('--p',Math.min(1,charge).toFixed(3));}
+  charge+=dt*(itemDef(s.id).crossbow?.8*(1+.6*lvlOf(s,'qc')):1);const el=$('prog');el.hidden=false;el.style.setProperty('--p',Math.min(1,charge).toFixed(3));}
 function releaseUse(){useHeld=false;if(charge<0)return;const c=Math.min(1,charge);charge=-1;$('prog').hidden=true;
   const s=inv[sel];if(c<.12||!s||itemDef(s.id).kind!=='bow'||ui!=='play')return;const xb=itemDef(s.id).crossbow;
   if(xb&&c<1){flash('Hold until the crossbow is fully loaded');return;}
-  if(mode!=='creative'){if(countOf(171)<1)return;takeN(171,1);}
-  const sp=xb?62:12+32*c;shootArrow(eye.x+fwd.x*.5,eye.y+fwd.y*.5-.1,eye.z+fwd.z*.5,fwd.x*sp,fwd.y*sp,fwd.z*sp,'player',Math.round((xb?11:2+7*c*c)+lvlOf(inv[sel],'power')*1.5));
+  if(mode!=='creative'){if(countOf(171)<1)return;if(!(lvlOf(s,'inf')&&!xb))takeN(171,1);}
+  const sp=xb?62:12+32*c,dm=Math.round((xb?11:2+7*c*c)+lvlOf(s,'power')*1.5),angs=xb&&lvlOf(s,'multi')?[0,-.17,.17]:[0];
+  for(const an of angs){const ca=Math.cos(an),sa=Math.sin(an),vx=fwd.x*ca-fwd.z*sa,vz=fwd.x*sa+fwd.z*ca;
+    shootArrow(eye.x+vx*.5,eye.y+fwd.y*.5-.1,eye.z+vz*.5,vx*sp,fwd.y*sp,vz*sp,'player',dm);const a=arrows[arrows.length-1];
+    a.flame=lvlOf(s,'flame');a.punch=lvlOf(s,'punch');a.pierce=lvlOf(s,'pierce');if(an||lvlOf(s,'inf'))a.noPick=1;}
   wear(1);sfx('hit');swing();invChanged();}
 
 /* ---------- chests & loot ---------- */
@@ -6110,6 +6203,8 @@ function rollLoot(type,rng){const arr=new Array(18).fill(null);
   return arr;}
 function chestArr(key){if(chests[key])return chests[key];const type=CHEST_T.get(key);let arr;
   if(type){const p=key.split(',').map(Number);arr=rollLoot(type,mulberry(Math.floor(hash3(p[0],p[1],p[2],seed)*1e9)));}else arr=new Array(18).fill(null);
+  if(type&&['dungeon','temple','stronghold','vault','sky','ship','castle','bastion','fortress','mine','one4','one5'].includes(type)){const r=mulberry(Math.floor(hash3(+key.split(',')[0],7,+key.split(',')[2],seed)*1e9));
+    if(r()<.35){const ks=Object.keys(ENCH),k=ks[r()*ks.length|0];let sl=arr.findIndex(x=>!x);if(sl>=0)arr[sl]={id:199,count:1,ench:{[k]:1+(r()*ENCH[k].max|0)}};}}
   const tm=type==='ship'&&SHIP_MAP.get(key);if(tm){let sl=arr.findIndex(x=>!x);if(sl<0)sl=0;arr[sl]={id:378,count:1,text:'TMAP:'+tm.x+','+tm.y+','+tm.z,title:'Treasure map'};}
   chests[key]=arr;return arr;}
 
@@ -6120,7 +6215,7 @@ let saveT;
 const pack=s=>s?(s.text!=null?[s.id,s.count,s.dur!=null?s.dur:-1,s.ench||0,{t:s.text,ti:s.title||''}]:s.ench?[s.id,s.count,s.dur!=null?s.dur:-1,s.ench]:s.dur!=null?[s.id,s.count,s.dur]:[s.id,s.count]):0,unpack=a=>{if(!a)return null;const o={id:a[0],count:a[1]};if(a.length>2&&a[2]>=0)o.dur=a[2];if(a[3])o.ench=a[3];if(a[4]&&typeof a[4]==='object'){o.text=String(a[4].t||'').slice(0,2000);o.title=String(a[4].ti||'').slice(0,40);}return o;};
 function save(){if(MP.guest)return;clearTimeout(saveT);saveT=setTimeout(saveNow,500);}
 function saveNow(){if(MP.guest)return;try{stashDim();const ser=m=>{const e=[];m.forEach((id,k)=>{const p=k.split(',').map(Number);e.push([p[0],p[1],p[2],id]);});return e;},serC=c=>{const o={};for(const k in c)o[k]=c[k].map(pack);return o;};
-  localStorage.setItem(saveKey(worldType),JSON.stringify({v:3,fac:[...FACING],type:worldType,one:oneCount,seed,dim,edits:ser(arcSaveEdits(0)),chests:serC(chestsByDim[0]),edits1:ser(arcSaveEdits(1)),chests1:serC(chestsByDim[1]),edits2:ser(arcSaveEdits(2)),chests2:serC(chestsByDim[2]||{}),inv:inv.map(pack),armor:armor.map(pack),off:pack(offArr[0]),dispDir:[...dispDir],hp:P.hp,food:P.food,mode,t:timeOfDay,day:dayNum,
+  localStorage.setItem(saveKey(worldType),JSON.stringify({v:3,fac:[...FACING],type:worldType,one:oneCount,seed,dim,edits:ser(arcSaveEdits(0)),chests:serC(chestsByDim[0]),edits1:ser(arcSaveEdits(1)),chests1:serC(chestsByDim[1]),edits2:ser(arcSaveEdits(2)),chests2:serC(chestsByDim[2]||{}),inv:inv.map(pack),armor:armor.map(pack),off:pack(offArr[0]),dispDir:[...dispDir],hp:P.hp,food:P.food,xp:P.xp|0,mode,t:timeOfDay,day:dayNum,
     p:(arc?[+arc.ret.x.toFixed(2),+arc.ret.y.toFixed(2),+arc.ret.z.toFixed(2)]:[+P.x.toFixed(2),+P.y.toFixed(2),+P.z.toFixed(2)]).concat([+yaw.toFixed(3),+pitch.toFixed(3)]),fly:P.fly,spec:!!P.spec,speed:P.speed||1,home:customSpawn?[customSpawn.x,customSpawn.y,customSpawn.z]:null,dead:P.dead,bed:bedPos?[bedPos.x,bedPos.y,bedPos.z]:null,nights:nightsOn,peace:peaceful?1:0,hay:hayS,dragon:dragonDead?1:0,nportal:nPortal?[nPortal.x,nPortal.y,nPortal.z]:null,bank:bankAcc,job,captured:capturedBandits,
     pets:petsData(),animals:animalsData(),extra:extrasAll(),drops:dropsAll(),fx,weather:[weather.target,Math.round(weather.t)],arena:{st:arenaStats,run:[arenaRun.side,arenaRun.left]},bet:arenaBet||(fight&&!fight.end&&fight.bet)||null}));if(carryBack&&saveKey(worldType)===carryBack){localStorage.removeItem(CARRY_KEY);carryBack=false;}}catch(e){}}
 let pendingPets=[],pendingAnimals=null,pendingExtra={},pendingDrops={},pendingRefund=0;
@@ -6159,7 +6254,7 @@ function load(){try{const s=JSON.parse(localStorage.getItem(saveKey(worldType)))
   seed=s.seed;oneCount=s.one||0;const toMap=a=>{const m=new Map();(a||[]).forEach(e=>m.set(e[0]+','+e[1]+','+e[2],e[3]));return m;},toC=o=>{const c={};for(const k in(o||{}))c[k]=o[k].map(unpack);return c;};
   editsByDim[0]=toMap(s.edits);editsByDim[1]=toMap(s.edits1);editsByDim[2]=toMap(s.edits2);chestsByDim[0]=toC(s.chests);chestsByDim[1]=toC(s.chests1);chestsByDim[2]=toC(s.chests2);useDim(s.dim===1||s.dim===2?s.dim:0);
   (s.inv||[]).forEach((a,i)=>{if(i<36)inv[i]=unpack(a);});(s.armor||[]).forEach((a,i)=>{if(i<4)armor[i]=unpack(a);});offArr[0]=s.off?unpack(s.off):null;applyCarry();dispDir.clear();if(Array.isArray(s.dispDir))for(const[k,v]of s.dispDir)dispDir.set(k,v);
-  P.hp=s.hp>0?s.hp:20;P.food=s.food!=null?s.food:20;mode=s.mode==='creative'&&worldType!=='one'?'creative':'survival';timeOfDay=s.t||.06;dayNum=s.day||1;P.fly=!!s.fly&&mode==='creative';P.spec=!!s.spec;P.speed=s.speed||1;customSpawn=s.home?{x:s.home[0],y:s.home[1],z:s.home[2]}:null;
+  P.hp=s.hp>0?s.hp:20;P.food=s.food!=null?s.food:20;P.xp=s.xp|0;mode=s.mode==='creative'&&worldType!=='one'?'creative':'survival';timeOfDay=s.t||.06;dayNum=s.day||1;P.fly=!!s.fly&&mode==='creative';P.spec=!!s.spec;P.speed=s.speed||1;customSpawn=s.home?{x:s.home[0],y:s.home[1],z:s.home[2]}:null;
   bedPos=s.bed?{x:s.bed[0],y:s.bed[1],z:s.bed[2]}:null;nightsOn=s.nights!==false;peaceful=!!s.peace;hayS=s.hay?Object.assign(newHay(),s.hay):null;dragonDead=!!s.dragon;nPortal=s.nportal?{x:s.nportal[0],y:s.nportal[1],z:s.nportal[2]}:null;nPortalScan=false;pendingPets=s.pets||[];pendingAnimals=Array.isArray(s.animals)?s.animals:null;job=s.job||null;capturedBandits=s.captured||0;pendingExtra=s.extra&&typeof s.extra==='object'?s.extra:{};pendingDrops=s.drops&&typeof s.drops==='object'?s.drops:{};fx=s.fx&&typeof s.fx==='object'?s.fx:{};
   if(Array.isArray(s.weather)){weather.target=s.weather[0]?1:0;weather.rain=weather.target;weather.t=s.weather[1]||300;}for(const k in arenaStats)delete arenaStats[k];if(s.arena){Object.assign(arenaStats,s.arena.st||{});if(Array.isArray(s.arena.run)){arenaRun.side=s.arena.run[0]==='B'?'B':'A';arenaRun.left=s.arena.run[1]||2;}}
   pendingRefund=s.bet&&s.bet.amt>0?s.bet.amt:0;bankAcc=Object.assign({166:0,134:0,135:0,day:s.day||1},s.bank||{});
@@ -6211,7 +6306,7 @@ let craftN=2;const craftGrid=new Array(9).fill(null);
 function returnGrid(){for(let i=0;i<9;i++){if(craftGrid[i]){give(craftGrid[i]);craftGrid[i]=null;}}}
 const CAT={blocks:[87,88,85,77,75,76,1,2,12,42,3,9,28,31,8,4,17,26,13,14,1173,1174,16,5,7,18,40,6,19,73,74,1260,1254,1255,1256,1257,1258,1259,1265,1261,1262,1263,1264,15,45,46,47,1244,1245,1246,1247,1248,1249,1250,1251,1252,1253,48,44,24,35,36,37,38,39,1218,1219,1220,1221,1222,1223,1224,1225,1226,1227,53,BED,1228,1229,1230,1231,1232,1233,1234,1235,1236,1237,1238,1239,1240,1241,1242,27,30,29,25,TORCH,GLOW,20,21,55,22,56,57,23,52,32,58,33,59,60,34,50,51,1135,1136,1145,1137,1138,1139,1140,1141,1142,1143,41,1104,1113,1114,1133,1134,1175,1176,1177,1178,1179,1180,1181,1182,1183,1188,1193,1198,1203,1208,1213,1184,1189,1194,1199,1204,1209,1214,11,10],
   combat:[367,368,369,370,371,372,373,374,375,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,176,195,120,121,122,123,124,170,171,...Array.from({length:16},(_,i)=>200+i),284,285,286,287,288,280,281,282,283,291,298,299,292,300,301,302,305,306,304,354,355,356,357,359,360,363,361,362],
-  food:[181,182,183,184,185,186,187,188,189,190,191,192,193,130,131,177,178,133,134,135,166,179,180,136,162,163,164,165,172,173,174,175,160,161,167,168,169,101,102,103,104,105,106,107,108,109,110,111,112,113,250,251,252,253,261,262,263,268,269,270,271,272,273,274,275,276,279,164,165,264,364,365,366,376,265,266,267,259,260,1110,256,257,258,289,290,303,337,338,339,341,342,343,344,345,346,347,348,349,350,340,1155,1157,1159,1160,1161,351,1166,1167,1169,1170,1171,352,353,1162,1163,1164,1146,1147,1149,1150,1151,1152,1153,1154,...Array.from({length:30},(_,i)=>307+i),393,394,395]};
+  food:[181,182,183,184,185,186,187,188,189,190,191,192,193,130,131,177,178,133,134,135,166,179,180,136,162,163,164,165,172,173,174,175,160,161,167,168,169,101,102,103,104,105,106,107,108,109,110,111,112,113,250,251,252,253,261,262,263,268,269,270,271,272,273,274,275,276,279,164,165,264,364,365,366,376,265,266,267,259,260,1110,256,257,258,289,290,303,337,338,339,341,342,343,344,345,346,347,348,349,350,340,1155,1157,1159,1160,1161,351,1166,1167,1169,1170,1171,352,353,1162,1163,1164,1146,1147,1149,1150,1151,1152,1153,1154,...Array.from({length:30},(_,i)=>307+i),393,394,395,401]};
 let catTab='blocks';
 function haveCount(k){let c=0;for(const s of inv)if(s&&ing(k,s.id))c+=s.count;for(const s of craftGrid)if(s&&ing(k,s.id))c+=s.count;return c;}
 function needs(r){const m=new Map();rList(r).forEach(k=>m.set(k,(m.get(k)||0)+1));return m;}
@@ -6239,7 +6334,7 @@ function renderInv(){
   $('chestSect').hidden=!openChest;$('catSect').hidden=!!openChest;$('craftBox').hidden=!!openChest;
   $('invTitle').textContent=openChest?'Chest':craftN===3?'Crafting table':charCfg.name;
   renderCraft();if(!openChest)renderCat();
-  $('sideInfo').innerHTML='<b>'+(mode==='creative'?'Creative':'Survival')+'</b> · Defence <b>'+defence()+'/20</b> · Attack <b>'+attackDmg()+'</b> · '+
+  $('sideInfo').innerHTML='<b>'+(mode==='creative'?'Creative':'Survival')+'</b> · Defence <b>'+defence()+'/20</b> · Attack <b>'+attackDmg()+'</b> · XP <b>'+(P.xp|0)+'</b> · '+
     BIONAME[BIO[clamp(Math.floor(P.x),0,WX-1)+clamp(Math.floor(P.z),0,WZ-1)*WX]];
   $('invTip').textContent=(mode==='creative'&&!openChest?'Click anything in the catalog to put a stack in your hotbar. Right click it to carry it to a slot yourself. ':'')+
     'Click to pick up and place. Right click splits a stack. Shift-click moves an item straight across. Drop armour on the slots next to your character, and a shield in the off hand slot.';
@@ -6270,6 +6365,7 @@ function useRecipe(r){
   else r.p.forEach((row,y)=>row.split('').forEach((ch,x)=>{if(ch!=='.')craftGrid[y*craftN+x]=takeOne(r.k[ch]);}));
   sfx('place');invChanged();}
 function slotClick(ref,right,shift){const[k,is]=ref.split(':');const i=+is;
+  if(k==='armor'&&armor[i]&&lvlOf(armor[i],'bind')&&mode!=='creative'){flash('Curse of binding! This won’t come off until you die');sfx('hit');return;}
   if(k==='rec'){useRecipe(RECIPES[i]);return;}
   if(k==='out'){const r=matchRecipe(craftGrid,craftN);if(!r)return;
     if(shift){let n=0;while(n<64&&matchRecipe(craftGrid,craftN)===r&&roomFor(r.out,r.n)){give(craftOnce());n++;}}
@@ -6427,9 +6523,9 @@ function endRaid(msg){say(msg,'ok');for(const s of mobs)if(s.war){s.war=null;s.o
 let fishing=null;
 const bobber=new THREE.Mesh(new THREE.BoxGeometry(.16,.16,.16),new THREE.MeshLambertMaterial({color:0xd83030}));bobber.visible=false;scene.add(bobber);
 function fishUse(s){swing();
-  if(fishing){if(fishing.bite>0){const r=Math.random();let id,n=1;
-      if(r<.04){id=pick1([166,135,113]);flash('Treasure!');}else if(r<.12){id=pick1([130,162,136,173]);}else if(r<.52)id=114;else if(r<.77)id=221;else if(r<.9)id=223;else id=224;
-      const l=addItem(id,n);if(l)dropItem(id,l,P.x,P.y+1,P.z);sfx('pop');flash('You caught '+(n>1?n+' ':'')+itemDef(id).n.toLowerCase()+'!');wear(1);}
+  if(fishing){if(fishing.bite>0){const r=Math.random(),lk=lvlOf(s,'luck');let id,n=1,ench=null;
+      if(r<.04+.03*lk){id=pick1([166,135,113,199]);if(id===199){const ks=Object.keys(ENCH).filter(k=>!ENCH[k].curse),k=ks[Math.random()*ks.length|0];ench={[k]:1+(Math.random()*ENCH[k].max|0)};}flash('Treasure!');}else if(r<.12-.025*lk){id=pick1([130,162,136,173]);}else if(r<.52)id=114;else if(r<.77)id=221;else if(r<.9)id=223;else id=224;
+      const l=addItem(id,n,undefined,ench);if(l)dropItem(id,l,P.x,P.y+1,P.z,undefined,0,0,0,0,ench);sfx('pop');flash('You caught '+(n>1?n+' ':'')+itemDef(id).n.toLowerCase()+(ench?' ('+enchText(ench)+')':'')+'!');spawnXp(P.x,P.y+1,P.z,1+(Math.random()*3|0));wear(1);}
     else flash('Nothing on the hook');fishing=null;bobber.visible=false;return;}
   {let best=null,bt=17;for(const d of drops){if(d.deco)continue;const vx=d.x-eye.x,vy=d.y-eye.y,vz=d.z-eye.z,t=vx*fwd.x+vy*fwd.y+vz*fwd.z;if(t<1||t>bt)continue;
       const px=vx-fwd.x*t,py=vy-fwd.y*t,pz=vz-fwd.z*t;if(Math.hypot(px,py,pz)<.9){best=d;bt=t;}}
@@ -6437,10 +6533,10 @@ function fishUse(s){swing();
       const dx=P.x-best.x,dz=P.z-best.z;best.vx=dx*2;best.vz=dz*2;best.vy=6+Math.hypot(dx,dz)*.25;best.delay=0;wear(1);sfx('pop');
       flash('You hooked the '+itemDef(best.id).n.toLowerCase()+'!');return;}}
   const h=rayLiquid(eye,fwd,16);if(!h||h.b!==WATER){flash('Point the rod at water to cast it, or at an item on the ground to hook it');return;}
-  fishing={x:h.x+.5,y:h.y+.9,z:h.z+.5,t:3+Math.random()*7,bite:0};bobber.position.set(fishing.x,fishing.y,fishing.z);bobber.visible=true;sfx('splash');}
+  {const lu=lvlOf(s,'lure');fishing={x:h.x+.5,y:h.y+.9,z:h.z+.5,t:Math.max(1,3+Math.random()*7-lu*1.8),bite:0,lure:lu};}bobber.position.set(fishing.x,fishing.y,fishing.z);bobber.visible=true;sfx('splash');}
 function fishingTick(dt){if(!fishing)return;const s=inv[sel];
   if(!s||s.id!==220||Math.hypot(fishing.x-P.x,fishing.z-P.z)>22||ui!=='play'&&ui!=='cmd'){fishing=null;bobber.visible=false;return;}
-  if(fishing.bite>0){fishing.bite-=dt;bobber.position.y=fishing.y-.18;if(fishing.bite<=0){fishing.bite=0;fishing.t=3+Math.random()*7;flash('It got away...');}}
+  if(fishing.bite>0){fishing.bite-=dt;bobber.position.y=fishing.y-.18;if(fishing.bite<=0){fishing.bite=0;fishing.t=Math.max(1,3+Math.random()*7-(fishing.lure||0)*1.8);flash('It got away...');}}
   else{fishing.t-=dt;bobber.position.y=fishing.y+Math.sin(performance.now()/300)*.04;
     if(fishing.t<=0){fishing.bite=1.4;sfx('splash');burst(fishing.x,fishing.y,fishing.z,[.7,.85,1],8);flash('Something bit! Use the rod now!');}}}
 let dinerT=0;
@@ -6500,20 +6596,26 @@ $('openMP').addEventListener('click',openMP);
 
 /* ---------- enchanting: pay with ores for random magic; librarians sell enchanted books ---------- */
 const ENCH_COSTS=[{id:133,n:4,lv:[1,1],label:'Iron'},{id:180,n:8,lv:[1,2],label:'Lapis'},{id:134,n:4,lv:[1,2],label:'Gold'},{id:135,n:2,lv:[2,3],label:'Diamond'},{id:166,n:5,lv:[3,4],label:'Emerald'}];
-function applyEnch(s,k,l){const e=s.ench=Object.assign({},s.ench||{});const cur=e[k]||0;e[k]=Math.min(ENCH[k].max,cur>=l?cur+1:l);}
+function applyEnch(s,k,l){if(!ENCH[k])return false;if(enchClash(k,s.ench))return false;const e=s.ench=Object.assign({},s.ench||{});const cur=e[k]||0;e[k]=Math.min(ENCH[k].max,cur>=l?cur+1:l);return true;}
 function renderEnch(msg){const s=inv[sel],d=s&&itemDef(s.id),opts=d?enchOptions(d):[],L=$('enchList');L.innerHTML='';
   $('enchNote').textContent=msg||(opts.length?'Enchanting your '+d.n.toLowerCase()+(s.ench?' (now: '+enchText(s.ench)+')':'')+'. Pay with ores: rarer ores give stronger magic. Which enchantment you get is a surprise.':
-    'Hold a sword, spear, tool, bow, shield or piece of armour (choose it on your hotbar), then use the table again.');
+    'Hold a sword, mace, spear, trident, tool, bow, crossbow, fishing rod, shield or piece of armour (choose it on your hotbar), then use the table again.');
   const row=(icon,title,sub,label,ok,fn)=>{const r=document.createElement('div');r.className='brow';
     r.innerHTML='<div class="titem"><img alt="" src="'+iconOf(icon)+'"><span></span></div>';r.querySelector('span').innerHTML='';
     const sp=r.querySelector('span');sp.textContent=title;const sm=document.createElement('small');sm.textContent=sub;sp.appendChild(sm);
     const b=document.createElement('button');b.type='button';b.className='btn primary';b.textContent=label;b.disabled=!ok;b.addEventListener('click',fn);r.appendChild(b);L.appendChild(r);};
   if(opts.length)for(const c of ENCH_COSTS){const have=countOf(c.id);
     row(c.id,c.label+' enchant','Costs '+c.n+' '+itemDef(c.id).n.toLowerCase()+' (you have '+have+') · level '+ROMAN[c.lv[0]]+(c.lv[1]>c.lv[0]?' to '+ROMAN[c.lv[1]]:''),'Enchant',mode==='creative'||have>=c.n,()=>{
-      if(mode!=='creative')takeN(c.id,c.n);const k=opts[Math.random()*opts.length|0],l=c.lv[0]+(Math.random()*(c.lv[1]-c.lv[0]+1)|0);applyEnch(s,k,l);
+      const ok=opts.filter(k=>!ENCH[k].curse&&!enchClash(k,s.ench)&&lvlOf(s,k)<ENCH[k].max);if(!ok.length){renderEnch('Your '+d.n.toLowerCase()+' already has every enchantment it can take');return;}
+      if(mode!=='creative')takeN(c.id,c.n);const k=ok[Math.random()*ok.length|0],l=c.lv[0]+(Math.random()*(c.lv[1]-c.lv[0]+1)|0);applyEnch(s,k,l);
       sfx('portal');burst(P.x,P.y+1.2,P.z,[.7,.4,1],14);invChanged();renderEnch('Your '+d.n.toLowerCase()+' now has '+enchText(s.ench)+'!');});}
-  inv.forEach((b,i)=>{if(!b||b.id!==199||!b.ench)return;const k=Object.keys(b.ench)[0];
-    row(199,'Enchanted book: '+enchText(b.ench),opts.includes(k)?'Use it on the item in your hand':'This book does not fit the item in your hand','Apply',opts.includes(k),()=>{
+  if(opts.length)for(const k of opts){if(ENCH[k].curse)continue;const cur=lvlOf(s,k),E=ENCH[k],nx=cur+1,clash=enchClash(k,s.ench),xpc=nx*10,dc=nx;
+    const can=mode==='creative'||P.xp>=xpc||(countOf(135)>=dc&&countOf(180)>=4);
+    row(199,E.n+(cur?' '+ROMAN[cur]+' → '+ROMAN[nx]:' '+ROMAN[1]),cur>=E.max?'Already at the highest level ('+ROMAN[E.max]+')':clash?'Can’t go with '+ENCH[clash].n:E.d+' · costs '+xpc+' XP (you have '+(P.xp|0)+') or '+dc+' diamond'+(dc>1?'s':'')+' + 4 lapis',
+      'Choose',cur<E.max&&!clash&&can,()=>{if(mode!=='creative'){if(P.xp>=xpc)P.xp-=xpc;else{takeN(135,dc);takeN(180,4);}}
+        applyEnch(s,k,nx);sfx('portal');burst(P.x,P.y+1.2,P.z,[.7,.4,1],14);invChanged();renderEnch('Your '+d.n.toLowerCase()+' now has '+enchText(s.ench)+'!');});}
+  inv.forEach((b,i)=>{if(!b||b.id!==199||!b.ench)return;const k=Object.keys(b.ench)[0];const cl=enchClash(k,s&&s.ench);
+    row(199,'Enchanted book: '+enchText(b.ench),!opts.includes(k)?'This book does not fit the item in your hand':cl?'Can’t go with '+ENCH[cl].n:'Use it on the item in your hand','Apply',opts.includes(k)&&!cl,()=>{
       applyEnch(s,k,b.ench[k]);inv[i]=null;sfx('portal');invChanged();renderEnch('Your '+d.n.toLowerCase()+' now has '+enchText(s.ench)+'!');});});}
 // anvil: fix worn tools with the material they are made of (each piece mends a quarter), or join two of the same tool
 function repairMat(d){const n=d.n;if(/^Wooden|^Shield/.test(n))return{ids:GRP.planks,n:'planks'};if(/^Stone/.test(n))return{ids:GRP.stone,n:'cobblestone'};if(/^Copper/.test(n))return{ids:[178],n:'copper ingots'};
@@ -6707,7 +6809,7 @@ $('anvilClose').addEventListener('click',closeAnvil);
 function openEnch(){primaryUp();for(const k in keys)keys[k]=false;joy.x=joy.y=0;showScreen('ench');renderEnch();if(document.pointerLockElement)document.exitPointerLock();}
 function closeEnch(){save();startPlay();}
 $('enchClose').addEventListener('click',closeEnch);
-function bookTrades(m){if(!m.books){const ks=Object.keys(ENCH);m.books=[];for(let i=0;i<2;i++){const k=ks[Math.random()*ks.length|0],l=1+(Math.random()*3|0);m.books.push([[166,4+l*5],[199,1,{[k]:l}]]);}}return m.books;}
+function bookTrades(m){if(!m.books){const ks=Object.keys(ENCH).filter(k=>!ENCH[k].curse);m.books=[];for(let i=0;i<2;i++){const k=ks[Math.random()*ks.length|0],l=1+(Math.random()*3|0);m.books.push([[166,4+l*5],[199,1,{[k]:l}]]);}}return m.books;}
 
 /* =========================================================
    Character preview & editor
