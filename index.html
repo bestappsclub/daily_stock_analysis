@@ -4663,8 +4663,22 @@ function sees(m,t){const o={x:m.x,y:m.y+1.5,z:m.z},dx=t.x-o.x,dy=t.y+1.3-o.y,dz=
   return !rayBlock(o,{x:dx/l,y:dy/l,z:dz/l},l-.5);}
 function shootAt(m,t){const ox=m.x-Math.sin(m.yaw)*.4,oy=m.y+1.45,oz=m.z-Math.cos(m.yaw)*.4,dx=t.x-ox,dy=t.y+1.2-oy,dz=t.z-oz,tt=(Math.hypot(dx,dz)||1)/22;
   shootArrow(ox,oy,oz,dx/tt+(Math.random()-.5)*1.6,dy/tt+10*tt+(Math.random()-.5),dz/tt+(Math.random()-.5)*1.6,m,Math.max(1,Math.round((2+(Math.random()*3|0))*(m.dmgMul||1))));m.swing=.3;sfx('step');}
+// villagers get "willing" to have a baby when they have 12 food points
+const VFOOD={102:3,117:2,103:1,116:1,161:1,101:1,229:4,337:4},VILLAGE_MAX=28;
+function villagersNear(m,r){let n=0;for(const o of mobs)if(o.T.villager&&!o.dying&&Math.abs(o.x-m.x)<r&&Math.abs(o.z-m.z)<r)n++;return n;}
+function villagerBreedTick(m,dt){if(m.jailed||m.arena||m.bteam||m.onTruck)return;
+  m.vfoodT=(m.vfoodT==null?40+Math.random()*30:m.vfoodT)-dt;if(m.vfoodT<=0){m.vfoodT=40+Math.random()*30;if(m.home)m.vfood=Math.min(24,(m.vfood||0)+1);}
+  // pick up food lying on the ground nearby
+  m.pickT=(m.pickT||0)-dt;if(m.pickT<=0){m.pickT=.5;for(let i=drops.length-1;i>=0;i--){const d=drops[i];if(!VFOOD[d.id]||Math.abs(d.x-m.x)>1.6||Math.abs(d.z-m.z)>1.6||Math.abs(d.y-m.y)>2)continue;
+      const k=Math.min(d.n||1,Math.ceil((24-(m.vfood||0))/VFOOD[d.id]));if(k<=0)break;m.vfood=(m.vfood||0)+k*VFOOD[d.id];if((d.n||1)>k)d.n-=k;else removeDrop(i);sfx('pop');
+      if(Math.hypot(P.x-m.x,P.z-m.z)<16)mobSay(m,pick1(['Ooh, food! Thank you!','Yum, I\'ll keep this.','Free food? Don\'t mind if I do!']));break;}}
+  if((m.vfood||0)>=12&&!(m.baby>0)&&!(m.breedCd>0)&&!(m.love>0)&&!m.post&&!m.diner&&!m.kid&&villagersNear(m,32)<VILLAGE_MAX){m.love=15;hearts(m);}}
 function hearts(m){burst(m.x,m.y+m.h,m.z,[1,.3,.35],6);}
-function makeBaby(a,b){const Tp=a.T;const kid=spawnMob(a.type,(a.x+b.x)/2,Math.max(a.y,b.y),(a.z+b.z)/2,a.type==='horse'?(Math.random()<.5?a.coat:b.coat):undefined);
+function makeBaby(a,b){const Tp=a.T;
+  if(Tp.villager){a.vfood=Math.max(0,(a.vfood||0)-12);b.vfood=Math.max(0,(b.vfood||0)-12);a.breedCd=b.breedCd=300;
+    const kid=spawnMob('villager',(a.x+b.x)/2,Math.max(a.y,b.y),(a.z+b.z)/2,PROFS[Math.random()*PROFS.length|0]);kid.baby=600;kid.mdl.g.scale.setScalar(.55);kid.w=Tp.w*.6;kid.h=Tp.h*.55;
+    kid.home=a.home||b.home;if(a.city)kid.city=true;hearts(kid);hearts(a);hearts(b);sfx('pop');
+    if(Math.hypot(P.x-a.x,P.z-a.z)<32){mobSay(a,pick1(['Welcome to the village, little one!','Our family is growing!','A new villager is born!']));flash('Two villagers had a baby villager!');}return;}const kid=spawnMob(a.type,(a.x+b.x)/2,Math.max(a.y,b.y),(a.z+b.z)/2,a.type==='horse'?(Math.random()<.5?a.coat:b.coat):undefined);
   kid.baby=300;kid.mdl.g.scale.setScalar(.55);kid.w=Tp.w*.6;kid.h=Tp.h*.55;
   if(a.tame&&b.tame){kid.tame=true;if(Tp.wolf){kid.maxHp=kid.hp=20;}}hearts(kid);sfx('pop');}
 function growUp(m){m.baby=0;m.mdl.g.scale.setScalar(1);m.w=m.T.w;m.h=m.T.h;}
@@ -4718,6 +4732,10 @@ function interactMob(m){const s=inv[sel],id=s&&s.id,T=m.T;if(T.boat&&id!==270&&!
   if(m.type==='cow'&&id===196&&!(m.baby>0)){if(s.count>1){s.count--;const l=addItem(231,1);if(l)dropItem(231,l,P.x,P.y+1,P.z);}else inv[sel]={id:231,count:1};
     invChanged();sfx('pop');swing();flash('You milked the cow. Drink milk to cure sickness, or mix it with sugar and an apple for milkshakes');return true;}
   if(T.fuse&&id===195){m.fusing=1.5;m.ignited=true;sfx('ignite');swing();return true;}
+  if(T.villager&&VFOOD[id]&&(P.crouch||!PROF[m.prof]||m.prof==='nitwit')&&!m.jailed){if(m.baby>0){mobSay(m,'Yummy! (Babies grow up a bit faster when fed)');m.baby=Math.max(1,m.baby-60);useOne();swing();return true;}
+    if((m.vfood||0)>=24){mobSay(m,'I\'m full, thank you!');return true;}m.vfood=Math.min(24,(m.vfood||0)+VFOOD[id]);useOne();swing();sfx('pop');
+    if(m.vfood>=12){hearts(m);mobSay(m,m.post||m.diner?'Thanks! I have to work, but I\'m well fed now.':pick1(['I have enough food to start a family!','Now I can have a baby! I just need another villager with food too.']));}
+    else mobSay(m,'Thank you! ('+m.vfood+'/12 food — a villager needs 12 to have a baby)');return true;}
   if(T.villager){if(m.jailed){mobSay(m,pick1(['Let me out! I didn\'t do it!','Hrmm... I\'ll behave, I promise.','The food in here is terrible.']));return true;}
     if(m.diner){dinerUse(m);return true;}if(m.prof==='banker'){openBank();return true;}if(m.prof==='bookie'){openBets(m);return true;}if(m.prof==='dealer'){mobSay(m,pick1(['Welcome to the casino! Feeling lucky?','Place your bets!','Slots or dice tonight?']));openCasino('games');return true;}if(m.prof==='arcadekeeper'){mobSay(m,pick1(['Ready to play? Pick a game!','High score time!','The sky games are this way!']));openCasino('arcade');return true;}openTrade(m);return true;}
   if(T.soldier&&m.errand){mobSay(m,'I\'m busy on your errand, commander!');return true;}
@@ -4903,7 +4921,7 @@ function updateMobs(dt){
     if((Tp.hostile||Tp.fish)&&dist>76&&!m.jailed&&!m.keep){removeMob(m);mobs.splice(i,1);continue;}
     if(Tp.fish){fishTick(m,dt,sim);continue;}
     let move=0,spd=Tp.spd;if(m.slowT>0){m.slowT-=dt;spd*=.35;}
-    if(sim){m.atk-=dt;m.hurt-=dt;m.flee-=dt;m.think-=dt;m.anger-=dt;m.swing-=dt;m.love-=dt;m.breedCd-=dt;m.heartT-=dt;
+    if(sim){m.atk-=dt;m.hurt-=dt;m.flee-=dt;m.think-=dt;m.anger-=dt;m.swing-=dt;m.love-=dt;m.breedCd-=dt;m.heartT-=dt;if(Tp.villager)villagerBreedTick(m,dt);
       if(m.baby>0){m.baby-=dt;if(m.baby<=0)growUp(m);}
       if(m.type==='sheep')sheepColour(m);if(m.sheared){m.regrow-=dt;if(m.regrow<=0){m.sheared=false;if(m.mdl.wool)m.mdl.wool.visible=true;}}
       if(m.love>0&&m.heartT<=0){m.heartT=.8;burst(m.x,m.y+m.h,m.z,[1,.3,.35],2);}
