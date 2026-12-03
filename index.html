@@ -3119,6 +3119,27 @@ function witchHut(x0,z0){const gy=SEA,fl=gy+3;
   addPlace('Witch hut',x0+2,fl+4,z0+4);witchHuts.push({x:x0+2,y:fl+1,z:z0+4,next:0});}
 // criminal headquarters: a room carved inside a hill, reached by a tunnel hidden behind hanging vines
 let crimeHQ=null;
+// which rooms are special: floor index, room number along the corridor, side (-1 north, 1 south)
+const MANSION_ROOMS={'2,2,1':'office','2,1,1':'planning','2,3,1':'armory','2,2,-1':'vault','1,1,-1':'kitchen','1,2,-1':'dining','0,3,-1':'jail','0,1,1':'training','1,3,1':'library'};
+function mansionRoom(t,xa,xb,za,zb,fl,side,v){const cxr=(xa+xb)>>1,czr=(za+zb)>>1,wall=side<0?za:zb,door=side<0?zb:za,y=fl+1;S(cxr,fl+5,czr,64);
+  if(t==='office'){// the general's office: big desk, chair, gold, bookshelves, a banner and a locked-up treasure chest
+    for(let x=xa;x<=xb;x++)for(let z=za;z<=zb;z++)S(x,fl,z,35);for(let x=xa;x<=xb;x++){S(x,y,wall,27);S(x,y+1,wall,27);}
+    for(let x=cxr-1;x<=cxr+1;x++)S(x,y,czr,TABLE2);S(cxr,y,czr+side,CHAIR);S(xa,y,door-side,33);S(xb,y,door-side,33);S(cxr,y+3,wall,35);S(cxr,y+2,wall,35);
+    chestAt(xb,y,wall-side,'general');S(xa,y,wall-side,TORCH);v.general={x:cxr+.5,y,z:czr+side*1.5+.5};addPlace('General’s office',cxr,y+3,czr);}
+  else if(t==='planning'){// planning room: a long table, a world map on the wall made of wool, and plans in the chests
+    for(let x=xa+1;x<=xb-1;x++)S(x,y,czr,TABLE2);for(let x=xa+1;x<=xb-1;x+=2){S(x,y,czr-1,CHAIR);S(x,y,czr+1,CHAIR);}
+    for(let x=xa;x<=xb;x++)for(let h=1;h<=3;h++){const n=hash3(x,h,wall,seed+121);S(x,y+h,wall,n<.45?36:n<.75?38:n<.88?37:n<.95?35:24);}
+    chestAt(xa,y,wall-side,'plans');chestAt(xb,y,wall-side,'plans');S(cxr,y+4,czr,64);addPlace('Planning room',cxr,y+3,czr);}
+  else if(t==='armory'){for(let x=xa;x<=xb;x++){chestAt(x,y,wall,x%2?'armory':'mansion');S(x,y+1,wall,BARS);}S(xa,y,door-side,TNT);S(xb,y,door-side,TNT);S(cxr,y,czr,TABLE2);addPlace('Armoury',cxr,y+3,czr);}
+  else if(t==='vault'){for(let x=xa;x<=xb;x++)for(let z=za;z<=zb;z++){S(x,fl,z,33);}for(let x=xa;x<=xb;x++)for(let h=1;h<=4;h++)S(x,y+h-1,door,x===cxr&&h<=2?0:BARS);
+    chestAt(cxr-1,y,wall,'general');chestAt(cxr+1,y,wall,'general');S(xa,y,wall,75);S(xb,y,wall,75);S(xa,y,czr,34);S(xb,y,czr,34);addPlace('Treasure vault',cxr,y+3,czr);}
+  else if(t==='kitchen'){S(xa,y,wall,FURNACE);S(xa+1,y,wall,FURNACE);S(xa+2,y,wall,CAMPFIRE);S(xb,y,wall,TABLE);chestAt(xb-1,y,wall,'kitchen');S(cxr,y,czr,TABLE2);}
+  else if(t==='dining'){for(let x=xa+1;x<=xb-1;x++)S(x,y,czr,TABLE2);for(let x=xa+1;x<=xb-1;x+=2){S(x,y,czr-1,CHAIR);S(x,y,czr+1,CHAIR);}}
+  else if(t==='library'){for(let x=xa;x<=xb;x++)for(let h=0;h<3;h++)S(x,y+h,wall,27);for(let z=za;z<=zb;z++)if(z!==door)for(let h=0;h<3;h++)S(xb,y+h,z,27);S(cxr,y,czr,TABLE2);chestAt(xa,y,wall-side,'mansion');}
+  else if(t==='training'){for(let x=xa+1;x<=xb-1;x+=2){S(x,y,wall-side,ARENAC||24);S(x,y+1,wall-side,24);}S(cxr,y,czr,24);S(cxr,y+1,czr,24);}
+  else if(t==='jail'){// two cells with bars and a captured villager in each
+    for(let x=xa;x<=xb;x++)for(let h=0;h<4;h++)S(x,y+h,czr,BARS);for(let h=0;h<4;h++)S(cxr,y+h,wall,40);for(let h=0;h<4;h++)for(let z=Math.min(czr,wall);z<=Math.max(czr,wall);z++)S(cxr,y+h,z,BARS);
+    v.captives.push({x:xa+1.5,y,z:wall-side+.5},{x:xb-.5,y,z:wall-side+.5});addPlace('Bandit jail',cxr,y+3,czr);}}
 function banditMansion(cx,cz){const W=35,D=27,x0=cx-17,z0=cz-13,x1=x0+W-1,z1=z0+D-1;let fy=0,n=0;for(let z=z0;z<=z1;z+=3)for(let x=x0;x<=x1;x+=3){fy+=HM[x+z*WX];n++;}fy=Math.round(fy/n);
   for(let z=z0-3;z<=z1+5;z++)for(let x=x0-3;x<=x1+3;x++){for(let y=fy+1;y<=Math.min(WY-1,fy+34);y++)S(x,y,z,0);for(let y=fy;y>fy-8&&y>0;y--){if(y<fy&&SOLID[get(x,y,z)]&&!ISW[get(x,y,z)])break;S(x,y,z,y===fy?(x<x0||x>x1||z<z0||z>z1?1:9):3);}HM[x+z*WX]=fy;}
   const L=[fy,fy+6,fy+12],top=fy+18;
@@ -3139,9 +3160,11 @@ function banditMansion(cx,cz){const W=35,D=27,x0=cx-17,z0=cz-13,x1=x0+W-1,z1=z0+
   for(let k=1;k<=6;k++)for(let z=z0-1+k;z<=z1+1-k;z++)for(let x=x0-1+k;x<=x1+1-k;x++){const e=x===x0-1+k||x===x1+1-k||z===z0-1+k||z===z1+1-k;if(e||k===6)S(x,top+k-1,z,k%2?18:40);}
   // furniture in the rooms
   const v={x:cx,z:cz,enemy:true,R:24,mansion:true,homes:[],bandits:[]};let ci=0;
-  for(const fl of L)for(let rx=x0+1;rx<x1-6;rx+=7)for(const side of[-1,1]){const rz=side<0?z0+2:z1-2,mx=rx+3;
-    const r=hash3(rx,fl,rz,seed+111);if(r<.35){S(rx+1,fl+1,rz,BED);S(rx+2,fl+1,rz,BED);}else if(r<.6){for(let k=0;k<5;k++)S(rx+1+k,fl+1,rz,27),S(rx+1+k,fl+2,rz,27);}else{S(mx,fl+1,rz,30);S(mx+1,fl+1,rz,TORCH);}
-    if((ci++)%2===0)chestAt(mx,fl+1,rz-side*2,'mansion');v.bandits.push({x:mx+.5,y:fl+1,z:rz-side*3+.5});}
+  v.captives=[];
+  L.forEach((fl,fi)=>{for(let k=0,rx=x0+1;rx<x1-6;rx+=7,k++)for(const side of[-1,1]){const rz=side<0?z0+2:z1-2,mx=rx+3,za=side<0?z0+1:cz+3,zb=side<0?cz-3:z1-1;
+    const room=MANSION_ROOMS[fi+','+k+','+side];if(room){mansionRoom(room,rx,rx+5,za,zb,fl,side,v);continue;}
+    const r=hash3(rx,fl,rz,seed+111);if(r<.35){S(rx+1,fl+1,rz,BED);S(rx+2,fl+1,rz,BED);}else if(r<.6){for(let q=0;q<5;q++)S(rx+1+q,fl+1,rz,27),S(rx+1+q,fl+2,rz,27);}else{S(mx,fl+1,rz,30);S(mx+1,fl+1,rz,TORCH);}
+    if((ci++)%2===0)chestAt(mx,fl+1,rz-side*2,'mansion');v.bandits.push({x:mx+.5,y:fl+1,z:rz-side*3+.5});}});
   for(const fl of L)v.bandits.push({x:cx+.5,y:fl+1,z:cz+.5});
   chestAt(cx,top-5,cz-1,'mansion');S(cx-1,top-5,cz-1,33);S(cx+1,top-5,cz-1,34);
   villages.push(v);addPlace('Bandit mansion',cx,top+4,cz);}
@@ -4285,6 +4308,7 @@ const MT={
   fusebug:{n:'Fusebug',hostile:1,fuse:1,w:.42,h:.8,hp:20,spd:2.1,dmg:0,reach:2.6,drops:[[262,0,2],[172,0,1]],build:fusebugModel},
   villager:{n:'Villager',villager:1,w:.3,h:1.9,hp:20,spd:1.4,drops:[],build:p=>villagerModel(p)},
   archer:{n:'Villager archer',soldier:1,friendly:1,ranged:1,w:.3,h:1.9,hp:24,spd:2.2,dmg:[3,5],reach:1.5,drops:[],build:()=>soldierModel(true)},
+  bgeneral:{n:'Bandit General',hostile:1,ranged:1,w:.34,h:2.1,hp:80,spd:2.1,dmg:6,reach:1.6,drops:[[166,6,12],[305,1,1],[135,1,2]],build:()=>banditModel(true)},
   bandit:{n:'Bandit',hostile:1,ranged:1,w:.3,h:1.9,hp:24,spd:2.3,dmg:3,reach:1.4,drops:[[166,0,1],[171,0,3]],build:banditModel},
   cod:{n:'Cod',fish:1,w:.22,h:.3,hp:3,spd:1.7,drops:[[114,1,1]],build:()=>fishModel('cod')},
   salmon:{n:'Salmon',fish:1,w:.25,h:.32,hp:3,spd:2,drops:[[221,1,1]],build:()=>fishModel('salmon')},
@@ -4517,12 +4541,13 @@ function soldierModel(archer){const pick=a=>a[Math.random()*a.length|0];
     part(m.armL,.06,.5,.42,red,-.15,-.5,0);part(m.armL,.07,.18,.16,iron,-.16,-.5,0);}
   return m;}
 let banditTagTex=null;
-function banditModel(){const m=biped({skin:'#7a5a44',shirt:'#141418',pants:'#101014',shoes:'#08080a',hair:'#08080a',style:'Bald',eye:'#ff2020'});
+function banditModel(gen){const m=biped({skin:'#7a5a44',shirt:'#141418',pants:'#101014',shoes:'#08080a',hair:'#08080a',style:'Bald',eye:'#ff2020'});
   const M=c=>{const x=lam(c);m.mats.push(x);return x;};const black=M('#16161a'),red=M('#c81e1e'),leather=M('#4a2e1a'),gold=M('#e0b030'),wood=M('#5a3a20');
   const glow=new THREE.MeshBasicMaterial({color:0xff3030});
   // black hood, red mask over the face, glowing red eyes
   part(m.head,.6,.14,.6,black,0,.57,0);part(m.head,.6,.58,.1,black,0,.28,.28);part(m.head,.07,.58,.58,black,-.29,.28,0);part(m.head,.07,.58,.58,black,.29,.28,0);
   part(m.head,.54,.24,.04,red,0,.11,-.27);part(m.head,.13,.07,.03,glow,-.12,.27,-.275);part(m.head,.13,.07,.03,glow,.12,.27,-.275);
+  if(gen){part(m.head,.78,.08,.78,black,0,.66,0);part(m.head,.5,.26,.5,black,0,.82,0);part(m.head,.52,.06,.52,gold,0,.72,0);part(m.root,.2,.06,.2,gold,-.36,1.68,0);part(m.root,.2,.06,.2,gold,.36,1.68,0);part(m.root,.1,.1,.03,gold,.14,1.4,-.17);m.root.scale.setScalar(1.1);}
   part(m.head,.08,.3,.08,red,0,.72,.05);
   // spiked shoulder pads, red sash, gold-buckled belt, long black cape
   for(const sx of[-1,1]){part(m.root,.24,.14,.34,leather,sx*.38,1.5,0);part(m.root,.05,.14,.05,gold,sx*.4,1.62,-.08);part(m.root,.05,.14,.05,gold,sx*.4,1.62,.08);}
@@ -4664,6 +4689,8 @@ function populateVillages(){spawnBuses();populateCrew();for(const v of villages)
   for(const a of v.animals||[]){const m=spawnMob(a.t,a.x,a.y,a.z,a.t==='horse'?(Math.random()*6|0):undefined);m.home={x:a.x,z:a.z};m.homeR=a.r||3;m.zoo=true;}
   for(const f of v.fish||[]){const m=spawnMob(f.t,f.x,f.y,f.z);m.home={x:f.x,z:f.z};m.homeR=f.r||3;m.keep=true;}
   for(const b of v.bandits||[]){const m=spawnMob('bandit',b.x,b.y,b.z);m.home={x:v.x,z:v.z};m.keep=true;}
+  if(v.general){const g=spawnMob('bgeneral',v.general.x,v.general.y,v.general.z);g.home={x:v.general.x,z:v.general.z};g.homeR=3;g.keep=true;g.mansion=v;}
+  for(const c of v.captives||[]){const m=spawnMob('villager',c.x,c.y,c.z,PROFS[Math.random()*PROFS.length|0]);m.jailed=true;m.post=true;m.captive=true;m.home={x:c.x,z:c.z};}
   if(v.prison)for(let i=0;i<Math.min(40,capturedBandits);i++)spawnPrisoner(v,i);
   for(const p of v.prisoners||[]){const m=spawnMob(p.t,p.x,p.y,p.z,p.t==='villager'?'prisoner':undefined);m.jailed=true;m.post=true;m.home={x:p.x,z:p.z};}
   for(const e of v.exhibits||[]){const m=spawnMob(e.t,e.x,e.y,e.z);m.home={x:e.hx,z:e.hz};m.homeR=5;m.keep=true;m.jailed=true;m.exhibit=true;}
@@ -4825,7 +4852,14 @@ function banditDeal(m){const id=inv[sel]&&inv[sel].id,cr=mode==='creative';
     mobSay(m,'Fine. Take my crossbow, we\'re square. Pay me 8 more and I\'ll work for you.');flash('The bandit took 3 emeralds, stopped attacking you and threw you its crossbow');return;}
   if(!cr&&countOf(166)<8){mobSay(m,'8 emeralds to hire me. You\'re short.');return;}if(!cr)takeN(166,8);m.hired=true;m.cmd='follow';m.keep=true;m.home=null;sfx('pop');swing();
   mobSay(m,'Deal. I work for you now, boss. Lead the way!');flash('You hired a bandit! It follows you and fights mobs for you. Right-click it to make it wait or follow');}
-function interactMob(m){const s=inv[sel],id=s&&s.id,T=m.T;if(m.type==='bandit'&&!m.jailed){banditDeal(m);return true;}if(T.boat&&id!==270&&!m.leash)return boatUse(m);
+function generalDeal(m){const id=inv[sel]&&inv[sel].id,cr=mode==='creative';
+  if(m.bribed){mobSay(m,'We have a deal. My men won\'t touch you.');return;}
+  if(id!==166){mobSay(m,'You dare walk into MY office? Twenty emeralds and my whole army leaves you alone. Otherwise… guards!');return;}
+  if(!cr&&countOf(166)<20){mobSay(m,'Twenty emeralds. Not one less.');return;}if(!cr)takeN(166,20);
+  const mv=m.mansion||m;for(const b of mobs)if((b.type==='bandit'||b===m)&&!b.dying&&(Math.hypot(b.x-m.x,b.z-m.z)<40||b.home&&Math.hypot(b.home.x-mv.x,b.home.z-mv.z)<6)){b.bribed=true;b.anger=0;}sfx('pop');swing();
+  mobSay(m,'A pleasure doing business. You\'re free to walk my halls.');flash('You paid the Bandit General 20 emeralds: no bandit in the mansion will attack you now');}
+function interactMob(m){const s=inv[sel],id=s&&s.id,T=m.T;if(m.type==='bandit'&&!m.jailed){banditDeal(m);return true;}if(m.type==='bgeneral'){generalDeal(m);return true;}
+  if(m.captive){m.captive=false;m.jailed=false;m.post=false;m.home=null;const g=addItem(166,5);if(g)dropItem(166,g,P.x,P.y+1,P.z);sfx('pop');mobSay(m,'You saved me! Take these emeralds, I\'m getting out of here!');flash('You freed a prisoner of the bandits! +5 emeralds');setTimeout(()=>{m.dying=1;m.dieT=0;burst(m.x,m.y+1,m.z,[.6,.9,.6],10);},4000);return true;}if(T.boat&&id!==270&&!m.leash)return boatUse(m);
   if(m.inBoat&&mobs.includes(m.inBoat)&&!m.inBoat.puppet&&id!==270){const b=m.inBoat;boatKick(b,b.pass.indexOf(m));flash('The '+T.n.toLowerCase()+' hops out of the boat');return true;}
   if(m.puppet){flash('This '+T.n.toLowerCase()+' belongs to another player');return true;}
   if(id===345){if(T.boss||T.bigBoss||T.cart){flash('That can’t be named');return true;}if(document.pointerLockElement)document.exitPointerLock();primaryUp();
@@ -6376,6 +6410,7 @@ const LOOT={
   camp:[[.9,102,1,3],[.7,101,1,3],[.6,105,1,3],[.5,TORCH,3,8],[.4,162,2,5],[.4,171,3,8],[.3,170,1,1],[.35,195,1,1],[.5,131,2,5]],
   mine:[[.7,102,1,3],[.6,131,3,8],[.5,133,1,5],[.3,134,1,3],[.4,TORCH,4,12],[.15,135,1,2],[.2,166,1,2],[.1,113,1,1],[.3,140,1,1]]};
 LOOT.city=LOOT.village;
+LOOT.general=[[1,166,12,30],[.8,135,2,6],[.6,134,4,10],[.5,'t3',1,1],[.4,359,1,1],[.4,1114,2,4]];LOOT.plans=[[1,378,1,1],[.7,166,3,8],[.6,1114,1,3],[.5,405,4,8],[.4,262,3,8]];LOOT.armory=[[1,171,16,32],[.7,305,1,1],[.5,402,4,8],[.4,405,2,4],[.4,357,4,10],[.3,362,1,2]];
 LOOT.mansion=[[1,166,6,16],[.6,135,1,3],[.5,134,2,6],[.5,305,1,1],[.5,171,8,16],[.3,357,4,8],[.3,1114,1,3],[.2,401,1,1]];
 LOOT.crime=[[1,166,4,12],[.6,262,2,6],[.5,1114,1,3],[.4,405,2,6],[.3,134,1,4],[.3,135,1,2],[.3,357,2,6]];
 LOOT.witch=[[1,272,2,5],[.8,309,1,2],[.7,394,1,2],[.6,313,1,1],[.5,179,2,6],[.5,163,1,3],[.4,250,1,2],[.5,114,1,3],[.3,316,1,1],[.4,262,1,3]];
@@ -6412,7 +6447,7 @@ function rollLoot(type,rng){const arr=new Array(18).fill(null);
   return arr;}
 function chestArr(key){if(chests[key])return chests[key];const type=CHEST_T.get(key);let arr;
   if(type){const p=key.split(',').map(Number);arr=rollLoot(type,mulberry(Math.floor(hash3(p[0],p[1],p[2],seed)*1e9)));}else arr=new Array(18).fill(null);
-  if(type&&['mansion','dungeon','temple','stronghold','vault','sky','ship','castle','bastion','fortress','mine','one4','one5'].includes(type)){const r=mulberry(Math.floor(hash3(+key.split(',')[0],7,+key.split(',')[2],seed)*1e9));
+  if(type&&['general','plans','armory','mansion','dungeon','temple','stronghold','vault','sky','ship','castle','bastion','fortress','mine','one4','one5'].includes(type)){const r=mulberry(Math.floor(hash3(+key.split(',')[0],7,+key.split(',')[2],seed)*1e9));
     if(r()<.35){const ks=Object.keys(ENCH),k=ks[r()*ks.length|0];let sl=arr.findIndex(x=>!x);if(sl>=0)arr[sl]={id:199,count:1,ench:{[k]:1+(r()*ENCH[k].max|0)}};}}
   const tm=type==='ship'&&SHIP_MAP.get(key);if(tm){let sl=arr.findIndex(x=>!x);if(sl<0)sl=0;arr[sl]={id:378,count:1,text:'TMAP:'+tm.x+','+tm.y+','+tm.z,title:'Treasure map'};}
   chests[key]=arr;return arr;}
