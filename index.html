@@ -1903,7 +1903,7 @@ function skyCity(cx,cz,rng){const R=44,M=66,cy=Math.min(40,flattenArea(cx,cz,M+1
   [['icecream',-32],['candy',-21],['clothes',13],['toys',24]].forEach(([k,u0])=>civic(k,cx+u0,cz-65,cy,v));
   addPlace('Shopping street',cx,cy+12,cz-60);
   for(let w=-64;w<=-57;w++)for(let u=36;u<=56;u++)L(u,cy,w,(u%4===0&&w>-62&&w<-58)?24:ASPHALT);
-  for(const u of[38,42,46])(v.vehicles=v.vehicles||[]).push({t:'car',x:cx+u+.5,y:cy+1,z:cz-60,yaw:0});addPlace('Car park',cx+46,cy+5,cz-60);
+  for(const u of[42])(v.vehicles=v.vehicles||[]).push({t:'car',x:cx+u+.5,y:cy+1,z:cz-60,yaw:0});addPlace('Car park',cx+46,cy+5,cz-60);
   // villagers drive round the ring road and ride horses on the lawns
   const ring=[];for(const[sx,sz,dx,dz]of[[-49,-49,1,0],[49,-49,0,1],[49,49,-1,0],[-49,49,0,-1]])for(let t=0;t<98;t+=7)ring.push({x:cx+sx+dx*t+.5,z:cz+sz+dz*t+.5});
   v.carLoops=[{pts:ring,n:4}];v.riders=[[-58,20],[60,-10],[20,60],[-40,58]].map(([u,w])=>({x:cx+u+.5,y:cy+1,z:cz+w+.5}));
@@ -4665,7 +4665,7 @@ function spawnMob(type,x,y,z,opt){const Tp=MT[type],mdl=Tp.build(opt);scene.add(
 function removeMob(m){if(m.rope){scene.remove(m.rope);m.rope.geometry.dispose();m.rope=null;}if(m.beam){scene.remove(m.beam);m.beam.geometry.dispose();m.beam=null;}scene.remove(m.mdl.g);m.mdl.mats.forEach(x=>x.dispose());(m.mdl.extra||[]).forEach(x=>x.dispose());}
 function clearMobs(){mobs.forEach(removeMob);mobs.length=0;}
 // ten buses, spread out evenly along the bus route so there's one in every part of the world
-const BUS_COUNT=10;
+const BUS_COUNT=3,CAR_MAX=4;let carsMade=0;
 function spawnBuses(){if(!busRoute||busRoute.pts.length<4)return;const pts=busRoute.pts,n=Math.min(BUS_COUNT,Math.max(1,Math.floor(pts.length/3)));
   for(let k=0;k<n;k++){const i=Math.floor(k*pts.length/n),p=pts[i],T=topAt(Math.floor(p.x),Math.floor(p.z));const b=spawnMob('bus',p.x,T.y+1,p.z);b.route={pts,i:(i+1)%pts.length};
     const dr=spawnMob('villager',p.x,T.y+1,p.z,'driver');dr.onTruck=b;dr.truckOff=[-.6,-3.2,.5];
@@ -4674,7 +4674,7 @@ function populateCrew(){if(!crimeHQ||worldType!=='classic')return;const h=crimeH
   const b=spawnMob('villager',h.x,h.y,h.z+2,'crimeboss');b.home={x:h.x,z:h.z};b.homeR=4;b.crew=true;b.boss=true;if(P.gang&&!places.some(q=>q.name==='Criminal headquarters'))addPlace('Criminal headquarters',Math.floor(h.x),h.y+3,Math.floor(h.z));
   for(let i=0;i<3;i++){const m=spawnMob('villager',h.x-4+i*4,h.y,h.z-2,'robber');m.home={x:h.x,z:h.z};m.homeR=5;m.crew=true;}
   let k=0;for(const v of villages){if(v.enemy||v.prison||v.base||v.sky||v.mine)continue;if(k++%3)continue;const m=spawnMob('villager',v.x+2.5,surfaceY(Math.floor(v.x+2),Math.floor(v.z))||v.y||SEA+2,v.z+.5,'shady');m.home={x:v.x,z:v.z};m.shady=true;m.crew=true;}}
-function populateVillages(){spawnBuses();populateCrew();for(const v of villages){
+function populateVillages(){carsMade=0;spawnBuses();populateCrew();for(const v of villages){
   const n=v.base||v.prison||v.enemy?0:v.homes.length+(v.city||v.mine||v.factory||v.attraction||v.tower||v.downtown||v.castle?0:1);
   for(let i=0;i<n;i++){const h=v.homes[i%v.homes.length];const j=h.post?0:1;
     const m=spawnMob('villager',h.x+(Math.random()-.5)*j,h.y,h.z+(Math.random()-.5)*j,h.prof||PROFS[(Math.random()*PROFS.length)|0]);
@@ -4694,13 +4694,13 @@ function populateVillages(){spawnBuses();populateCrew();for(const v of villages)
   if(v.prison)for(let i=0;i<Math.min(40,capturedBandits);i++)spawnPrisoner(v,i);
   for(const p of v.prisoners||[]){const m=spawnMob(p.t,p.x,p.y,p.z,p.t==='villager'?'prisoner':undefined);m.jailed=true;m.post=true;m.home={x:p.x,z:p.z};}
   for(const e of v.exhibits||[]){const m=spawnMob(e.t,e.x,e.y,e.z);m.home={x:e.hx,z:e.hz};m.homeR=5;m.keep=true;m.jailed=true;m.exhibit=true;}
-  for(const L of v.carLoops||[])for(let k=0;k<L.n;k++){const i=Math.floor(k*L.pts.length/L.n),p=L.pts[i],y=surfaceY(Math.floor(p.x),Math.floor(p.z));if(y<0)continue;
+  for(const L of v.carLoops||[])for(let k=0;k<L.n;k++){if(carsMade>=CAR_MAX)break;const i=Math.floor(k*L.pts.length/L.n),p=L.pts[i],y=surfaceY(Math.floor(p.x),Math.floor(p.z));if(y<0)continue;carsMade++;
     const c=spawnMob('car',p.x,y,p.z);c.route={pts:L.pts,i:(i+1)%L.pts.length};const dr=spawnMob('villager',p.x,y,p.z,PROFS[Math.random()*PROFS.length|0]);dr.onTruck=c;dr.truckOff=[-.45,-.2,-.15];dr.city=true;}
   for(const r of v.riders||[]){if(horseCount()>=HORSE_MAX)break;const h=spawnMob('horse',r.x,r.y,r.z);h.home={x:r.x,z:r.z};h.homeR=10;const rd=spawnMob('villager',r.x,r.y,r.z,PROFS[Math.random()*PROFS.length|0]);rd.onTruck=h;rd.truckOff=[0,0,.95];h.rider=rd;}
   if(!(v.city||v.mine||v.base||v.prison||v.enemy||v.factory||v.attraction||v.tower||v.downtown||v.castle)&&v.homes.length>=4){const x=v.x+3,z=v.z-3,y=surfaceY(Math.floor(x),Math.floor(z));
     if(y>0&&horseCount()<HORSE_MAX){const h=spawnMob('horse',x,y,z);h.home={x:v.x,z:v.z};h.homeR=12;const rd=spawnMob('villager',x,y,z,PROFS[Math.random()*PROFS.length|0]);rd.onTruck=h;rd.truckOff=[0,0,.95];h.rider=rd;rd.home={x:v.x,z:v.z};}}
   if(!(v.city||v.mine||v.base||v.prison||v.enemy||v.factory||v.attraction||v.tower)&&v.homes.length>=2){const n=1+(Math.random()*2|0);for(let k=0;k<n;k++){const x=v.x+(Math.random()-.5)*10,z=v.z+(Math.random()-.5)*10,y=surfaceY(Math.floor(x),Math.floor(z));if(y>0){const c=spawnMob('cat',x,y,z);c.home={x:v.x,z:v.z};c.homeR=14;}}}
-  for(const c of v.vehicles||[]){const m=spawnMob(c.t,c.x,c.y,c.z);m.yaw=m.yawT=c.yaw||0;if(c.station)m.station={x:c.x,y:c.y,z:c.z,yaw:c.yaw||0};}
+  for(const c of v.vehicles||[]){if(c.t==='car'){if(carsMade>=CAR_MAX)continue;carsMade++;}const m=spawnMob(c.t,c.x,c.y,c.z);m.yaw=m.yawT=c.yaw||0;if(c.station)m.station={x:c.x,y:c.y,z:c.z,yaw:c.yaw||0};}
   for(const gd of v.guards||[]){const g=spawnMob('golem',gd.x,gd.y,gd.z);g.home={x:gd.x,z:gd.z};}
   for(const k of v.keepers||[]){const m=spawnMob('villager',k.o[0],k.y,k.o[1],k.prof);m.keeper=k;m.home={x:k.o[0],z:k.o[1]};m.keepT=Math.random()*12;if(v.city||v.tower)m.city=true;}}}
 const isWet=b=>ISW[b]||(BL[b]&&BL[b].aqua);
