@@ -2454,7 +2454,7 @@ function mpGotPiece(d,c){if(typeof d.k!=='string'||!(d.n>0)||d.n>5000)return;let
   if(d.big&&!MP.host&&!MP.guest){MP.status='Connected! Loading the world… '+Math.floor(b.got/b.n*100)+'%';renderMP();}
   if(b.got<b.n)return;mpParts.delete(d.k);let m=null;try{m=JSON.parse(b.p.join(''));}catch(e){return;}mpOnData(m,c);}
 function mpSend(msg,except){for(const c of MP.conns)if(c!==except&&c.open)mpSendTo(c,msg);}
-function mpInit(){try{stashDim();}catch(e){}return{t:'init',type:worldType,seed,edits:[...editsByDim[0].entries()],chests:mpPackChests(chestsByDim[0]),tod:timeOfDay,day:dayNum,host:charCfg.name};}
+function mpInit(){try{stashDim();}catch(e){}return{t:'init',type:worldType,seed,edits:[...editsByDim[0].entries()],chests:mpPackChests(chestsByDim[0]),tod:timeOfDay,day:dayNum,host:charCfg.name,one:oneCount,fac:[...FACING].filter(a=>a[0].startsWith('0:')),cf:[...campfires]};}
 const MP_OPTS={debug:1,config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'},{urls:'stun:stun.relay.metered.ca:80'},
   {urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}]}};
 // Open Relay's shared-secret relay: the password is worked out from the time, so it never runs out
@@ -2508,8 +2508,8 @@ function mpLeave(){mpSaveCarry();MP.joinCode=null;MP.wantHost=false;location.rel
 function mpEnterShared(d){clearTimeout(MP.wait);const back=MP.guest?{x:P.x,y:P.y,z:P.z}:null;saveNow();if(!MP.guest)MP.originKey=saveKey(worldType);MP.guest=true;MP.hostName=d.host||'your friend';if(P.riding)dismount();if(P.ride)P.ride=null;
   clearMobs();clearDrops();while(arrows.length)killArrow(arrows.length-1);wq.clear();
   worldType=d.type;seed=d.seed;editsByDim[0]=new Map(d.edits||[]);editsByDim[1]=new Map();chestsByDim[0]=mpUnpackChests(d.chests);chestsByDim[1]={};useDim(0);
-  timeOfDay=d.tod||.06;dayNum=d.day||1;generate();worldReady=false;queueAll();placePlayer(null);if(back){P.x=back.x;P.y=back.y;P.z=back.z;P.peak=P.y;}populateOverworld();setMode(P.spec?'survival':mode);invChanged();
-  if(back){flash('Reconnected to '+MP.hostName+'\'s world!');}else{say('🌐 You joined '+MP.hostName+'\'s world! Your own worlds are safe and come back when you leave. Anything you pick up here comes home with you.','sys');flash('You joined '+MP.hostName+'\'s world!');}renderMP();startPlay();mpSendMe();}
+  timeOfDay=d.tod||.06;dayNum=d.day||1;oneCount=+d.one||0;FACING.clear();(d.fac||[]).forEach(a=>Array.isArray(a)&&FACING.set(a[0],a[1]));campfires.clear();(d.cf||[]).forEach(k=>typeof k==='string'&&campfires.add(k));generate();worldReady=false;queueAll();placePlayer(null);if(back){P.x=back.x;P.y=back.y;P.z=back.z;P.peak=P.y;}populateOverworld();setMode(P.spec?'survival':mode);invChanged();
+  if(back){flash('Reconnected to '+MP.hostName+'\'s world!');}else{say('🌐 You joined '+MP.hostName+'\'s world! Your own worlds are safe and come back when you leave. Anything you pick up here comes home with you.','sys');flash('You joined '+MP.hostName+'\'s world!'+(worldType==='one'?' They have broken the one block '+oneCount+' times ('+onePhase(oneCount).n+' phase)':''));}renderMP();startPlay();mpSendMe();}
 function mpTag(n){const t=labelSprite(n||'Player');t.material.depthTest=false;t.material.depthWrite=false;t.renderOrder=999;t.position.y=2.1;t.userData.base=t.scale.clone();return t;}
 const MP_COLS=['#4fc3f7','#ff7a7a','#7ddc6a','#c792ea','#ffb74d','#f06292','#4dd0c4','#e6ee6a'],mpColMap=new Map();
 function mpColor(id){if(!mpColMap.has(id))mpColMap.set(id,MP_COLS[mpColMap.size%MP_COLS.length]);return mpColMap.get(id);}
