@@ -555,7 +555,7 @@ if(!window.THREE){document.body.insertAdjacentHTML('beforeend','<div id="err">Th
    Constants & helpers
    ========================================================= */
 const CS=16,NCX=48,NCZ=32,NC=NCX,WX=CS*NCX,WZ=CS*NCZ,OLDW=512,CXW=256,WY=96,SEA=22,DAY=900,DAYPART=.68;
-const T=16,NT=256;
+const T=16,NT=257;
 const WATER=11,CHEST=25,FURNACE=29,BEDROCK=10,TABLE=30,FARMLAND=42,WHEAT0=43,WHEAT1=44,TORCH=49,BED=54,FIRE=61,LAVA=62,PORTAL=63,GLOW=64,OBSIDIAN=50,NETHERRACK=51;
 const DIRS6=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
 const SAVE_KEY='blockland-world-v3',CHAR_KEY='blockland-character',LAST_KEY='blockland-last';
@@ -855,6 +855,7 @@ paint(253,(x,y)=>{if(x>=7&&x<=8&&y>=4&&y<=13)return jit(y>10?[96,150,60]:[70,120
 paint(254,(x,y)=>{if(y>=12&&y<=13&&((x+y)%7!==0))return jit([110,78,40],12);if(y===11&&(x<3||x>12||(x>5&&x<10)))return jit([84,58,30],10);if(y===14&&x>1&&x<14)return jit([60,44,26],8);
   const fl=Math.abs(x-7.5)+(11-y)*.45;if(y<12&&y>2&&fl<4.2-(11-y)*.25)return fl<1.6?jit([255,240,150],14):fl<2.8?jit([255,170,40],16):jit([230,80,20],16);return null;});
 paint(255,(x,y)=>{const c=((x*3+y*5)%7<2)?[255,236,236]:((x+y*2)%5===0)?[226,200,206]:[244,232,232];return jit(c,10);}); // salt
+paint(256,(x,y)=>{if(x<2||x>13||y<1||y>14)return jit([150,154,164],8);const up=(y>=3&&y<=6&&Math.abs(x-7.5)<=(y-2)),dn=(y>=9&&y<=12&&Math.abs(x-7.5)<=(13-y));return up||dn?[255,210,80]:jit([60,64,74],6);}); // lift button
 const tex=new THREE.CanvasTexture(atlas);
 tex.magFilter=THREE.NearestFilter;tex.minFilter=THREE.NearestFilter;tex.generateMipmaps=false;
 // average colour per tile for particles
@@ -961,7 +962,8 @@ B(261,'Mangrove log',[248,249,249],2,{tool:'axe'});B(262,'Mangrove leaves',[250,
 B(264,'Mangrove roots',[252,252,252],.7,{tool:'axe',cut:1});B(265,'Mangrove propagule',[253,253,253],0,{cross:1});
 const CAMPFIRE=266;B(266,'Campfire',[254,254,254],1.5,{cross:1,tool:'axe'});
 const SALT=267;B(267,'Salt deposit',[255,255,255],.9,{tool:'pick'});
-const NB=268,RIDEB=103,BARS=102,TABLE2=99,CHAIR=100,TV=101,ASPHALT=95,ROADLINE=96,ARENAC=97,ZEBRA=98,LADDER=89,SEAWEED=87,PICKLE=88,BANKC=76,ENCHT=77,HEDGE=82,CLOUD=83,SKYGLASS=84,ATM=85,ANCIENT=86;
+const LIFTBTN=268;B(268,'Lift button',[256,256,256],2,{tool:'pick'});
+const NB=269,RIDEB=103,BARS=102,TABLE2=99,CHAIR=100,TV=101,ASPHALT=95,ROADLINE=96,ARENAC=97,ZEBRA=98,LADDER=89,SEAWEED=87,PICKLE=88,BANKC=76,ENCHT=77,HEDGE=82,CLOUD=83,SKYGLASS=84,ATM=85,ANCIENT=86;
 const SOLID=new Uint8Array(512),OPAQ=new Uint8Array(512);
 for(let i=1;i<NB;i++){const b=BL[i];SOLID[i]=(b.liquid||b.cross||b.pass)?0:1;OPAQ[i]=(b.liquid||b.cut||b.cross)?0:1;}
 const PLANT_ON={265:[1,2,12,259],258:[1,2,4,12,259,258],260:[1,2,12,259],160:[1,2,3,4,9,12,28,32,149,161,178,7,40],142:[138,51,137,149,1,2,3,9,12],143:[138,51,137,149,1,2,3,9,12],87:[4,26,2,3,9,87],88:[4,26,2,3,9],78:[FARMLAND],80:[FARMLAND],73:[1,2,12,42],74:[1,2,12,42],181:[1,2,12,42],182:[1,2,12,42],43:[FARMLAND],44:[FARMLAND],45:[1,2,12],46:[1,2,12],47:[1,2,12],244:[1,2,12],245:[1,2,12],246:[1,2,12],247:[1,2,12],248:[1,2,12],249:[1,2,12],250:[1,2,12],251:[1,2,12],252:[1,2,12],253:[1,2,12],48:[1,2,4,12,48]};
@@ -1644,7 +1646,7 @@ function civic(kind,x0,z0,cy,v){const N=9,clr=(h)=>{for(let z=z0;z<z0+N;z++)for(
   else if(kind==='ambulance'){clr(8);for(let z=z0;z<z0+N;z++)for(let x=x0;x<x0+N;x++){S(x,cy,z,31);S(x,cy+5,z,(x+z)%2?24:31);}
     for(const[x,z]of[[0,0],[8,0],[0,8],[8,8],[4,0]])for(let y=1;y<=4;y++)S(x0+x,cy+y,z0+z,31);for(let x=1;x<=7;x++)S(x0+x,cy+1,z0,24);
     for(const[x,z]of[[4,3],[4,4],[4,5],[3,4],[5,4]])S(x0+x,cy+6,z0+z,35);S(x0+4,cy+4,z0+4,64);
-    (v.vehicles=v.vehicles||[]).push({t:'ambulance',x:x0+2.4,y:cy+1,z:z0+4.5,yaw:Math.PI},{t:'ambulance',x:x0+6.6,y:cy+1,z:z0+4.5,yaw:Math.PI});
+    (v.vehicles=v.vehicles||[]).push({t:'ambulance',x:x0+4.5,y:cy+1,z:z0+4.5,yaw:Math.PI});
     home(4,7,{prof:'doctor',post:true});addPlace('Ambulance station',x0+4,cy+9,z0+4);}
   else if(kind==='icecream'){box(5,24,35,24,(k,y)=>y>=1&&y<=3&&k>=2&&k<=6?16:0);for(let x=0;x<N;x++){S(x0+x,cy+6,z0+N-1,x%2?35:24);S(x0+x,cy+6,z0+N,x%2?35:24);}
     for(let x=1;x<=7;x++){S(x0+x,cy+1,z0+3,x===4?0:14);}for(const x of[2,6])S(x0+x,cy+2,z0+3,13);S(x0+4,cy+4,z0+4,64);
@@ -1902,8 +1904,7 @@ function skyCity(cx,cz,rng){const R=44,M=66,cy=Math.min(40,flattenArea(cx,cz,M+1
   for(let w=-56;w>=-53;w--)for(let u=-34;u<=34;u++)L(u,cy,w,31);
   [['icecream',-32],['candy',-21],['clothes',13],['toys',24]].forEach(([k,u0])=>civic(k,cx+u0,cz-65,cy,v));
   addPlace('Shopping street',cx,cy+12,cz-60);
-  for(let w=-64;w<=-57;w++)for(let u=36;u<=56;u++)L(u,cy,w,(u%4===0&&w>-62&&w<-58)?24:ASPHALT);
-  for(const u of[42])(v.vehicles=v.vehicles||[]).push({t:'car',x:cx+u+.5,y:cy+1,z:cz-60,yaw:0});addPlace('Car park',cx+46,cy+5,cz-60);
+  carParkTower(cx+34,cz-82,cy,v);cityMall(cx-64,cz-86,cy,v);
   // villagers drive round the ring road and ride horses on the lawns
   const ring=[];for(const[sx,sz,dx,dz]of[[-49,-49,1,0],[49,-49,0,1],[49,49,-1,0],[-49,49,0,-1]])for(let t=0;t<98;t+=7)ring.push({x:cx+sx+dx*t+.5,z:cz+sz+dz*t+.5});
   v.carLoops=[{pts:ring,n:4}];v.riders=[[-58,20],[60,-10],[20,60],[-40,58]].map(([u,w])=>({x:cx+u+.5,y:cy+1,z:cz+w+.5}));
@@ -2272,7 +2273,7 @@ function settleBet(win){const B=fight&&fight.bet;if(!B)return;
   else arenaSay('You lost your bet of '+B.amt+' emerald'+(B.amt>1?'s':'')+'. Better luck next time!');invChanged();}
 /* ---------- the fire brigade: firefighters race out in the fire truck to any fire or lava on the surface ---------- */
 let fireT2=0;
-function emergencyNear(cx,cz){let best=null,bd=1e9;
+function emergencyNear(cx,cz){let best=null,bd=55;
   for(const[k,life]of fires){if(life===Infinity)continue;const[x,y,z]=k.split(',').map(Number);if(!exposed(x,y+1,z))continue;const d=Math.hypot(x-cx,z-cz);if(d<bd){bd=d;best={x,y,z,what:'fire'};}}
   for(const k of lavaSpots){const[x,y,z]=k.split(',').map(Number);if(get(x,y,z)!==LAVA){lavaSpots.delete(k);continue;}if(!exposed(x,y+1,z))continue;const d=Math.hypot(x-cx,z-cz);if(d<bd){bd=d;best={x,y,z,what:'lava'};}}
   return best;}
@@ -2317,7 +2318,7 @@ function routeDrive(t,dt){const R=t.route,pts=R.pts;if(!pts||!pts.length)return;
   const want=Math.atan2(-dx,-dz),dy=((want-t.yaw+Math.PI*3)%(Math.PI*2))-Math.PI;t.yaw+=Math.max(-2*dt,Math.min(2*dt,dy));
   const sp=t.T.vmax*(Math.abs(dy)>1?.35:1)*(p.stop&&d<10?.5:1);t.vsp+=(sp-t.vsp)*Math.min(1,dt*1.5);
   R.stuckT=(R.stuckT||0)+dt;if(R.stuckT>3){const moved=Math.hypot(t.x-(R.lx||0),t.z-(R.lz||0));R.stuckT=0;R.lx=t.x;R.lz=t.z;
-    if(moved<2){const step=Math.min(d,8),nx=t.x+dx/d*step,nz=t.z+dz/d*step,T2=topAt(Math.floor(nx),Math.floor(nz));if(!mobs.some(o=>o!==t&&o.T.vehicle&&!o.dying&&Math.hypot(o.x-nx,o.z-nz)<vehHL(o)+vehHL(t))){t.x=nx;t.z=nz;t.y=T2.y+1;t.vy=0;}}}}
+    if(moved<2){const ry=p.y||roadY(Math.floor(p.x),Math.floor(p.z));if(ry>0&&!mobs.some(o=>o!==t&&o.T.vehicle&&!o.dying&&Math.hypot(o.x-p.x,o.z-p.z)<vehHL(o)+vehHL(t))){t.x=p.x;t.z=p.z;t.y=ry;t.vy=0;t.yaw=Math.atan2(-dx,-dz);}}}}
 function autoDrive(t,dt){const A=t.auto;if(!A)return;
   const home=A.phase==='back',tx=home?t.station.x:A.tx,tz=home?t.station.z:A.tz,dx=tx-t.x,dz=tz-t.z,d=Math.hypot(dx,dz);
   if(A.phase==='spray'){t.vsp*=Math.exp(-dt*4);A.sprayT-=dt;if(A.sprayT<=0){A.sprayT=.6;
@@ -3140,6 +3141,62 @@ function mansionRoom(t,xa,xb,za,zb,fl,side,v){const cxr=(xa+xb)>>1,czr=(za+zb)>>
   else if(t==='jail'){// two cells with bars and a captured villager in each
     for(let x=xa;x<=xb;x++)for(let h=0;h<4;h++)S(x,y+h,czr,BARS);for(let h=0;h<4;h++)S(cxr,y+h,wall,40);for(let h=0;h<4;h++)for(let z=Math.min(czr,wall);z<=Math.max(czr,wall);z++)S(cxr,y+h,z,BARS);
     v.captives.push({x:xa+1.5,y,z:wall-side+.5},{x:xb-.5,y,z:wall-side+.5});addPlace('Bandit jail',cxr,y+3,czr);}}
+const LIFTS=[];
+// a 2x2 glass lift shaft; stops = [[floorY,name],...]; open side faces -z
+function carParkTower(x0,z0,fy,v){const W=23,D=24,x1=x0+W-1,z1=z0+D-1,lv=[fy,fy+4,fy+8],roof=fy+12;
+  foundation(x0-1,z0-1,W+2,D+2,fy,3);for(let z=z0-1;z<=z1+1;z++)for(let x=x0-1;x<=x1+1;x++){for(let y=fy+1;y<=roof+8;y++)S(x,y,z,0);S(x,fy,z,31);}
+  lv.forEach((y,i)=>{for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++){const bay=(x-x0)%4===0&&(z-z0)%12>1&&(z-z0)%12<6||(x-x0)%4===0&&(z-z0)%12>6&&(z-z0)%12<11;S(x,y,z,bay?24:ASPHALT);}
+    for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++){const edge=x===x0||x===x1||z===z0||z===z1;if(edge&&!(z===z1&&x>=x0+9&&x<=x0+12))S(x,y+1,z,31);}
+    for(let x=x0;x<=x1;x+=6)for(let z=z0;z<=z1;z+=6)for(let h=1;h<4;h++)S(Math.min(x,x1),y+h,Math.min(z,z1),31);S(x0+11,y+3,z0+12,64);S(x0+5,y+3,z0+6,64);S(x0+17,y+3,z0+18,64);});
+  // roof garden: grass, little trees, flowers, hedges, a pond and benches, behind a glass railing
+  for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++){S(x,roof,z,1);const edge=x===x0||x===x1||z===z0||z===z1;if(edge)S(x,roof+1,z,16);}
+  for(let z=z0+9;z<=z0+13;z++)for(let x=x0+15;x<=x0+19;x++){const e=z===z0+9||z===z0+13||x===x0+15||x===x0+19;S(x,roof,z,e?31:WATER);}
+  for(const[tx,tz]of[[x0+3,z0+3],[x0+19,z0+3],[x0+3,z0+20],[x0+12,z0+20],[x0+7,z0+11]])littleTree(tx,roof,tz);
+  for(let x=x0+2;x<=x1-2;x++){if(x%2)S(x,roof+1,z0+7,6);}for(let k=0;k<26;k++){const x=x0+2+(hash2(k,x0,seed+131)*(W-4)|0),z=z0+2+(hash2(z0,k,seed+133)*(D-4)|0);if(!get(x,roof+1,z)&&get(x,roof,z)===1)S(x,roof+1,z,FLOWERS[k%FLOWERS.length]);}
+  for(const bx of[x0+10,x0+12])S(bx,roof+1,z0+16,CHAIR);S(x0+12,roof+1,z0+4,CHAIR);S(x0+13,roof+1,z0+4,CHAIR);
+  // stair tower (ladder) and the lift
+  for(let y=fy+1;y<=roof;y++)S(x1-1,y,z1-1,LADDER);
+  buildLift(x0+10,z1-3,[[fy,'Ground floor'],[fy+4,'Level 2'],[fy+8,'Level 3'],[roof,'Roof garden']],1);
+  for(let x=x0+9;x<=x0+12;x++)for(let y=fy+1;y<=fy+3;y++)S(x,y,z1+1,0);
+  (v.vehicles=v.vehicles||[]).push({t:'car',x:x0+2.5,y:fy+1,z:z0+4,yaw:0},{t:'car',x:x0+6.5,y:fy+5,z:z0+4,yaw:0});
+  addPlace('Car park',x0+11,roof+4,z0+12);addPlace('Roof garden',x0+11,roof+3,z0+5);}
+// the mall: two floors of shops round a glass atrium with a lift
+function cityMall(x0,z0,fy,v){const W=27,D=23,x1=x0+W-1,z1=z0+D-1,F2=fy+5,top=fy+10;
+  foundation(x0-1,z0-1,W+2,D+2,fy,3);for(let z=z0-1;z<=z1+1;z++)for(let x=x0-1;x<=x1+1;x++){for(let y=fy+1;y<=top+4;y++)S(x,y,z,0);S(x,fy,z,31);}
+  for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++){S(x,fy,z,(x+z)%2?24:31);S(x,F2,z,x>=x0+11&&x<=x0+15&&z>z0+2&&z<z1-2?0:(x+z)%2?24:31);S(x,top,z,(x-x0)%4===2&&(z-z0)%4===2?64:x>=x0+10&&x<=x0+16?16:31);}
+  for(let y=fy+1;y<top;y++)for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++){if(!(x===x0||x===x1||z===z0||z===z1))continue;const rel=(y-fy)%5;S(x,y,z,rel===0?31:(z===z1&&x>=x0+11&&x<=x0+15&&y<=fy+3)?0:rel>=2&&rel<=3?16:31);}
+  // atrium railing on the upper floor
+  for(let z=z0+3;z<=z1-3;z++){S(x0+10,F2+1,z,16);S(x0+16,F2+1,z,16);}
+  const SHOPS=[['farmer','Grocery'],['cook','Food court'],['icecream','Ice cream parlour'],['tailor','Fashion store'],['smith','Hardware store'],['toys','Toy shop'],
+    ['librarian','Bookshop'],['candy','Sweet shop'],['doctor','Pharmacy'],['butcher','Butcher'],['miner','Mining supplies'],['shepherd','Wool & beds']];
+  const DECO={farmer:[1103,1116],cook:[FURNACE,TABLE2],icecream:[24,37],tailor:[35,36],smith:[32,FURNACE],toys:[37,38],librarian:[27,27],candy:[35,24],doctor:[24,35],butcher:[35,TABLE2],miner:[9,32],shepherd:[24,BED]};
+  let si=0;for(const fl of[fy,F2])for(const side of[0,1])for(let k=0;k<3;k++){const[prof,name]=SHOPS[si++];const sx0=side?x0+17:x0+1,sx1=side?x1-1:x0+9,sz0=z0+1+k*7,sz1=sz0+5,fx=side?sx0:sx1;
+    for(let y=fl+1;y<=fl+4;y++){for(let x=sx0;x<=sx1;x++){S(x,y,sz0-1,31);S(x,y,sz1+1,31);}for(let z=sz0;z<=sz1;z++)S(fx,y,z,(z===sz0+2||z===sz0+3)&&y<=fl+2?0:y>=fl+2&&y<=fl+3?16:31);}
+    const bx=side?sx1-1:sx0+1;for(let z=sz0+1;z<=sz1-1;z++)S(side?bx-2:bx+2,fl+1,z,TABLE2);const d=DECO[prof]||[24,24];const dd=d.map(q=>q>=1000?q-1000:q);
+    S(bx,fl+1,sz0,dd[0]);S(bx,fl+1,sz1,dd[1]);S(bx,fl+2,sz0,dd[0]===FURNACE||dd[0]===TABLE2?0:dd[0]);S((sx0+sx1)>>1,fl+4,(sz0+sz1)>>1,64);
+    v.homes.push({x:bx+.5,y:fl+1,z:sz0+3.5,prof,post:true});addPlace(name,(sx0+sx1)>>1,fl+4,(sz0+sz1)>>1);}
+  buildLift(x0+12,z0+8,[[fy,'Ground floor'],[F2,'Upper floor']],-1);
+  for(let k=0;k<5;k++)S(x0+14+0,fy+1+k,z0+3+k,216);for(let k=0;k<5;k++)for(let y=fy+2+k;y<=F2;y++)if(y===F2)S(x0+14,y,z0+3+k,0);
+  for(let x=x0+11;x<=x0+15;x++)for(let z=z1+1;z<=z1+4;z++)S(x,fy,z,31);
+  addPlace('City mall',x0+13,top+4,z0+11);}
+function buildLift(x0,z0,stops,front){const top=stops[stops.length-1][0];
+  for(let y=stops[0][0];y<=top+3;y++)for(let x=x0-1;x<=x0+2;x++)for(let z=z0-1;z<=z0+2;z++){const inside=x>=x0&&x<=x0+1&&z>=z0&&z<=z0+1;
+    if(inside){S(x,y,z,stops.some(s=>s[0]===y)?32:0);continue;}const fr=front<0?z===z0-1:z===z0+2;const stopAt=stops.find(s=>y>s[0]&&y<=s[0]+2);
+    if(fr&&stopAt&&x>=x0&&x<=x0+1)S(x,y,z,0);else S(x,y,z,y===top+3?31:16);}
+  for(const[fy]of stops){S(x0-1,fy+2,front<0?z0-1:z0+2,LIFTBTN);S(x0+2,fy+2,front<0?z0-1:z0+2,LIFTBTN);}
+  LIFTS.push({x0,z0,stops});}
+function liftNear(){for(const L of LIFTS)if(P.x>L.x0-3&&P.x<L.x0+5&&P.z>L.z0-3&&P.z<L.z0+5&&P.y>L.stops[0][0]-2&&P.y<L.stops[L.stops.length-1][0]+5)return L;return null;}
+function inLift(L){return P.x>=L.x0&&P.x<L.x0+2&&P.z>=L.z0&&P.z<L.z0+2;}
+function liftMenu(row){const L=liftNear();if(!L){row(166,'No lift here','Use the button next to a lift','Close',true,()=>closeCasino());return;}
+  const cur=L.stops.reduce((b,s)=>Math.abs(s[0]+1-P.y)<Math.abs(b[0]+1-P.y)?s:b,L.stops[0]);
+  L.stops.slice().reverse().forEach(([fy,name])=>row(LIFTBTN+1000,name,fy===cur[0]?'You are on this floor':'Ride the lift to '+name.toLowerCase(),fy===cur[0]?'Here':'Go',fy!==cur[0],()=>{closeCasino();
+    if(!inLift(L)){P.x=L.x0+1;P.z=L.z0+1;}P.lift={ty:fy+1,name};sfx('click');flash('Going to '+name+'…');}));
+  row(166,'Close','Back to the game','Close',true,()=>closeCasino());}
+let liftMesh=null;
+function liftRide(dt){const d=P.lift.ty-P.y,st=Math.sign(d)*Math.min(Math.abs(d),4.5*dt);P.y+=st;P.vx=P.vz=P.vy=0;P.kx=P.kz=0;P.peak=P.y;P.ground=true;
+  if(!liftMesh){liftMesh=new THREE.Mesh(new THREE.BoxGeometry(2,.12,2),new THREE.MeshLambertMaterial({color:0xb8bcc4}));scene.add(liftMesh);}liftMesh.visible=true;
+  const L=liftNear();if(L)liftMesh.position.set(L.x0+1,P.y-.06,L.z0+1);
+  if(Math.abs(d)<.02){P.y=P.lift.ty;sfx('pop');flash('Ding! '+P.lift.name);P.lift=null;liftMesh.visible=false;}}
 function banditMansion(cx,cz){const W=35,D=27,x0=cx-17,z0=cz-13,x1=x0+W-1,z1=z0+D-1;let fy=0,n=0;for(let z=z0;z<=z1;z+=3)for(let x=x0;x<=x1;x+=3){fy+=HM[x+z*WX];n++;}fy=Math.round(fy/n);
   for(let z=z0-3;z<=z1+5;z++)for(let x=x0-3;x<=x1+3;x++){for(let y=fy+1;y<=Math.min(WY-1,fy+34);y++)S(x,y,z,0);for(let y=fy;y>fy-8&&y>0;y--){if(y<fy&&SOLID[get(x,y,z)]&&!ISW[get(x,y,z)])break;S(x,y,z,y===fy?(x<x0||x>x1||z<z0||z>z1?1:9):3);}HM[x+z*WX]=fy;}
   const L=[fy,fy+6,fy+12],top=fy+18;
@@ -3357,7 +3414,7 @@ function pickFlower(x,z,bio,s){const k=vnoise(x/11,z/11,s+733),j=hash2(x,z,s+735
   const list=bio===1?[47,46,252,253,251,47,245,253]:bio===4?[47,46,250,252]:[47,46,47,250,251,252,246,247,248,249,245,244];
   if(j<.15)return 47;return list[Math.min(list.length-1,Math.floor(k*list.length))];}
 const JUNGLE_R=Math.round(OLDW*.36);const inJungle=(x,z,pad)=>Math.hypot(OLDW-x,WZ-z)<JUNGLE_R+(pad||0);
-function generate(){places.length=0;bigHoles.length=0;SHIP_MAP.clear();BURIED.length=0;STRONG=dim===0?null:STRONG;if(dim===2){generateEnd();return;}if(dim===1){generateNether();return;}
+function generate(){places.length=0;LIFTS.length=0;bigHoles.length=0;SHIP_MAP.clear();BURIED.length=0;STRONG=dim===0?null:STRONG;if(dim===2){generateEnd();return;}if(dim===1){generateNether();return;}
   if(worldType!=='classic'){generateVoid();return;}
   world.fill(0);CHEST_T.clear();const s=seed;
   for(let z=0;z<WZ;z++)for(let x=0;x<WX;x++){
@@ -3714,6 +3771,13 @@ const lavaSpots=new Set();
 const busStops=[];let busRoute=null;
 const ROADOK=new Set([261,262,264,265,259,257,258,1,2,3,4,12,13,26,45,46,47,244,245,246,247,248,249,250,251,252,253,5,6,18,19,15,73,74]);
 function topAt(x,z){for(let y=WY-1;y>0;y--){const b=get(x,y,z);if(b&&!(BL[b]&&BL[b].cross))return{y,b};}return{y:0,b:0};}
+const ROADB=new Set([ASPHALT,ROADLINE,40,31]);
+function roadY(x,z){for(let y=WY-2;y>1;y--){const b=get(x,y,z);if(ROADB.has(b)&&!SOLID[get(x,y+1,z)])return y+1;}return -1;}
+// can a straight road be laid from a to b? (no buildings, deep water or cliffs in the way)
+function roadOK(a,b){const L=Math.hypot(b.x-a.x,b.z-a.z);if(L<1)return true;let bad=0,n=0,py=null;
+  for(let t=0;t<=L;t+=1.5){const x=Math.floor(a.x+(b.x-a.x)*t/L),z=Math.floor(a.z+(b.z-a.z)*t/L),T=topAt(x,z);n++;
+    const ok=ISW[T.b]?(T.y>=SEA-1&&T.y<=SEA+1):ROADOK.has(T.b)||ROADB.has(T.b);if(!ok)bad++;else if(py!=null&&Math.abs(T.y-py)>3)bad++;if(ok&&!ISW[T.b])py=T.y;}
+  return bad<=Math.max(2,n*.08);}
 function paintRoad(a,b,pts){const L=Math.hypot(b.x-a.x,b.z-a.z);if(L<1)return;const ux=(b.x-a.x)/L,uz=(b.z-a.z)/L,px=-uz,pz=ux;
   for(let t=0;t<=L;t+=.7){const cx0=a.x+ux*t,cz0=a.z+uz*t;
     for(let k=-1.5;k<=1.5;k+=.75){const x=Math.floor(cx0+px*k),z=Math.floor(cz0+pz*k);if(x<2||z<2||x>=WX-2||z>=WZ-2)continue;const T=topAt(x,z);
@@ -3721,7 +3785,7 @@ function paintRoad(a,b,pts){const L=Math.hypot(b.x-a.x,b.z-a.z);if(L<1)return;co
       if(!ROADOK.has(T.b))continue;let y=T.y;
       if([5,6,18,19,15,175,176,178,179,254,255,261,262,264].includes(T.b)){while(y>1&&[5,6,18,19,15,175,176,178,179,254,255,261,262,264].includes(get(x,y,z))){S(x,y,z,0);y--;}if(!ROADOK.has(get(x,y,z)))continue;}
       S(x,y,z,Math.abs(k)<.4&&(t%4)<2?ROADLINE:ASPHALT);for(let h=1;h<=3;h++){const c=get(x,y+h,z);if(c&&(BL[c].cross||c===6||c===19||c===5||c===18||c===175||c===176||c===178||c===179||c===254||c===255||c===261||c===262||c===264))S(x,y+h,z,0);}}
-    if(pts&&Math.floor(t)%6===0&&(!pts.length||Math.hypot(pts[pts.length-1].x-cx0,pts[pts.length-1].z-cz0)>5))pts.push({x:cx0+.5,z:cz0+.5});}}
+    if(pts&&Math.floor(t)%6===0&&(!pts.length||Math.hypot(pts[pts.length-1].x-cx0,pts[pts.length-1].z-cz0)>5)){const ry=roadY(Math.floor(cx0),Math.floor(cz0));if(ry>0)pts.push({x:cx0+.5,z:cz0+.5,y:ry});}}}
 function stopShelter(st,dx,dz){const alongX=Math.abs(dx)>=Math.abs(dz),x0=st.x+(alongX?0:3),z0=st.z+(alongX?3:0),T=topAt(x0,z0),y=T.y+1;if(y<2||y>WY-6)return;
   for(let a=-1;a<=1;a++)for(let b=0;b<=1;b++){const x=alongX?x0+a:x0+b,z=alongX?z0+b:z0+a;S(x,y-1,z,31);for(let h=0;h<=2;h++)S(x,y+h,z,0);S(x,y+3,z,37);
     if(b===1){S(x,y,z,16);S(x,y+1,z,16);S(x,y+2,z,16);}else if(a===0)S(x,y,z,CHAIR);}
@@ -3729,8 +3793,13 @@ function stopShelter(st,dx,dz){const alongX=Math.abs(dx)>=Math.abs(dz),x0=st.x+(
   addPlace('Bus stop: '+st.name,x0,y+5,z0);}
 function buildBusNetwork(){if(busStops.length<2)return;const left=busStops.slice(1),order=[busStops[0]];
   while(left.length){const c=order[order.length-1];let bi=0,bd=1e9;left.forEach((p,i)=>{const d=Math.hypot(p.x-c.x,p.z-c.z);if(d<bd){bd=d;bi=i;}});order.push(left.splice(bi,1)[0]);}
-  const pts=[];order.forEach((st,i)=>{const nx=order[(i+1)%order.length];pts.push({x:st.x+.5,z:st.z+.5,stop:st.name});paintRoad(st,nx,pts);
-    const L=Math.hypot(nx.x-st.x,nx.z-st.z)||1;stopShelter(st,(nx.x-st.x)/L,(nx.z-st.z)/L);});
+  // keep only stops that a proper road can reach, so buses never cross buildings, water or open country
+  const ord=[order[0]];for(let i=1;i<order.length;i++)if(roadOK(ord[ord.length-1],order[i]))ord.push(order[i]);
+  if(ord.length<2){busRoute=null;return;}const loop=ord.length>2&&roadOK(ord[ord.length-1],ord[0]);
+  const legs=[];for(let i=0;i<ord.length-1;i++)legs.push([ord[i],ord[i+1]]);if(loop)legs.push([ord[ord.length-1],ord[0]]);else for(let i=ord.length-1;i>0;i--)legs.push([ord[i],ord[i-1]]);
+  const pts=[],painted=new Set();legs.forEach(([st,nx])=>{const sy=roadY(Math.floor(st.x),Math.floor(st.z));pts.push({x:st.x+.5,z:st.z+.5,stop:st.name,y:sy>0?sy:undefined});
+    const key=[st.name,nx.name].sort().join('|');paintRoad(st,nx,pts);if(!painted.has(st.name)){painted.add(st.name);const L=Math.hypot(nx.x-st.x,nx.z-st.z)||1;stopShelter(st,(nx.x-st.x)/L,(nx.z-st.z)/L);}});
+  const order2=ord;order.length=0;order.push(...order2);
   busRoute={pts,stops:order.map(s=>s.name)};}
 function addStop(name,x,z){busStops.push({name,x:Math.floor(x),z:Math.floor(z)});}
 function scanCrops(){crops.clear();fires.clear();lavaSpots.clear();edits.forEach((id,k)=>{if(id===LAVA)lavaSpots.add(k);});for(let i=0;i<world.length;i++){const w=world[i];if(!GROWS(w)&&w!==FIRE&&w!==44&&w!==79&&w!==81)continue;
@@ -4098,7 +4167,7 @@ function buildPortal(tx,tz){tx=clamp(Math.floor(tx),4,WX-6);tz=clamp(Math.floor(
   setQuiet(tx,y+3,tz,OBSIDIAN);setQuiet(tx+1,y+3,tz,OBSIDIAN);
   for(let dx=0;dx<2;dx++)for(let dy=0;dy<3;dy++)setQuiet(tx+dx,y+dy,tz,PORTAL);
   computeAllLight();queueAll();return{x:tx+.5,y,z:tz+.5};}
-function petsData(){return dim===0?mobs.filter(m=>m.tame&&!m.dying).map(m=>[m.type,+m.x.toFixed(1),+m.y.toFixed(1),+m.z.toFixed(1),Math.ceil(m.hp),m.sit?1:0,m.saddle?1:0,m.coat||0,Math.round(m.baby||0),m.leash==='player'?'p':m.leash?[m.leash.x,m.leash.y,m.leash.z]:0]):pendingPets;}
+function petsData(){return dim===0?mobs.filter(m=>m.tame&&!m.dying&&!m.T.vehicle).map(m=>[m.type,+m.x.toFixed(1),+m.y.toFixed(1),+m.z.toFixed(1),Math.ceil(m.hp),m.sit?1:0,m.saddle?1:0,m.coat||0,Math.round(m.baby||0),m.leash==='player'?'p':m.leash?[m.leash.x,m.leash.y,m.leash.z]:0]):pendingPets;}
 function switchDim(to,tx,tz,viaPortal){if(viaPortal&&worldType==='classic'){const c=WX/2;
     if(to===1&&dim!==1){tx=clamp(c+(tx-c)/NK,c-NR+6,c+NR-6);tz=clamp(c+(tz-c)/NK,c-NR+6,c+NR-6);}else if(to===0&&dim===1){tx=clamp(c+(tx-c)*NK,6,WX-6);tz=clamp(c+(tz-c)*NK,6,WZ-6);}}
 for(const m of mobs)if(m.leash==='player')unleash(m,true);$('boss').hidden=true;bossSeen=0;if(P.riding)dismount();
@@ -4665,9 +4734,9 @@ function spawnMob(type,x,y,z,opt){const Tp=MT[type],mdl=Tp.build(opt);scene.add(
 function removeMob(m){if(m.rope){scene.remove(m.rope);m.rope.geometry.dispose();m.rope=null;}if(m.beam){scene.remove(m.beam);m.beam.geometry.dispose();m.beam=null;}scene.remove(m.mdl.g);m.mdl.mats.forEach(x=>x.dispose());(m.mdl.extra||[]).forEach(x=>x.dispose());}
 function clearMobs(){mobs.forEach(removeMob);mobs.length=0;}
 // ten buses, spread out evenly along the bus route so there's one in every part of the world
-const BUS_COUNT=3,CAR_MAX=4;let carsMade=0;
+const BUS_COUNT=2,CAR_MAX=3;let carsMade=0;
 function spawnBuses(){if(!busRoute||busRoute.pts.length<4)return;const pts=busRoute.pts,n=Math.min(BUS_COUNT,Math.max(1,Math.floor(pts.length/3)));
-  for(let k=0;k<n;k++){const i=Math.floor(k*pts.length/n),p=pts[i],T=topAt(Math.floor(p.x),Math.floor(p.z));const b=spawnMob('bus',p.x,T.y+1,p.z);b.route={pts,i:(i+1)%pts.length};
+  for(let k=0;k<n;k++){const i=Math.floor(k*pts.length/n),p=pts[i],ry=p.y||roadY(Math.floor(p.x),Math.floor(p.z));if(ry<0)continue;const b=spawnMob('bus',p.x,ry,p.z);b.route={pts,i:(i+1)%pts.length};
     const dr=spawnMob('villager',p.x,T.y+1,p.z,'driver');dr.onTruck=b;dr.truckOff=[-.6,-3.2,.5];
     for(let q=0,np=Math.random()*3|0;q<np;q++){const ps=spawnMob('villager',p.x,T.y+1,p.z,PROFS[Math.random()*PROFS.length|0]);ps.onTruck=b;ps.truckOff=[q%2?.6:-.6,-.5+q*1.4,.5];}}}
 function populateCrew(){if(!crimeHQ||worldType!=='classic')return;const h=crimeHQ;
@@ -4694,7 +4763,7 @@ function populateVillages(){carsMade=0;spawnBuses();populateCrew();for(const v o
   if(v.prison)for(let i=0;i<Math.min(40,capturedBandits);i++)spawnPrisoner(v,i);
   for(const p of v.prisoners||[]){const m=spawnMob(p.t,p.x,p.y,p.z,p.t==='villager'?'prisoner':undefined);m.jailed=true;m.post=true;m.home={x:p.x,z:p.z};}
   for(const e of v.exhibits||[]){const m=spawnMob(e.t,e.x,e.y,e.z);m.home={x:e.hx,z:e.hz};m.homeR=5;m.keep=true;m.jailed=true;m.exhibit=true;}
-  for(const L of v.carLoops||[])for(let k=0;k<L.n;k++){if(carsMade>=CAR_MAX)break;const i=Math.floor(k*L.pts.length/L.n),p=L.pts[i],y=surfaceY(Math.floor(p.x),Math.floor(p.z));if(y<0)continue;carsMade++;
+  for(const L of v.carLoops||[])for(let k=0;k<L.n;k++){if(carsMade>=CAR_MAX)break;const i=Math.floor(k*L.pts.length/L.n),p=L.pts[i],y=roadY(Math.floor(p.x),Math.floor(p.z));if(y<0)continue;carsMade++;
     const c=spawnMob('car',p.x,y,p.z);c.route={pts:L.pts,i:(i+1)%L.pts.length};const dr=spawnMob('villager',p.x,y,p.z,PROFS[Math.random()*PROFS.length|0]);dr.onTruck=c;dr.truckOff=[-.45,-.2,-.15];dr.city=true;}
   for(const r of v.riders||[]){if(horseCount()>=HORSE_MAX)break;const h=spawnMob('horse',r.x,r.y,r.z);h.home={x:r.x,z:r.z};h.homeR=10;const rd=spawnMob('villager',r.x,r.y,r.z,PROFS[Math.random()*PROFS.length|0]);rd.onTruck=h;rd.truckOff=[0,0,.95];h.rider=rd;}
   if(!(v.city||v.mine||v.base||v.prison||v.enemy||v.factory||v.attraction||v.tower||v.downtown||v.castle)&&v.homes.length>=4){const x=v.x+3,z=v.z-3,y=surfaceY(Math.floor(x),Math.floor(z));
@@ -5927,7 +5996,7 @@ function survival(dt){xpTick(dt);thirstTick(dt);robberyTick(dt);frostTick(dt);su
 
 /* ---------- movement ---------- */
 const keys={};const joy={x:0,y:0};let jumpHeld=false,downHeld=false,lastSpace=0;
-function playerPhysics(dt){if(worldType==='one'){if(P.fly){P.fly=false;updateTouch();}P.spec=false;if(P.speed&&P.speed!==1)P.speed=1;}
+function playerPhysics(dt){if(P.lift){liftRide(dt);return;}if(worldType==='one'){if(P.fly){P.fly=false;updateTouch();}P.spec=false;if(P.speed&&P.speed!==1)P.speed=1;}
   const ctrl=ui==='play';
   const f=ctrl?(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)+joy.y:0;
   const s=ctrl?(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joy.x:0;
@@ -6120,6 +6189,7 @@ function useAction(){if(ui!=='play'||P.dead||P.spec)return;if(!inv[sel]&&P.thirs
     if(b===GATEC||b===GATEO){if(b===GATEO&&boxHits(P.x,P.y,P.z,P.w,P.h)===false&&Math.floor(P.x)===target.x&&Math.floor(P.z)===target.z){flash('Step out of the gate to close it');return;}setBlock(target.x,target.y,target.z,b===GATEC?GATEO:GATEC);sfx(b===GATEC?'pop':'place');swing();return;}
     if(RAILS[b]&&s&&s.id===264){const c=spawnMob('minecart',target.x+.5,target.y,target.z+.5);c.keep=true;c.v=0;useOne();swing();sfx('place');return;}
     if(b===FURNACE){openInv(null,false,target.x+','+target.y+','+target.z);return;}
+    if(b===LIFTBTN){openCasino('lift');return;}
     if(b===CAMPFIRE){campfireUse(target);return;}
     const ht=heldTool();
     if(ht&&ht.tool==='hoe'&&(b===1||b===2||b===12)&&target.n[1]===1){const ab=get(target.x,target.y+1,target.z);
@@ -6481,7 +6551,7 @@ function animalsData(){return dim===0?mobs.filter(isWild).slice(0,400).map(m=>[m
 function spawnSavedAnimals(){for(const a of pendingAnimals){if(!MT[a[0]])continue;const m=spawnMob(a[0],a[1],a[2]+.1,a[3],a[0]==='horse'?a[7]:undefined);m.hp=Math.min(m.maxHp,a[4]||m.maxHp);
     if(a[5]>0){m.baby=a[5];m.mdl.g.scale.setScalar(.55);m.w=m.T.w*.6;m.h=m.T.h*.55;}if(a[6]){m.sheared=true;m.regrow=60;if(m.mdl.wool)m.mdl.wool.visible=false;}if(a[8])m.saddle=true;if(Array.isArray(a[9]))m.leash={x:a[9][0],y:a[9][1],z:a[9][2]};else if(a[9]==='p')m.leash='player';}
   pendingAnimals=null;}
-function spawnPets(){for(const p of pendingPets){const m=spawnMob(p[0],p[1],p[2]+.1,p[3],p[0]==='horse'?p[7]:undefined);
+function spawnPets(){for(const p of pendingPets){if(MT[p[0]]&&MT[p[0]].vehicle)continue;const m=spawnMob(p[0],p[1],p[2]+.1,p[3],p[0]==='horse'?p[7]:undefined);
   m.tame=true;if(m.T.wolf)m.maxHp=20;m.hp=Math.min(m.maxHp,p[4]||m.maxHp);m.sit=!!p[5];m.saddle=!!p[6];
   if(p[8]>0){m.baby=p[8];m.mdl.g.scale.setScalar(.55);m.w=m.T.w*.6;m.h=m.T.h*.55;}if(Array.isArray(p[9]))m.leash={x:p[9][0],y:p[9][1],z:p[9][2]};else if(p[9]==='p')m.leash='player';}pendingPets=[];}
 
@@ -6900,7 +6970,7 @@ const REELS=['🍒','🍋','🔔','⭐','💎','7️⃣'],REEL_PAY=[4,5,8,10,20,
 const BLOCK_PACK=[[9,20],[7,16],[16,10],[24,8],[35,6],[38,6],[33,2],[34,1],[1159,4],[64,6],[1170,4],[1153,3],[1154,3]],ITEM_PACK=[[133,16],[134,12],[105,12],[113,4],[135,6],[166,8],[289,3],[304,1],[171,10],[351,8],[345,5],[307,4],[309,4],[311,4]];
 function rollPack(list){let tot=0;for(const t of list)tot+=t[1];let r=Math.random()*tot;for(const t of list){r-=t[1];if(r<=0)return t[0];}return list[0][0];}
 function renderCasino(msg){const L=$('casList');L.innerHTML='';const em=countOf(166),cr=mode==='creative',pay=n=>cr||em>=n;
-  $('casTitle').textContent=casTab==='map'?'Treasure map':casTab==='cmd'?'Command block':casTab==='sep'?'Ultimate craft separator':casTab==='copy'?'Build copier':casTab==='battle'?'Big battle sign-up':casTab==='hay'?'Haystack upgrades':casTab==='arcade'?'Arcade':casTab==='packs'?'Pack machine':'Casino';
+  $('casTitle').textContent=casTab==='map'?'Treasure map':casTab==='cmd'?'Command block':casTab==='sep'?'Ultimate craft separator':casTab==='copy'?'Build copier':casTab==='battle'?'Big battle sign-up':casTab==='hay'?'Haystack upgrades':casTab==='arcade'?'Arcade':casTab==='packs'?'Pack machine':casTab==='lift'?'Lift':'Casino';
   $('casNote').textContent=(msg?msg+' · ':'')+'You have '+em+' emerald'+(em===1?'':'s')+'.';
   const row=(icon,title,sub,label,ok,fn)=>{const r=document.createElement('div');r.className='brow';r.innerHTML='<div class="titem"><img alt="" src="'+iconOf(icon)+'"><span></span></div>';
     const sp=r.querySelector('span');sp.textContent=title;const sm=document.createElement('small');sm.textContent=sub;sp.appendChild(sm);
@@ -6909,6 +6979,7 @@ function renderCasino(msg){const L=$('casList');L.innerHTML='';const em=countOf(
   if(casTab==='hay'){hayShop(row,msg);return;}
   if(casTab==='battle'){battleMenu(row,msg);return;}
   if(casTab==='sep'){sepMenu(row,msg);return;}
+  if(casTab==='lift'){liftMenu(row);return;}
   if(casTab==='cmd'){cmdMenu(row,msg);return;}
   if(casTab==='map'){mapMenu(row,msg);return;}
   if(casTab==='copy'){copyMenu(row,msg);return;}
