@@ -1046,6 +1046,12 @@ food(114,'Raw cod','fish',{a:'#b8a07a',b:'#6a5a40',c:'#e8dcc0'},2);food(115,'Coo
 food(221,'Raw salmon','fish',{a:'#d86a5a',b:'#8a3a30',c:'#f8b0a0'},2);food(222,'Cooked salmon','fish',{a:'#c87a40',b:'#7a4018',c:'#f0c080'},6);
 food(223,'Pufferfish','puffer',{a:'#f0c830',b:'#8a6a10',c:'#ffffff',d:'#3a3a3a'},1);food(224,'Goldfish','fish',{a:'#f08a20',b:'#a04a08',c:'#ffe0a0'},1);
 food(225,'Dried seaweed','kelp',{a:'#3a5a30',b:'#1a2a18',c:'#6a8a50'},1);
+food(421,'Soda can','shake',{a:'#d82a2a',b:'#f4f4f4',c:'#ffd0d0'},2);ITEMS[421].drink=1;
+food(422,'Sandwich','bread',{a:'#e8c070',b:'#5aa040',c:'#c84a30'},7,2);food(423,'Pizza slice','slice',{a:'#f0b040',b:'#d83a2a',c:'#fff0a0'},6,1);
+food(424,'Sushi roll','fish',{a:'#f4f4f0',b:'#2a3a2a',c:'#f08060'},5,2);food(425,'Hot dog','meat',{a:'#e8b060',b:'#c84a30',c:'#f0d040'},6);
+food(426,'Popcorn','candy',{a:'#fff4d0',b:'#d83a2a',c:'#ffffff'},3);food(429,'Fruit smoothie','shake',{a:'#e85a8a',b:'#f4f4f4',c:'#ffc0d8'},4,2);ITEMS[429].drink=1;
+mat(427,'Bandage','paper',{a:'#f4f4f0',b:'#d8d0c8',c:'#e83a3a'});mat(428,'Gift box','book',{a:'#d82a5a',b:'#f0c030',c:'#ffffff'});
+mat(430,'Sunglasses','eye',{a:'#1a1a1e',b:'#3a3a40',c:'#5a8ad8'});
 mat(411,'Salt','dust',{a:'#f4ecec',b:'#d8c8cc',c:'#ffffff'});
 // salted food fills you up more, but makes you thirsty
 const SALTY=[105,107,109,111,115,117,222,347,102];
@@ -3167,15 +3173,16 @@ function cityMall(x0,z0,fy,v){const W=27,D=23,x1=x0+W-1,z1=z0+D-1,F2=fy+5,top=fy
   for(let y=fy+1;y<top;y++)for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++){if(!(x===x0||x===x1||z===z0||z===z1))continue;const rel=(y-fy)%5;S(x,y,z,rel===0?31:(z===z1&&x>=x0+11&&x<=x0+15&&y<=fy+3)?0:rel>=2&&rel<=3?16:31);}
   // atrium railing on the upper floor
   for(let z=z0+3;z<=z1-3;z++){S(x0+10,F2+1,z,16);S(x0+16,F2+1,z,16);}
-  const SHOPS=[['farmer','Grocery'],['cook','Food court'],['icecream','Ice cream parlour'],['tailor','Fashion store'],['smith','Hardware store'],['toys','Toy shop'],
-    ['librarian','Bookshop'],['candy','Sweet shop'],['doctor','Pharmacy'],['butcher','Butcher'],['miner','Mining supplies'],['shepherd','Wool & beds']];
-  const DECO={farmer:[1103,1116],cook:[FURNACE,TABLE2],icecream:[24,37],tailor:[35,36],smith:[32,FURNACE],toys:[37,38],librarian:[27,27],candy:[35,24],doctor:[24,35],butcher:[35,TABLE2],miner:[9,32],shepherd:[24,BED]};
+  const SHOPS=[['grocer','Grocery'],['chef','Food court'],['icecream','Ice cream parlour'],['tailor','Fashion store'],['smith','Hardware store'],['toys','Toy shop'],
+    ['librarian','Bookshop'],['candy','Sweet shop'],['pharmacist','Pharmacy'],['butcher','Butcher'],['giftshop','Gift shop'],['shepherd','Wool & beds']];
+  const DECO={grocer:[38,37],chef:[FURNACE,TABLE2],pharmacist:[24,35],giftshop:[35,37],farmer:[1103,1116],cook:[FURNACE,TABLE2],icecream:[24,37],tailor:[35,36],smith:[32,FURNACE],toys:[37,38],librarian:[27,27],candy:[35,24],doctor:[24,35],butcher:[35,TABLE2],miner:[9,32],shepherd:[24,BED]};
   let si=0;for(const fl of[fy,F2])for(const side of[0,1])for(let k=0;k<3;k++){const[prof,name]=SHOPS[si++];const sx0=side?x0+17:x0+1,sx1=side?x1-1:x0+9,sz0=z0+1+k*7,sz1=sz0+5,fx=side?sx0:sx1;
     for(let y=fl+1;y<=fl+4;y++){for(let x=sx0;x<=sx1;x++){S(x,y,sz0-1,31);S(x,y,sz1+1,31);}for(let z=sz0;z<=sz1;z++)S(fx,y,z,(z===sz0+2||z===sz0+3)&&y<=fl+2?0:y>=fl+2&&y<=fl+3?16:31);}
     const bx=side?sx1-1:sx0+1;for(let z=sz0+1;z<=sz1-1;z++)S(side?bx-2:bx+2,fl+1,z,TABLE2);const d=DECO[prof]||[24,24];const dd=d.map(q=>q>=1000?q-1000:q);
     S(bx,fl+1,sz0,dd[0]);S(bx,fl+1,sz1,dd[1]);S(bx,fl+2,sz0,dd[0]===FURNACE||dd[0]===TABLE2?0:dd[0]);S((sx0+sx1)>>1,fl+4,(sz0+sz1)>>1,64);
-    v.homes.push({x:bx+.5,y:fl+1,z:sz0+3.5,prof,post:true});addPlace(name,(sx0+sx1)>>1,fl+4,(sz0+sz1)>>1);}
+    v.homes.push({x:bx+.5,y:fl+1,z:sz0+3.5,prof,post:true,shop:name});}
   buildLift(x0+12,z0+8,[[fy,'Ground floor'],[F2,'Upper floor']],-1);
+  for(let k=0;k<10;k++){const fl=k%2?F2:fy;v.homes.push({x:x0+11+(k%3)*2+.5,y:fl+1,z:z0+4+(k*2)%14+.5,prof:PROFS[(k*5)%PROFS.length],shopper:true,homeR:7});}
   for(let k=0;k<5;k++)S(x0+14+0,fy+1+k,z0+3+k,216);for(let k=0;k<5;k++)for(let y=fy+2+k;y<=F2;y++)if(y===F2)S(x0+14,y,z0+3+k,0);
   for(let x=x0+11;x<=x0+15;x++)for(let z=z1+1;z<=z1+4;z++)S(x,fy,z,31);
   addPlace('City mall',x0+13,top+4,z0+11);}
@@ -4579,6 +4586,10 @@ PROF.cleaner={n:'Cleaner',robe:'#3a8a9a',hat:'#f0d040',trim:'#f0d040',apron:'#24
 PROF.king={n:'King',robe:'#5a2a8a',hat:'#e0b040',trim:'#e0b040',apron:'#c83a3a',note:'The king rules the castle from his throne and pays well for gold and diamonds.',trades:[[[134,4],[166,3]],[[135,1],[166,4]],[[166,12],[113,1]]]};
 PROF.servant={n:'Servant',robe:'#6a5a4a',trim:'#e8e4da',apron:'#e8e4da',note:'Servants cook, clean and look after the king in the castle.',trades:[[[166,1],[102,4]],[[166,1],[105,2]]]};
 PROF.icecream={n:'Ice cream seller',robe:'#f4c8d8',hat:'#ffffff',trim:'#c83a5a',apron:'#ffffff',note:'Sells ice cream and milkshakes at the ice cream shop.',trades:[[[166,1],[233,3]],[[166,1],[230,2]],[[232,8],[166,1]]]};
+PROF.grocer={n:'Grocer',robe:'#3a8a3a',hat:null,trim:'#ffffff',apron:'#f4f4f4',note:'Fresh food and drinks.',trades:[[[166,1],[421,3]],[[166,1],[422,2]],[[166,1],[102,4]],[[166,1],[101,6]],[[166,2],[429,2]],[[166,1],[116,8]]]};
+PROF.chef={n:'Chef',robe:'#f4f4f4',hat:'#ffffff',trim:'#d83a2a',apron:'#ffffff',note:'Hot food at the food court.',trades:[[[166,1],[423,2]],[[166,2],[424,3]],[[166,1],[425,2]],[[166,1],[226,1]],[[166,1],[426,3]],[[166,1],[421,2]]]};
+PROF.pharmacist={n:'Pharmacist',robe:'#e8f4f4',hat:null,trim:'#3a9a9a',apron:'#ffffff',note:'Medicine and first aid.',trades:[[[166,1],[427,3]],[[166,3],[309,1]],[[166,4],[312,1]],[[166,2],[429,2]]]};
+PROF.giftshop={n:'Gift shop seller',robe:'#d82a5a',hat:'#f0c030',trim:'#f0c030',apron:'#fff0f4',note:'Surprise gift boxes and fun things.',trades:[[[166,3],[428,1]],[[166,2],[430,1]],[[166,1],[426,4]],[[166,1],[235,3]]]};
 PROF.candy={n:'Candy seller',robe:'#e83a5a',hat:'#ffffff',trim:'#ffffff',apron:'#f4f4f4',note:'Sells candy, chocolate and sugar at the candy store.',trades:[[[166,1],[234,6]],[[166,1],[235,3]],[[166,1],[232,8]],[[48,12],[166,1]]]};
 PROF.tailor={n:'Tailor',robe:'#3a5ae8',trim:'#f0d040',apron:'#e8e4da',note:'Sells clothes at the clothing store: leather outfits and coloured wool. You can also change your look in the character menu.',
   trades:[[[166,2],[200,1]],[[166,3],[201,1]],[[166,2],[202,1]],[[166,1],[203,1]],[[166,1],[35,4]],[[166,1],[36,4]],[[166,1],[38,4]],[[24,12],[166,1]]]};
@@ -4587,7 +4598,7 @@ PROF.driver={n:'Driver',robe:'#2a3a6a',hat:'#2a3a6a',trim:'#f0c030',note:'Drives
 PROF.boss={n:'Boss',robe:'#1e1e2a',hat:'#1a1a1a',trim:'#e0b040',apron:'#2a2a3a',note:'The boss runs Burger Tower, the fast-food skyscraper, and sells its food in bulk.',
   trades:[[[166,1],[226,2]],[[166,1],[227,4]],[[166,1],[228,4]],[[166,1],[229,2]],[[166,2],[230,3]],[[116,20],[166,1]],[[161,20],[166,1]]]};
 PROF.cook.trades.push([[166,1],[226,1]],[[166,1],[227,3]]);
-const PROFS=Object.keys(PROF).filter(k=>!['robber','shady','crimeboss','dealer','arcadekeeper','cook','banker','prisoner','miner','boss','doctor','teacher','firefighter','cleaner','bookie','king','servant','icecream','candy','tailor','toys','driver'].includes(k));
+const PROFS=Object.keys(PROF).filter(k=>!['grocer','chef','pharmacist','giftshop','robber','shady','crimeboss','dealer','arcadekeeper','cook','banker','prisoner','miner','boss','doctor','teacher','firefighter','cleaner','bookie','king','servant','icecream','candy','tailor','toys','driver'].includes(k));
 function villagerModel(prof){const P=PROF[prof],pick=a=>a[Math.random()*a.length|0];
   const m=biped({skin:pick(['#f5d6bd','#e8b48f','#c98e62','#a8693f','#7a4a2a']),shirt:P.robe,pants:P.robe,shoes:'#3a2a1e',
     hair:pick(['#1e1410','#5a3a22','#a8682e','#d8d8d8']),style:pick(['Short','Long','Bald']),eye:'#2a2a40'});
@@ -4747,7 +4758,7 @@ function populateVillages(){carsMade=0;spawnBuses();populateCrew();for(const v o
   const n=v.base||v.prison||v.enemy?0:v.homes.length+(v.city||v.mine||v.factory||v.attraction||v.tower||v.downtown||v.castle?0:1);
   for(let i=0;i<n;i++){const h=v.homes[i%v.homes.length];const j=h.post?0:1;
     const m=spawnMob('villager',h.x+(Math.random()-.5)*j,h.y,h.z+(Math.random()-.5)*j,h.prof||PROFS[(Math.random()*PROFS.length)|0]);
-    m.home=v.city||v.mine||v.tower||v.downtown||v.castle?{x:h.x,z:h.z}:{x:v.x,z:v.z};if(v.city||v.tower||v.downtown)m.city=true;if(h.post)m.post=true;if(h.diner)m.diner=true;if(h.burger)m.burger=true;if(h.cleaner){m.cleaner=true;m.cleanHome={x:h.x,z:h.z};}if(h.kid){m.kid=true;m.mdl.g.scale.setScalar(.6);m.h*=.6;}}
+    m.home=v.city||v.mine||v.tower||v.downtown||v.castle?{x:h.x,z:h.z}:{x:v.x,z:v.z};if(v.city||v.tower||v.downtown)m.city=true;if(h.post)m.post=true;if(h.shopper){m.shopper=true;m.homeR=h.homeR||7;}if(h.diner)m.diner=true;if(h.burger)m.burger=true;if(h.cleaner){m.cleaner=true;m.cleanHome={x:h.x,z:h.z};}if(h.kid){m.kid=true;m.mdl.g.scale.setScalar(.6);m.h*=.6;}}
   const ng=v.golems!=null?v.golems:(v.homes.length>=8?3:v.homes.length>=4?2:1);
   for(let i=0;i<ng;i++){const x=v.city?Math.floor(v.x+(i%2?-1:1)*(6+i*3)):Math.floor(v.x+3+i*2),z=v.city?Math.floor(v.z):Math.floor(v.z+3),y=v.sky?v.y:surfaceY(x,z);
     if(y>0){const g=spawnMob('golem',x+.5,y,z+.5);g.home={x:v.x,z:v.z};}}
@@ -4874,7 +4885,8 @@ function goHideout(m,join){const h=crimeHQ;if(P.riding)dismount();
 function catchRobber(m,byPlayer){if(m.caught)return;m.caught=true;m.dying=1;m.dieT=0;burst(m.x,m.y+1,m.z,[.3,.5,1],14);sfx('pop');
   if(byPlayer){const l=addItem(166,8);if(l)dropItem(166,l,P.x,P.y+1,P.z);flash('👮 You caught a bank robber! The bank gives you a reward of 8 emeralds');say('👮 Robber caught! +8 emeralds reward.','sys');}
   else if(Math.hypot(P.x-m.x,P.z-m.z)<40)flash('👮 A guard caught one of the bank robbers!');}
-function villagerBreedTick(m,dt){if(m.jailed||m.arena||m.bteam||m.onTruck||m.robber||m.crew)return;
+function villagerBreedTick(m,dt){if(m.shopper&&Math.random()<dt*.04&&Math.hypot(P.x-m.x,P.z-m.z)<10)mobSay(m,pick1(['Ooh, the pizza here is great!','I need new shoes…','Have you tried the sushi?','Look at all these shops!','I\'m buying a gift for my friend.','Sale on soda today!','My bag is so heavy.']));
+  if(m.jailed||m.arena||m.bteam||m.onTruck||m.robber||m.crew)return;
   m.vfoodT=(m.vfoodT==null?40+Math.random()*30:m.vfoodT)-dt;if(m.vfoodT<=0){m.vfoodT=40+Math.random()*30;if(m.home)m.vfood=Math.min(24,(m.vfood||0)+1);}
   // pick up food lying on the ground nearby
   m.pickT=(m.pickT||0)-dt;if(m.pickT<=0){m.pickT=.5;for(let i=drops.length-1;i>=0;i--){const d=drops[i];if(!VFOOD[d.id]||Math.abs(d.x-m.x)>1.6||Math.abs(d.z-m.z)>1.6||Math.abs(d.y-m.y)>2)continue;
@@ -5918,6 +5930,7 @@ function eat(s){const d=ITEMS[s.id];
   if(d.milk){fx={};inv[sel]={id:196,count:1};sfx('eat');swing();invChanged();renderStats(true);flash('You drank the milk. Any sickness is gone!');return;}
   if(mode==='survival'&&P.food>=20&&P.hp>=20&&!d.heal){flash('You’re full and not hurt');return;}
   const heal=(d.heal||0)+d.food*.5;
+  if(d.drink&&P.thirst>0){P.thirst=0;P.thirstT=0;setTimeout(()=>flash('Refreshing! You’re not thirsty any more'),200);}
   P.food=Math.min(20,P.food+d.food);P.hp=Math.min(20,P.hp+heal);sfx('eat');if(d.salty&&mode==='survival'){P.thirst=(P.thirst||0)+1;P.thirstT=P.thirstT||0;setTimeout(()=>flash('Salty! It filled you up, but now you’re thirsty. Drink water (a glass of water, or look at water with an empty hand and right-click)'),300);}
   flash((s.id===230?'Drank the ':'Ate ')+d.n.toLowerCase()+(heal?', healed '+(heal/2)+' heart'+(heal===2?'':'s'):'')+(s.id===230?'. You kept the glass!':''));foodEffects(s.id);useOne();if(s.id===230)giveGlass();swing();renderStats(true);}
 let bedPos=null,nightsOn=true,peaceful=false;
@@ -6162,7 +6175,11 @@ function beltGrab(){let best=null,bt=5.2;if(target)bt=Math.min(bt,Math.hypot(tar
   if(left>=n){flash('Your inventory is full');return true;}
   swing();sfx('pop');flash('+ '+(n-left)+' '+itemDef(best.id).n);
   if(left>0){best.n=left;return true;}const i=drops.indexOf(best);if(best.net&&MP.conns.length)mpSend({t:'take',k:best.net});removeDrop(i);return true;}
-function useAction(){if(ui!=='play'||P.dead||P.spec)return;if(!inv[sel]&&P.thirst>0){const h=rayLiquid(eye,fwd,4.5);if(h&&ISW[h.b]){P.thirst=0;P.thirstT=0;sfx('splash');swing();burst(h.x+.5,h.y+.9,h.z+.5,[.4,.6,1],8);flash('You drank some water. You’re not thirsty any more');renderStats(true);return;}}if(hayUse())return;const s=inv[sel];if(s&&s.id===378){openTreasureMap(s);return;}if(s&&s.id===365){openCasino('sep');return;}if(s&&s.id===376){openCasino('cmd');return;}if(s&&s.id===366){try{localStorage.setItem(COPIER_KEY,'1');}catch(e){}openCasino('copy');return;}if(s&&s.id===364&&!mobTarget){placeBoat();return;}
+const GIFTS=[[166,3],[135,1],[134,3],[426,4],[235,3],[421,2],[428,1],[1037,2],[402,4],[171,8],[309,1],[430,1],[133,4],[199,1]];
+function openGift(){const g=GIFTS[Math.random()*GIFTS.length|0];let ench=null;if(g[0]===199){const ks=Object.keys(ENCH).filter(k=>!ENCH[k].curse),k=ks[Math.random()*ks.length|0];ench={[k]:1};}
+  useOne();const l=addItem(g[0],g[1],undefined,ench);if(l)dropItem(g[0],l,P.x,P.y+1,P.z,undefined,0,0,0,0,ench);sfx('portal');burst(P.x,P.y+1.2,P.z,[1,.4,.7],16);flash('🎁 You opened the gift box and found '+g[1]+' '+itemDef(g[0]).n.toLowerCase()+'!');}
+function useAction(){if(ui!=='play'||P.dead||P.spec)return;{const s0=inv[sel];if(s0&&s0.id===427){if(P.hp>=20){flash('You’re not hurt');return;}P.hp=Math.min(20,P.hp+8);P.burn=0;useOne();swing();sfx('eat');renderStats(true);flash('You put on a bandage (+4 hearts)');return;}
+  if(s0&&s0.id===428){openGift();return;}if(s0&&s0.id===430){P.shades=!P.shades;flash(P.shades?'😎 Sunglasses on: the sun is less bright':'Sunglasses off');return;}}if(!inv[sel]&&P.thirst>0){const h=rayLiquid(eye,fwd,4.5);if(h&&ISW[h.b]){P.thirst=0;P.thirstT=0;sfx('splash');swing();burst(h.x+.5,h.y+.9,h.z+.5,[.4,.6,1],8);flash('You drank some water. You’re not thirsty any more');renderStats(true);return;}}if(hayUse())return;const s=inv[sel];if(s&&s.id===378){openTreasureMap(s);return;}if(s&&s.id===365){openCasino('sep');return;}if(s&&s.id===376){openCasino('cmd');return;}if(s&&s.id===366){try{localStorage.setItem(COPIER_KEY,'1');}catch(e){}openCasino('copy');return;}if(s&&s.id===364&&!mobTarget){placeBoat();return;}
   if(pvpTarget&&!mobTarget){if(s){mpGive(pvpTarget,keys.ShiftLeft||keys.ShiftRight);return;}const o=MP.others.get(pvpTarget);flash('Hold something to give it to '+((o&&o.n)||'your friend')+'. Shift + right-click gives the whole stack');return;}
   if(mobTarget&&interactMob(mobTarget))return;
   if(beltGrab())return;
