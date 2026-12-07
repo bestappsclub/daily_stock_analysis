@@ -555,12 +555,12 @@ if(!window.THREE){document.body.insertAdjacentHTML('beforeend','<div id="err">Th
    Constants & helpers
    ========================================================= */
 const CS=16,NCX=48,NCZ=32,NC=NCX,WX=CS*NCX,WZ=CS*NCZ,OLDW=512,CXW=256,WY=96,SEA=22,DAY=900,DAYPART=.68;
-const T=16,NT=257;
+const T=16,NT=258;
 const WATER=11,CHEST=25,FURNACE=29,BEDROCK=10,TABLE=30,FARMLAND=42,WHEAT0=43,WHEAT1=44,TORCH=49,BED=54,FIRE=61,LAVA=62,PORTAL=63,GLOW=64,OBSIDIAN=50,NETHERRACK=51;
 const DIRS6=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
 const SAVE_KEY='blockland-world-v3',CHAR_KEY='blockland-character',LAST_KEY='blockland-last';
 // three kinds of world, each with its own save
-const WORLDS={classic:{n:'Classic',icon:1,d:'A huge world with big villages, an army base, a prison, emerald mines, and a walled villager city with a ring road, an amusement park, a castle, buses, and a bandit fortress.'},
+const WORLDS={classic:{n:'Classic',icon:1,d:'A huge world with big villages, an army base, a prison, emerald mines, and a walled villager city with a ring road, an amusement park, a castle, buses, and a bandit mansion hidden in a forest.'},
   sky:{n:'Skyblock',icon:73,d:'One small island floating in the sky: a tree, some dirt and a chest of supplies. Make everything else yourself.'},
   one:{n:'One Block',icon:33,d:'A single block in the void. Break it and a new one appears, bringing new blocks and chests as you go. Monsters can appear in the dark, so light up your island. Fusebugs never come here.'},
   chunk:{n:'One Chunk',icon:21,d:'One 16 by 16 chunk floating in the void, all the way down to bedrock: a tiny village on top, then snow, a buried desert, caves, a dungeon, a stronghold with an End portal, deep ores and a fiery bottom. Its portal leads to a One Chunk Nether.'}};
@@ -855,6 +855,7 @@ paint(253,(x,y)=>{if(x>=7&&x<=8&&y>=4&&y<=13)return jit(y>10?[96,150,60]:[70,120
 paint(254,(x,y)=>{if(y>=12&&y<=13&&((x+y)%7!==0))return jit([110,78,40],12);if(y===11&&(x<3||x>12||(x>5&&x<10)))return jit([84,58,30],10);if(y===14&&x>1&&x<14)return jit([60,44,26],8);
   const fl=Math.abs(x-7.5)+(11-y)*.45;if(y<12&&y>2&&fl<4.2-(11-y)*.25)return fl<1.6?jit([255,240,150],14):fl<2.8?jit([255,170,40],16):jit([230,80,20],16);return null;});
 paint(255,(x,y)=>{const c=((x*3+y*5)%7<2)?[255,236,236]:((x+y*2)%5===0)?[226,200,206]:[244,232,232];return jit(c,10);}); // salt
+paint(257,(x,y)=>{const e=x===0||y===0||x===15||y===15;if(e)return jit([34,28,32],6);const s=((x*7+y*3)%11<2)?[96,82,90]:((x+y*5)%9===0)?[70,52,46]:[56,48,54];return jit(s,10);}); // netherite block
 paint(256,(x,y)=>{if(x<2||x>13||y<1||y>14)return jit([150,154,164],8);const up=(y>=3&&y<=6&&Math.abs(x-7.5)<=(y-2)),dn=(y>=9&&y<=12&&Math.abs(x-7.5)<=(13-y));return up||dn?[255,210,80]:jit([60,64,74],6);}); // lift button
 const tex=new THREE.CanvasTexture(atlas);
 tex.magFilter=THREE.NearestFilter;tex.minFilter=THREE.NearestFilter;tex.generateMipmaps=false;
@@ -970,7 +971,12 @@ B(275,'Iron pressure plate',[41,41,41],.5,{tool:'pick',lvl:0,shape:'plate',pass:
 // plate kinds: wood = anything (even dropped items and arrows), stone = players and mobs, gold = anything, iron = only heavy things (players and big mobs)
 const PLATE_ON={155:156,271:272,273:274,275:276},PLATE_OFF={156:155,272:271,274:273,276:275};
 const isPlate=id=>PLATE_ON[id]!=null||PLATE_OFF[id]!=null,isPlateOn=id=>PLATE_OFF[id]!=null;
-const NB=277,RIDEB=103,BARS=102,TABLE2=99,CHAIR=100,TV=101,ASPHALT=95,ROADLINE=96,ARENAC=97,ZEBRA=98,LADDER=89,SEAWEED=87,PICKLE=88,BANKC=76,ENCHT=77,HEDGE=82,CLOUD=83,SKYGLASS=84,ATM=85,ANCIENT=86;
+// carpets: one for every wool colour, thin enough to walk over
+const CARPET_OF={};const CARPET0=277,CARPETS=[];{let id=CARPET0;for(const c of COLS){const t=BL[c[3]].t[0];B(id,c[1]+' carpet',[t,t,t],.1,{shape:'carpet',pass:1,cut:1});CARPETS.push(id);CARPET_OF[c[0]]=id;id++;}}
+const NETHBLK=293,SECRETSHELF=294;B(293,'Block of netherite',[257,257,257],10,{tool:'pick',lvl:3});
+// looks exactly like a bookshelf, but you can walk straight through it into a hidden room
+B(294,'Secret bookshelf',[32,8,8],1.5,{tool:'axe',pass:1});
+const NB=295,RIDEB=103,BARS=102,TABLE2=99,CHAIR=100,TV=101,ASPHALT=95,ROADLINE=96,ARENAC=97,ZEBRA=98,LADDER=89,SEAWEED=87,PICKLE=88,BANKC=76,ENCHT=77,HEDGE=82,CLOUD=83,SKYGLASS=84,ATM=85,ANCIENT=86;
 const SOLID=new Uint8Array(512),OPAQ=new Uint8Array(512);
 for(let i=1;i<NB;i++){const b=BL[i];SOLID[i]=(b.liquid||b.cross||b.pass)?0:1;OPAQ[i]=(b.liquid||b.cut||b.cross)?0:1;}
 const PLANT_ON={265:[1,2,12,259],258:[1,2,4,12,259,258],260:[1,2,12,259],160:[1,2,3,4,9,12,28,32,149,161,178,7,40],142:[138,51,137,149,1,2,3,9,12],143:[138,51,137,149,1,2,3,9,12],87:[4,26,2,3,9,87],88:[4,26,2,3,9],78:[FARMLAND],80:[FARMLAND],73:[1,2,12,42],74:[1,2,12,42],181:[1,2,12,42],182:[1,2,12,42],43:[FARMLAND],44:[FARMLAND],45:[1,2,12],46:[1,2,12],47:[1,2,12],244:[1,2,12],245:[1,2,12],246:[1,2,12],247:[1,2,12],248:[1,2,12],249:[1,2,12],250:[1,2,12],251:[1,2,12],252:[1,2,12],253:[1,2,12],48:[1,2,4,12,48]};
@@ -1232,7 +1238,7 @@ RC(164,3,['SSS'],{S:48});RC(89,3,['S.S','SSS','S.S'],{S:130});RS(232,1,[48]);RC(
 RC(31,4,['SS','SS'],{S:3});RC(17,1,['SS','SS'],{S:4});RC(27,1,['PPP','BBB','PPP'],{P:'planks',B:165});
 RC(24,1,['SS','SS'],{S:162});RS(167,1,[46]);RS(168,1,[47]);RS(382,1,[1244]);RS(381,1,[1245]);RS(167,1,[1246]);RS(380,1,[1247]);RS(386,1,[1248]);RS(384,1,[1249]);RS(386,1,[1250]);RS(386,1,[1251]);RS(389,1,[1252]);RS(379,1,[1253]);
 RS(35,1,[167,24]);RS(37,1,[168,24]);RS(38,1,[169,24]);
-RC(170,1,['.TS','T.S','.TS'],{T:130,S:162});RC(171,4,['F','S','E'],{F:172,S:130,E:163});RS(1269,1,[3]);RC(1271,1,['PP'],{P:'planks'});RC(1273,1,['GG'],{G:134});RC(1275,1,['II'],{I:133});SALTY.forEach((o,i)=>{const d=ITEMS[o];ITEMS[412+i]=Object.assign({},d,{n:'Salted '+d.n.toLowerCase(),food:Math.round(d.food*1.6),salty:1});RS(412+i,1,[o,411]);});RC(1266,1,['.S.','SCS','LLL'],{S:130,C:131,L:'log'});RS(402,4,[171,171,171,171,1049]);RS(403,4,[171,171,171,171,178]);RS(404,4,[171,171,171,171,223]);RS(405,4,[171,171,171,171,1114]);
+RC(170,1,['.TS','T.S','.TS'],{T:130,S:162});RC(171,4,['F','S','E'],{F:172,S:130,E:163});RS(1269,1,[3]);RC(1271,1,['PP'],{P:'planks'});COLS.forEach((c,i)=>RC(1277+i,3,['WW'],{W:c[3]<100?c[3]:1000+c[3]}));RS(1293,1,[290,290,290,290,290,290,290,290,290]);RS(290,9,[1293]);RC(1294,1,['BBB','B.B','BBB'],{B:1027});RC(1273,1,['GG'],{G:134});RC(1275,1,['II'],{I:133});SALTY.forEach((o,i)=>{const d=ITEMS[o];ITEMS[412+i]=Object.assign({},d,{n:'Salted '+d.n.toLowerCase(),food:Math.round(d.food*1.6),salty:1});RS(412+i,1,[o,411]);});RC(1266,1,['.S.','SCS','LLL'],{S:130,C:131,L:'log'});RS(402,4,[171,171,171,171,1049]);RS(403,4,[171,171,171,171,178]);RS(404,4,[171,171,171,171,223]);RS(405,4,[171,171,171,171,1114]);
 RS(174,3,[173]);RC(41,1,['BBB','BBB','BBB'],{B:174});RS(174,9,[41]);RC(176,1,['.I','I.'],{I:133});RC(220,1,['..S','.SL','S.L'],{S:130,L:162});RC(ENCHT,1,['.B.','DOD','OOO'],{B:165,D:135,O:50});RC(ATM,1,['III','IRI','IEI'],{I:133,R:179,E:166});RC(BANKC,1,['GGG','EPE','PPP'],{G:134,E:166,P:'planks'});RC(196,1,['I.I','.I.'],{I:133});
 [[133,32],[134,33],[135,34],[166,75]].forEach(([g,b])=>{RC(b,1,['GGG','GGG','GGG'],{G:g});RS(g,9,[b]);});
 RC(113,1,['GGG','GAG','GGG'],{G:134,A:101});
@@ -3134,7 +3140,7 @@ function witchHut(x0,z0){const gy=SEA,fl=gy+3;
 // criminal headquarters: a room carved inside a hill, reached by a tunnel hidden behind hanging vines
 let crimeHQ=null;
 // which rooms are special: floor index, room number along the corridor, side (-1 north, 1 south)
-const MANSION_ROOMS={'2,2,1':'office','2,1,1':'planning','2,3,1':'armory','2,2,-1':'vault','1,1,-1':'kitchen','1,2,-1':'dining','0,3,-1':'jail','0,1,1':'training','1,3,1':'library'};
+const MANSION_ROOMS={'0,0,-1':'cellar','2,1,-1':'attic','2,2,1':'office','2,1,1':'planning','2,3,1':'armory','2,2,-1':'vault','1,1,-1':'kitchen','1,2,-1':'dining','0,3,-1':'jail','0,1,1':'training','1,3,1':'library'};
 function mansionRoom(t,xa,xb,za,zb,fl,side,v){const cxr=(xa+xb)>>1,czr=(za+zb)>>1,wall=side<0?za:zb,door=side<0?zb:za,y=fl+1;S(cxr,fl+5,czr,64);
   if(t==='office'){// the general's office: big desk, chair, gold, bookshelves, a banner and a locked-up treasure chest
     for(let x=xa;x<=xb;x++)for(let z=za;z<=zb;z++)S(x,fl,z,35);for(let x=xa;x<=xb;x++){S(x,y,wall,27);S(x,y+1,wall,27);}
@@ -3147,6 +3153,33 @@ function mansionRoom(t,xa,xb,za,zb,fl,side,v){const cxr=(xa+xb)>>1,czr=(za+zb)>>
   else if(t==='armory'){for(let x=xa;x<=xb;x++){chestAt(x,y,wall,x%2?'armory':'mansion');S(x,y+1,wall,BARS);}S(xa,y,door-side,TNT);S(xb,y,door-side,TNT);S(cxr,y,czr,TABLE2);addPlace('Armoury',cxr,y+3,czr);}
   else if(t==='vault'){for(let x=xa;x<=xb;x++)for(let z=za;z<=zb;z++){S(x,fl,z,33);}for(let x=xa;x<=xb;x++)for(let h=1;h<=4;h++)S(x,y+h-1,door,x===cxr&&h<=2?0:BARS);
     chestAt(cxr-1,y,wall,'general');chestAt(cxr+1,y,wall,'general');S(xa,y,wall,75);S(xb,y,wall,75);S(xa,y,czr,34);S(xb,y,czr,34);addPlace('Treasure vault',cxr,y+3,czr);}
+  else if(t==='cellar'){// a bookshelf wall with one shelf you can walk through: behind it, stairs down to a hidden treasure cellar
+    const fl0=fl;for(let x=xa-1;x<=xa+15;x++)for(let z=wall-1;z<=wall+8;z++)for(let yy=fl0-6;yy<=fl0-1;yy++){const e=x===xa-1||x===xa+15||z===wall-1||z===wall+8||yy===fl0-6;S(x,yy,z,e?31:0);}
+    for(let x=xa;x<=xb;x++)for(let h=1;h<=5;h++)S(x,fl0+h,wall+1,27);S(xa,fl0+1,wall+1,SECRETSHELF);S(xa,fl0+2,wall+1,SECRETSHELF);
+    for(let x=xa;x<=xb;x++)for(let h=1;h<=4;h++)S(x,fl0+h,wall,0);
+    const ST=STAIRV[189];for(let i=0;i<6;i++){const x=xa+i;for(let yy=fl0-5;yy<fl0-i;yy++)S(x,yy,wall,40);S(x,fl0-i,wall,ST[1]);}S(xa+1,fl0,wall,0);S(xa+2,fl0,wall,0);S(xa+3,fl0,wall,0);
+    S(xa+3,fl0+4,wall,64);S(xb,fl0+4,wall,64);
+    // the cellar: carpets, gold, treasure chests and plenty of glowstone
+    const cy=fl0-5;for(let x=xa+7;x<=xa+13;x++)for(let z=wall+2;z<=wall+6;z++)S(x,cy,z,CARPET_OF.purple);
+    for(let x=xa;x<=xa+14;x+=4)S(x,fl0-2,wall+7,64);for(let z=wall+1;z<=wall+7;z+=3)S(xa+14,fl0-2,z,64);
+    chestAt(xa+9,cy,wall+7,'general');chestAt(xa+11,cy,wall+7,'general');chestAt(xa+14,cy,wall+4,'mansion');
+    S(xa+14,cy,wall+1,33);S(xa+13,cy,wall+1,33);S(xa+14,cy+1,wall+1,33);S(xa+14,cy,wall+2,75);S(xa+7,cy,wall+7,TNT);S(xa+10,cy,wall+4,TABLE2);S(xa+10,cy,wall+5,CHAIR);
+    S(xa+3,cy,wall+6,BED);S(xa+4,cy,wall+6,BED);
+    v.bandits.push({x:xa+10.5,y:cy,z:wall+3.5});
+    // the room in front of the secret wall looks like an ordinary study
+    S(xa+2,y,door,TABLE2);S(xa+3,y,door,CHAIR);S(xb,y,czr,TORCH);}
+  else if(t==='attic'){// a bookshelf wall with a hidden doorway: stairs up into a secret room in the roof
+    const sx=xa;for(let z=za;z<=zb;z++)for(let h=1;h<=5;h++)S(sx+1,fl+h,z,27);S(sx+1,fl+1,za+1,SECRETSHELF);S(sx+1,fl+2,za+1,SECRETSHELF);
+    for(let z=za;z<=zb;z++)for(let h=1;h<=5;h++)S(sx,fl+h,z,0);
+    const ST=STAIRV[189];for(let i=0;i<6;i++){const z=za+2+i;for(let yy=fl+1;yy<fl+1+i;yy++)S(sx,yy,z,40);S(sx,fl+1+i,z,ST[2]);}
+    S(sx,fl+6,za+4,0);S(sx,fl+6,za+5,0);S(sx,fl+6,za+6,0);S(sx,fl+5,za,64);
+    // the secret attic room under the roof
+    const ay=fl+6;for(let x=sx-2;x<=sx+14;x++)for(let z=za+8;z<=za+18;z++){const b=get(x,ay+1,z);if(b===0)S(x,ay+1,z,(x+z)%2?CARPET_OF.red:CARPET_OF.black);}
+    for(let x=sx-2;x<=sx+14;x+=3)for(const z of[za+9,za+12,za+16])S(x,ay+3,z,64);
+    chestAt(sx+4,ay+1,za+10,'general');chestAt(sx+6,ay+1,za+10,'vault');chestAt(sx+8,ay+1,za+10,'plans');
+    S(sx+10,ay+1,za+12,33);S(sx+11,ay+1,za+12,34);S(sx+10,ay+1,za+13,75);S(sx+2,ay+1,za+14,BED);S(sx+3,ay+1,za+14,BED);S(sx+6,ay+1,za+14,TABLE2);
+    v.bandits.push({x:sx+5.5,y:ay+1,z:za+12.5});
+    S(xb,y,czr,TORCH);}
   else if(t==='kitchen'){S(xa,y,wall,FURNACE);S(xa+1,y,wall,FURNACE);S(xa+2,y,wall,CAMPFIRE);S(xb,y,wall,TABLE);chestAt(xb-1,y,wall,'kitchen');S(cxr,y,czr,TABLE2);}
   else if(t==='dining'){for(let x=xa+1;x<=xb-1;x++)S(x,y,czr,TABLE2);for(let x=xa+1;x<=xb-1;x+=2){S(x,y,czr-1,CHAIR);S(x,y,czr+1,CHAIR);}}
   else if(t==='library'){for(let x=xa;x<=xb;x++)for(let h=0;h<3;h++)S(x,y+h,wall,27);for(let z=za;z<=zb;z++)if(z!==door)for(let h=0;h<3;h++)S(xb,y+h,z,27);S(cxr,y,czr,TABLE2);chestAt(xa,y,wall-side,'mansion');}
@@ -3243,13 +3276,21 @@ function banditMansion(cx,cz){const W=35,D=27,x0=cx-17,z0=cz-13,x1=x0+W-1,z1=z0+
     const pil=(x-x0)%6===0&&(z===z0||z===z1)||(z-z0)%6===0&&(x===x0||x===x1),rel=(y-fy)%6;
     S(x,y,z,pil||rel===0?18:y===fy+1?9:(rel===2||rel===3)&&((x+z)%3===0)?16:40);}
   // corridor along the middle of each floor, rooms on both sides
-  for(const fl of L){for(let x=x0+1;x<x1;x++){for(const z of[cz-2,cz+2])for(let y=fl+1;y<fl+6;y++)if((x-x0)%7!==3||y>fl+3)S(x,y,z,40);for(let z=cz-1;z<=cz+1;z++)S(x,fl,z,35);}
+  for(const fl of L){for(let x=x0+1;x<x1;x++){for(const z of[cz-2,cz+2])for(let y=fl+1;y<fl+6;y++)if((x-x0)%7!==3||y>fl+3)S(x,y,z,40);for(let z=cz-1;z<=cz+1;z++)S(x,fl,z,40);}
     for(let x=x0+7;x<x1;x+=7)for(let y=fl+1;y<fl+6;y++)for(const[za,zb]of[[z0+1,cz-3],[cz+3,z1-1]])for(let z=za;z<=zb;z++)S(x,y,z,y===fl+5?40:18===0?0:40);
     S(cx,fl+4,cz,64);for(let x=x0+3;x<x1;x+=7){S(x,fl+5,z0+3,64);S(x,fl+5,z1-3,64);}}
-  // ladders between the floors at both ends of the corridor
-  for(const lx of[x0+1,x1-1])for(let y=fy+1;y<top;y++){S(lx,y,cz,LADDER);if((y-fy)%6===0)S(lx,y,cz,LADDER);}
+  // staircases between the floors: ground → 1st at the west end, 1st → 2nd at the east end (spruce stairs, solid underneath)
+  {const ST=STAIRV[189];const flight=(fl,east)=>{const z=east?cz+1:cz-1;for(let i=0;i<6;i++){const x=east?x1-2-i:x0+2+i;for(let y=fl+1;y<fl+1+i;y++)S(x,y,z,40);S(x,fl+1+i,z,ST[east?1:0]);}
+      for(const i of[2,3,4]){const x=east?x1-2-i:x0+2+i;S(x,fl+6,z,0);}};
+    flight(L[0],false);flight(L[1],true);}
+  // lots of light: glowstone along every corridor ceiling and lanterns on the walls
+  for(const fl of L)for(let x=x0+3;x<x1-1;x+=4){S(x,fl+5,cz,64);}
+  // the north-west ground-floor room is reached through a side door, as the stairs fill the corridor in front of it
+  for(let y=fy+1;y<=fy+3;y++)S(x0+7,y,cz-6,0);
   // front door and path
   for(let x=cx-1;x<=cx+1;x++)for(let y=fy+1;y<=fy+3;y++)S(x,y,z1,0);for(let z=z1+1;z<=z1+5;z++)for(let x=cx-1;x<=cx+1;x++)S(x,fy,z,26);
+  for(const z of[z1+2,z1+5])for(const x of[cx-3,cx+3]){S(x,fy+1,z,126);S(x,fy+2,z,126);S(x,fy+3,z,64);}
+  for(const[gx,gz]of[[x0-1,z0-1],[x1+1,z0-1],[x0-1,z1+1],[x1+1,z1+1]]){for(let y=fy+1;y<=fy+3;y++)S(gx,y,gz,18);S(gx,fy+4,gz,64);}
   // roof: stepped dark slopes
   for(let k=1;k<=6;k++)for(let z=z0-1+k;z<=z1+1-k;z++)for(let x=x0-1+k;x<=x1+1-k;x++){const e=x===x0-1+k||x===x1+1-k||z===z0-1+k||z===z1+1-k;if(e||k===6)S(x,top+k-1,z,k%2?18:40);}
   // furniture in the rooms
@@ -3261,6 +3302,10 @@ function banditMansion(cx,cz){const W=35,D=27,x0=cx-17,z0=cz-13,x1=x0+W-1,z1=z0+
     if((ci++)%2===0)chestAt(mx,fl+1,rz-side*2,'mansion');v.bandits.push({x:mx+.5,y:fl+1,z:rz-side*3+.5});}});
   for(const fl of L)v.bandits.push({x:cx+.5,y:fl+1,z:cz+.5});
   chestAt(cx,top-5,cz-1,'mansion');S(cx-1,top-5,cz-1,33);S(cx+1,top-5,cz-1,34);
+  const rug=(x,y,z,c)=>{if(get(x,y,z)===0&&SOLID[get(x,y-1,z)]&&!BL[get(x,y-1,z)].shape)S(x,y,z,c);};
+  for(const fl of L){for(let x=x0+1;x<x1;x++)rug(x,fl+1,cz,CARPET_OF.red);
+    for(let k=0,rx=x0+1;rx<x1-6;rx+=7,k++)for(const side of[-1,1]){const za=side<0?z0+1:cz+3,zb=side<0?cz-3:z1-1,col=[CARPET_OF.purple,CARPET_OF.blue,CARPET_OF.green,CARPET_OF.orange,CARPET_OF.cyan][(k+(side>0?2:0)+L.indexOf(fl))%5];
+      for(let x=rx+1;x<=rx+4;x++)for(let z=za+2;z<=zb-2;z++)rug(x,fl+1,z,col);}}
   villages.push(v);addPlace('Bandit mansion',cx,top+4,cz);}
 function crimeHideout(cx,cz,fy){const x0=cx-7,x1=cx+7,z0=cz-5,z1=cz+5;
   for(let x=x0;x<=x1;x++)for(let z=z0;z<=z1;z++){S(x,fy,z,40);for(let y=fy+1;y<=fy+4;y++)S(x,y,z,0);S(x,fy+5,z,(x-cx)%4===0&&(z-cz)%4===0?64:3);}
@@ -3569,7 +3614,7 @@ function generate(){places.length=0;LIFTS.length=0;bigHoles.length=0;SHIP_MAP.cl
       if(fx<30||fz<30||fx>WX-30||fz>WZ-30||!free(fx,fz,26))continue;let wet=0,sum=0,sq=0,n=0;
       for(let z=fz-16;z<=fz+16;z+=4)for(let x=fx-16;x<=fx+16;x+=4){const h=HM[x+z*WX];if(h<=SEA)wet++;sum+=h;sq+=h*h;n++;}
       const sc=wet*40+Math.sqrt(Math.max(0,sq/n-(sum/n)**2))*3;if(sc<bs){bs=sc;best=[fx,fz];}}
-    if(best&&banditFortress(best[0],best[1]))claim(best[0],best[1],26);}
+    /* the old bandit fortress is gone: the bandits live in their mansion in the forest */}
   for(let k=0,made=0;k<80&&made<5;k++){const x=10+(R2()*(WX-70)|0),z=12+(R2()*(WZ-24)|0);
     if(free(x+20,z,22)&&(BIO[x+z*WX]===4||R2()<.5)&&emeraldMine(x,z,R2)){claim(x+20,z,22);made++;}}
   buildBusNetwork();
@@ -3695,7 +3740,7 @@ EMIT[112]=12;EMIT[243]=3;EMIT[266]=14;EMIT[141]=15;EMIT[171]=7;EMIT[167]=4;EMIT[
 const FALLW=72,ISW=new Uint8Array(512);ISW[WATER]=1;for(let i=65;i<=72;i++){ISW[i]=1;COST[i]=2;}
 const wLevel=b=>b===WATER||b===FALLW?0:(b>=65&&b<=71?b-64:99);
 const wTop=b=>b===WATER?.88:b===FALLW?1:Math.max(.12,(8-(b-64))/8*.88);
-const FLAM=new Uint8Array(512);[5,6,7,18,19,24,27,30,35,36,37,38,39,40,45,46,47,53,54,73,74,244,245,246,247,248,249,250,251,252,253,254,255,256,257,258,260,261,262,263,264,265].forEach(i=>FLAM[i]=1);
+const FLAM=new Uint8Array(512);[277,278,279,280,281,282,283,284,285,286,287,288,289,290,291,292,294,5,6,7,18,19,24,27,30,35,36,37,38,39,40,45,46,47,53,54,73,74,244,245,246,247,248,249,250,251,252,253,254,255,256,257,258,260,261,262,263,264,265].forEach(i=>FLAM[i]=1);
 function lightBfs(L,qh,qt){const SL=WX*WZ;
   while(qh!==qt){const i=LQ[qh];qh=(qh+1)&LQM;const l=L[i];if(l<=1)continue;
     const x=i%WX,r=(i/WX)|0,z=r%WZ,y=(r/WZ)|0;
@@ -3946,6 +3991,7 @@ function shapeMesh(A,x,y,z,id,b){const lp=litAt(x,y,z),ls=(lp>>4)/15,lb=b.glow?1
     if(straight){emitFlat(A,x,y,z,.06,b.t[0],c[0][0]?1:0,ls,lb);return;}
     for(let r=0;r<4;r++){const a=rotV(c[0],r),q=rotV(c[1],r);const ok=(a[0]===0&&a[1]===1&&q[0]===1&&q[1]===0)||(q[0]===0&&q[1]===1&&a[0]===1&&a[1]===0);if(ok){emitFlat(A,x,y,z,.06,120,r,ls,lb);return;}}
     emitFlat(A,x,y,z,.06,b.t[0],0,ls,lb);return;}
+  if(b.shape==='carpet'){emitBox(A,x,y,z,0,0,0,1,.0625,1,b.t[0],ls,lb);return;}
   if(b.shape==='plate'){const on=isPlateOn(id);emitBox(A,x,y,z,.07,0,.07,.93,on?.03:.07,.93,b.t[0],ls,lb);return;}
   if(b.shape==='brew'){const t=b.t[0];emitBox(A,x,y,z,.1,0,.1,.9,.12,.9,t,ls,lb);emitBox(A,x,y,z,.44,.12,.44,.56,.95,.56,t,ls,lb);
     emitBox(A,x,y,z,.14,.12,.4,.32,.46,.6,BL[16].t[0],ls,lb);emitBox(A,x,y,z,.68,.12,.4,.86,.46,.6,BL[16].t[0],ls,lb);emitBox(A,x,y,z,.4,.12,.14,.6,.46,.32,BL[16].t[0],ls,lb);return;}
@@ -5431,8 +5477,11 @@ function buildBastion(cx,cz){const BY=30,H=11,x0=cx-H,z0=cz-H,x1=cx+H,z1=cz+H,sp
   for(let x=x0;x<=x1;x++)for(let z=z0;z<=z1;z++){S(x,BY-1,z,(x+z)%5===0?33:31);const edge=x===x0||x===x1||z===z0||z===z1;
     if(edge){for(let y=BY;y<=BY+5;y++)S(x,y,z,y===BY+5?33:31);if((x+z)%2===0)S(x,BY+6,z,31);}else spots.push({x,y:BY,z});}
   for(let d=-1;d<=1;d++)for(let y=BY;y<=BY+2;y++)S(cx+d,y,z1,0);
-  // gold treasure pile in the middle
-  nFill(cx-1,BY,cz-1,cx+1,BY,cz+1,33);S(cx,BY+1,cz,33);
+  // the treasure pile in the middle: gold blocks heaped up with blocks of netherite, and chests full of netherite around it
+  for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++){S(cx+dx,BY,cz+dz,hash3(cx+dx,BY,cz+dz,seed+151)<.3?NETHBLK:33);
+    if(Math.abs(dx)<=1&&Math.abs(dz)<=1)S(cx+dx,BY+1,cz+dz,hash3(cx+dx,BY+1,cz+dz,seed+153)<.4?NETHBLK:33);}
+  S(cx,BY+2,cz,NETHBLK);S(cx+1,BY+2,cz,33);S(cx,BY+2,cz-1,33);S(cx,BY+3,cz,33);
+  for(const[dx,dz]of[[-4,0],[4,0],[0,-4],[-3,3],[3,3]])chestAt(cx+dx,BY,cz+dz,'hogvault');
   // little huts in the corners
   for(const[hx,hz]of[[x0+2,z0+2],[x1-6,z0+2],[x0+2,z1-6]]){nFill(hx,BY,hz,hx+4,BY+3,hz+4,31);nFill(hx+1,BY,hz+1,hx+3,BY+2,hz+3,0);for(let y=BY;y<=BY+1;y++)S(hx+2,y,hz+4,0);S(hx+2,BY+3,hz+2,GLOW);chestAt(hx+2,BY,hz+2,'bastion');}
   for(const[gx,gz]of[[x0,z0],[x1,z0],[x0,z1],[x1,z1]])S(gx,BY+7,gz,GLOW);
@@ -5440,7 +5489,7 @@ function buildBastion(cx,cz){const BY=30,H=11,x0=cx-H,z0=cz-H,x1=cx+H,z1=cz+H,sp
   // a path out of the gate
   for(let t=1;t<=10;t++)for(let w=-1;w<=1;w++){for(let y=BY;y<=BY+3;y++)S(cx+w,y,z1+t,0);S(cx+w,BY-1,z1+t,31);}
   addPlace('Hogfolk bastion',cx,BY+9,cz);addPlace('Gold pile',cx,BY+3,cz);
-  return{x:cx,z:cz,y:BY,spots:spots.filter(p=>Math.abs(p.x-cx)>1||Math.abs(p.z-cz)>1)};}
+  return{x:cx,z:cz,y:BY,spots:spots.filter(p=>Math.abs(p.x-cx)>4||Math.abs(p.z-cz)>4)};}
 function buildNetherPlaces(sd){const R2=mulberry(sd+31),c=WX/2,cz0=WZ/2;
   NF.fort=buildFortress(Math.floor(c+52),Math.floor(cz0-6));
   NF.bastion=buildBastion(Math.floor(c-50),Math.floor(cz0+44));
@@ -5647,7 +5696,7 @@ function generateNetherChunk(){world.fill(0);CHEST_T.clear();villages.length=0;c
   addPlace('Mini fortress',X+8,43,Z+8);NF.fort={x:X+8,z:Z+8,y:41,spots:spots(X+2,Z+2,X+13,Z+13,41).filter(p=>!(p.x>=X+7&&p.x<=X+8&&p.z>=Z+7&&p.z<=Z+8))};
   // mini bastion
   box(X+1,20,Z+1,X+14,27,Z+14,31);box(X+2,21,Z+2,X+13,26,Z+13,0);for(let x=X+1;x<=X+14;x++)for(let z=Z+1;z<=Z+14;z++)if(x===X+1||x===X+14||z===Z+1||z===Z+14)S(x,24,z,33);
-  box(X+7,21,Z+7,X+8,21,Z+8,33);S(X+7,22,Z+7,33);chestAt(X+2,21,Z+2,'bastion');chestAt(X+13,21,Z+2,'bastion');S(X+8,26,Z+8,GLOW);
+  box(X+7,21,Z+7,X+8,21,Z+8,33);S(X+8,21,Z+8,NETHBLK);S(X+7,22,Z+7,33);S(X+8,22,Z+7,NETHBLK);chestAt(X+2,21,Z+2,'bastion');chestAt(X+6,21,Z+8,'hogvault');chestAt(X+13,21,Z+2,'bastion');S(X+8,26,Z+8,GLOW);
   addPlace('Mini bastion',X+8,23,Z+8);NF.bastion={x:X+8,z:Z+8,y:21,spots:spots(X+2,Z+2,X+13,Z+13,21).filter(p=>!(p.x>=X+7&&p.x<=X+8&&p.z>=Z+7&&p.z<=Z+8))};
   // voidwalker cave
   box(X+2,12,Z+2,X+13,17,Z+13,0);box(X+2,11,Z+2,X+13,11,Z+13,NETHERRACK);S(X+3,17,Z+3,GLOW);S(X+12,17,Z+12,GLOW);NF.hollow={x:X+8,z:Z+8};addPlace('Voidwalker cave',X+8,13,Z+8);
@@ -6591,7 +6640,8 @@ LOOT.sky=[[1,198,1,1],[1,197,1,1],[1,197,1,1],[1,160,3,3],[1,174,4,4],[1,102,3,3
 LOOT.one0=[[.9,160,2,5],[.7,102,1,3],[.7,73,1,2],[.5,174,2,5],[.5,101,1,3],[.6,197,1,1],[.4,196,1,1],[.4,TORCH,2,6],[.3,103,1,3]];
 LOOT.one1=[[.8,131,3,8],[.6,133,1,4],[.6,TORCH,4,10],[.5,102,1,3],[.4,141,1,1],[.3,'t0',1,1],[.6,197,1,1],[.5,198,1,1],[.4,172,1,3]];
 LOOT.fortress=[[.8,134,2,6],[.6,133,1,4],[.35,135,1,2],[.6,250,1,3],[.3,252,1,1],[.5,131,3,8],[.4,64,2,6],[.35,50,2,5],[.3,175,1,1],[.4,253,1,2],[.3,113,1,1],[.3,289,1,2]];
-LOOT.bastion=[[.95,134,3,9],[.5,33,1,2],[.45,204,1,1],[.45,205,1,1],[.45,206,1,1],[.45,207,1,1],[.4,142,1,1],[.4,122,1,1],[.4,253,1,2],[.6,105,2,4],[.3,113,1,1],[.4,289,1,3],[.12,290,1,1]];
+LOOT.hogvault=[[1,290,1,3],[.9,289,2,5],[.8,134,6,16],[.3,1293,1,1],[.5,135,1,3],[.2,284,1,1],[.15,285,1,1],[.12,286,1,1],[.12,280,1,1],[.12,281,1,1],[.12,282,1,1],[.12,283,1,1],[.3,410,1,1],[.4,113,1,2],[.4,33,1,3]];
+LOOT.bastion=[[.95,134,3,9],[.5,33,1,2],[.45,204,1,1],[.45,205,1,1],[.45,206,1,1],[.45,207,1,1],[.4,142,1,1],[.4,122,1,1],[.4,253,1,2],[.6,105,2,4],[.3,113,1,1],[.6,289,1,3],[.3,290,1,1],[.2,1293,1,1]];
 LOOT.stronghold=[[.6,133,1,5],[.5,102,1,3],[.35,135,1,2],[.5,253,1,2],[.4,165,1,3],[.35,261,1,2],[.3,175,1,1],[.5,131,2,6],[.3,251,1,3]];
 LOOT.one2=[[.7,109,1,3],[.6,74,1,2],[.6,136,2,5],[.5,'t0',1,1],[.4,'t2',1,1],[.5,133,2,5],[.4,173,2,6],[.3,175,1,1],[.4,24,2,4]];
 LOOT.one3=[[.7,134,2,6],[.5,'t1',1,1],[.5,166,1,4],[.4,113,1,1],[.5,171,4,10],[.35,170,1,1],[.4,198,1,1],[.5,102,1,3],[.3,15,1,2]];
@@ -6604,7 +6654,7 @@ function rollLoot(type,rng){const arr=new Array(18).fill(null);
   return arr;}
 function chestArr(key){if(chests[key])return chests[key];const type=CHEST_T.get(key);let arr;
   if(type){const p=key.split(',').map(Number);arr=rollLoot(type,mulberry(Math.floor(hash3(p[0],p[1],p[2],seed)*1e9)));}else arr=new Array(18).fill(null);
-  if(type&&['general','plans','armory','mansion','dungeon','temple','stronghold','vault','sky','ship','castle','bastion','fortress','mine','one4','one5'].includes(type)){const r=mulberry(Math.floor(hash3(+key.split(',')[0],7,+key.split(',')[2],seed)*1e9));
+  if(type&&['general','plans','armory','mansion','dungeon','temple','stronghold','vault','sky','ship','castle','bastion','hogvault','fortress','mine','one4','one5'].includes(type)){const r=mulberry(Math.floor(hash3(+key.split(',')[0],7,+key.split(',')[2],seed)*1e9));
     if(r()<.35){const ks=Object.keys(ENCH),k=ks[r()*ks.length|0];let sl=arr.findIndex(x=>!x);if(sl>=0)arr[sl]={id:199,count:1,ench:{[k]:1+(r()*ENCH[k].max|0)}};}}
   const tm=type==='ship'&&SHIP_MAP.get(key);if(tm){let sl=arr.findIndex(x=>!x);if(sl<0)sl=0;arr[sl]={id:378,count:1,text:'TMAP:'+tm.x+','+tm.y+','+tm.z,title:'Treasure map'};}
   chests[key]=arr;return arr;}
@@ -6706,7 +6756,7 @@ const craftGridEl=$('craftGrid');for(let i=0;i<9;i++)mkSlot(craftGridEl,'craft:'
 const outSlot=mkSlot($('outHost'),'out:0');
 let craftN=2;const craftGrid=new Array(9).fill(null);
 function returnGrid(){for(let i=0;i<9;i++){if(craftGrid[i]){give(craftGrid[i]);craftGrid[i]=null;}}}
-const CAT={blocks:[87,88,85,77,75,76,1,2,12,42,3,9,28,31,8,4,17,26,13,14,1173,1174,16,5,7,18,40,6,19,73,74,1269,1271,1273,1275,1267,1266,1260,1254,1255,1256,1257,1258,1259,1265,1261,1262,1263,1264,15,45,46,47,1244,1245,1246,1247,1248,1249,1250,1251,1252,1253,48,44,24,35,36,37,38,39,1218,1219,1220,1221,1222,1223,1224,1225,1226,1227,53,BED,1228,1229,1230,1231,1232,1233,1234,1235,1236,1237,1238,1239,1240,1241,1242,27,30,29,25,TORCH,GLOW,20,21,55,22,56,57,23,52,32,58,33,59,60,34,50,51,1135,1136,1145,1137,1138,1139,1140,1141,1142,1143,41,1104,1113,1114,1133,1134,1175,1176,1177,1178,1179,1180,1181,1182,1183,1188,1193,1198,1203,1208,1213,1184,1189,1194,1199,1204,1209,1214,11,10],
+const CAT={blocks:[87,88,85,77,75,76,1,2,12,42,3,9,28,31,8,4,17,26,13,14,1173,1174,16,5,7,18,40,6,19,73,74,1269,1271,1273,1275,1294,1293,1277,1278,1279,1280,1281,1282,1283,1284,1285,1286,1287,1288,1289,1290,1291,1292,1267,1266,1260,1254,1255,1256,1257,1258,1259,1265,1261,1262,1263,1264,15,45,46,47,1244,1245,1246,1247,1248,1249,1250,1251,1252,1253,48,44,24,35,36,37,38,39,1218,1219,1220,1221,1222,1223,1224,1225,1226,1227,53,BED,1228,1229,1230,1231,1232,1233,1234,1235,1236,1237,1238,1239,1240,1241,1242,27,30,29,25,TORCH,GLOW,20,21,55,22,56,57,23,52,32,58,33,59,60,34,50,51,1135,1136,1145,1137,1138,1139,1140,1141,1142,1143,41,1104,1113,1114,1133,1134,1175,1176,1177,1178,1179,1180,1181,1182,1183,1188,1193,1198,1203,1208,1213,1184,1189,1194,1199,1204,1209,1214,11,10],
   combat:[367,368,369,370,371,372,373,374,375,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,176,195,120,121,122,123,124,170,171,...Array.from({length:16},(_,i)=>200+i),284,285,286,287,288,280,281,282,283,291,298,299,292,300,301,302,305,306,304,354,355,356,357,359,360,363,361,362],
   food:[181,182,183,184,185,186,187,188,189,190,191,192,193,130,131,177,178,133,134,135,166,179,180,136,162,163,164,165,172,173,174,175,160,161,167,168,169,101,102,103,104,105,106,107,108,109,110,111,112,113,250,251,252,253,261,262,263,268,269,270,271,272,273,274,275,276,279,164,165,264,364,365,366,376,265,266,267,259,260,1110,256,257,258,289,290,303,337,338,339,341,342,343,344,345,346,347,348,349,350,340,1155,1157,1159,1160,1161,351,1166,1167,1169,1170,1171,352,353,1162,1163,1164,1146,1147,1149,1150,1151,1152,1153,1154,...Array.from({length:30},(_,i)=>307+i),411,412,413,414,415,416,417,418,419,420,393,394,395,406,407,401,408,409,410,402,403,404,405]};
 let catTab='blocks';
@@ -7514,7 +7564,7 @@ function updateBubbles(dt){for(let i=bubbles.length-1;i>=0;i--){const b=bubbles[
 function mobSay(m,text){if(!m||m.dying)return;say(speakerOf(m)+': '+text,'npc');bubble(m,text);}
 const COMPASS=['north','north-east','east','south-east','south','south-west','west','north-west'];
 const dirName=(dx,dz)=>COMPASS[((Math.round(Math.atan2(dx,-dz)/(Math.PI/4))%8)+8)%8];
-const PLACEKEYS=[['casino','casino ladder'],['arcade','casino ladder'],['deep dark','deep dark'],['watcher','deep dark'],['amethyst','amethyst cave'],['mushroom','mushroom field'],['soul sand','soul sand valley'],['crimson','crimson forest'],['mutant','arena'],['boss','arena'],['amusement','amusement park'],['theme park','amusement park'],['ferris','ferris wheel'],['carousel','carousel'],['roller','roller coaster'],['coaster','roller coaster'],['drop tower','drop tower'],['pool','swimming pool'],['swim','swimming pool'],['slide','water slide'],['bedroom','giant royal bedroom'],['castle jail','castle jail'],['castle','castle'],['throne','throne room'],['king','throne room'],['moat','castle'],['drawbridge','drawbridge'],['bet','betting booth'],['bookie','betting booth'],['downtown','downtown'],['arena','arena'],['hospital','hospital'],['school','school'],['police','police station'],['fire station','fire station'],['ambulance','ambulance station'],['fire truck','fire station'],['park','park'],['supermarket','supermarket'],['shop','supermarket'],['burger floor','burger floor'],['fries','fries floor'],['nugget','chicken nugget floor'],['pie','apple pie floor'],['milkshake','milkshake floor'],['shake','milkshake floor'],['burger','burger tower'],['fast food','burger tower'],['skyscraper','burger tower'],['boss','boss\'s office'],['office','boss\'s office'],['glass case','glass cases'],['monster','glass cases'],['cases','glass cases'],['ranch','cattle ranch'],['orchard','apple orchard'],['coop','chicken coop'],['factory','ore factory'],['quarry','quarry'],['zoo','zoo'],['aquarium','aquarium'],['fish','aquarium'],['pond','fish pond'],['tower','bank tower'],['vault','vault'],['manager','manager'],['bandit','bandit fortress'],['enemy','bandit fortress'],['fortress','bandit fortress'],['captured','captured villager'],['emerald mine','emerald mine'],['library','library'],['enchant','enchanting table'],['restaurant','restaurant'],['cafe','café'],['café','café'],['kitchen','kitchen'],['prison','prison'],['jail','prison'],
+const PLACEKEYS=[['casino','casino ladder'],['arcade','casino ladder'],['deep dark','deep dark'],['watcher','deep dark'],['amethyst','amethyst cave'],['mushroom','mushroom field'],['soul sand','soul sand valley'],['crimson','crimson forest'],['mutant','arena'],['boss','arena'],['amusement','amusement park'],['theme park','amusement park'],['ferris','ferris wheel'],['carousel','carousel'],['roller','roller coaster'],['coaster','roller coaster'],['drop tower','drop tower'],['pool','swimming pool'],['swim','swimming pool'],['slide','water slide'],['bedroom','giant royal bedroom'],['castle jail','castle jail'],['castle','castle'],['throne','throne room'],['king','throne room'],['moat','castle'],['drawbridge','drawbridge'],['bet','betting booth'],['bookie','betting booth'],['downtown','downtown'],['arena','arena'],['hospital','hospital'],['school','school'],['police','police station'],['fire station','fire station'],['ambulance','ambulance station'],['fire truck','fire station'],['park','park'],['supermarket','supermarket'],['shop','supermarket'],['burger floor','burger floor'],['fries','fries floor'],['nugget','chicken nugget floor'],['pie','apple pie floor'],['milkshake','milkshake floor'],['shake','milkshake floor'],['burger','burger tower'],['fast food','burger tower'],['skyscraper','burger tower'],['boss','boss\'s office'],['office','boss\'s office'],['glass case','glass cases'],['monster','glass cases'],['cases','glass cases'],['ranch','cattle ranch'],['orchard','apple orchard'],['coop','chicken coop'],['factory','ore factory'],['quarry','quarry'],['zoo','zoo'],['aquarium','aquarium'],['fish','aquarium'],['pond','fish pond'],['tower','bank tower'],['vault','vault'],['manager','manager'],['bandit','bandit mansion'],['enemy','bandit mansion'],['mansion','bandit mansion'],['captured','bandit mansion'],['emerald mine','emerald mine'],['library','library'],['enchant','enchanting table'],['restaurant','restaurant'],['cafe','café'],['café','café'],['kitchen','kitchen'],['prison','prison'],['jail','prison'],
   ['atm','atm'],['watchtower','watchtower'],['blacksmith','blacksmith'],['smith','blacksmith'],['market','market'],['maze','city gate'],['ice cream','ice cream shop'],['candy','candy store'],['sweet','candy store'],['cloth','clothing store'],['toy','toy store'],['shop','shopping street'],['car park','car park'],['parking','car park'],['bus','bus stop'],['entrance','maze entrance'],['gate','city gate'],['storage','storage chests'],['chests','storage chests'],
   ['wheat','wheat farm'],['carrot','carrot farm'],['potato','potato farm'],['sugar','sugar cane farm'],['farm','farm'],['barracks','barracks'],['armoury','armoury'],['armory','armoury'],['tent','commander'],['city hall','city hall'],['town hall','city hall'],['bank','bank'],['vault','bank'],['army','army base'],['military','army base'],['base','army base'],['fort','army base'],['soldier','army base'],
   ['barracks','army base'],['emerald','emerald mine'],['mineshaft','mineshaft'],['mine','emerald mine'],['city','villager city'],['town','villager city'],['big village','big village'],['village','village'],
@@ -7581,7 +7631,7 @@ function factsFor(m){const pf=m.T.villager?PROF[m.prof]:null,night=dim===0&&dayl
   if(pf&&m.city&&JOBS[m.prof])L.push('You are hiring: '+JOBS[m.prof].text+' (pays '+JOBS[m.prof].reward+' emeralds; the player right-clicks you to take the job).');
   if(job)L.push('The player is currently doing this job: '+job.text+' Progress '+jobProgress()+'/'+job.need+'.');
   if(m.diner&&m.wants)L.push('You ordered '+itemDef(m.wants).n+'.');
-  L.push('Game tips you know: there is an amusement park with a ferris wheel, a carousel, a drop tower and a roller coaster (press the red ride button next to a ride to get on, Shift to get off), food stalls, and a swimming pool with a diving board, loungers, umbrellas, a lifeguard and a water slide. there is a castle with a moat, a drawbridge, four towers with archers, guards on the walls, a king on his throne in the keep, a giant royal bedroom with a four-poster bed and a fireplace on the top floor of the keep, servants, a kitchen, and a jail with iron bars in the courtyard. the walled city is full of villager houses, and right beside it is Downtown, which has a hospital with doctors, a school with a teacher and children, a police station with a jail cell, a fire station with a fire truck you can drive (it puts out fires); whenever fire or lava appears on the surface, the firefighters jump on the truck with the sirens on and race out to put it out (lava becomes obsidian), then drive back, an ambulance station with ambulances you can drive (they heal you), a park, a supermarket, asphalt roads with zebra crossings, traffic lights, street lamps and parked cars. Beside the city is the Arena, with 24 kinds of fights: villager soldiers, archers, golems and wolves fight monsters, monsters fight each other, and there are huge mutant zombies, mutant skeletons, giant spiders and giant fusebugs, plus a boss battle, while villagers cheer in the stands; after every fight a team of four cleaners opens the gate and sweeps the pit clean together before the next one; at the betting booth in the entrance the bookie takes bets of emeralds on the next fight and pays out more for the underdog; a fight starts by itself when someone comes near, or use the arena console by the south entrance to start the next one. the animal pens in the zoo and by Burger Tower have tall fences with ladders, so keepers can climb in and out but the animals cannot escape; ladders are crafted from 7 sticks. next to the city is Burger Tower, a fast-food skyscraper where every floor makes just one food on its own machines: the burger grill floor, the deep fryer (fries) floor, the nugget fryer floor, the pie oven floor and the milkshake mixer floor. You can use a machine yourself if you carry its ingredients (grill: bread and beef; fryer: a potato; nugget fryer: chicken; pie oven: apple, sugar and wheat; mixer: milk bucket and sugar); the boss works in the office on the top floor, and farms, an orchard, a cattle ranch and a chicken coop around it grow the ingredients. Burger = bread + steak; fries = 2 baked potatoes; nuggets = cooked chicken; apple pie = apple + sugar + wheat; milkshake = milk bucket + sugar + apple. Use an empty bucket on a cow to get milk, which cures sickness. There are also four giant glass display cases by the city where villagers come to look at monsters safely locked inside: 20 zombies and husks, 20 skeletons, 20 spiders and 20 fusebugs (the creeper-like exploding monster). Monsters come out at night and in dark caves, and burn in sunlight. the villager city has a wall with one gate on the north side, a ring road round it with villagers driving cars and riding horses, a car park with cars you can drive, and a shopping street outside the gate with an ice cream shop, a candy store, a clothing store and a toy store. Buses drive between bus stops at all the special places on the map; get on a bus with right-click at a stop. Far away is the Bandit fortress, an enemy base full of bandits: very dangerous, but full of treasure. Bandits raid a village every day; the villager army marches out to fight them, and soldiers capture bandits and lock them in the prison. Iron golems only live in villages and the city. Soldiers can stand in formations (square, circle, triangle, line, two columns) when asked. Next to the city are an ore factory with a quarry, a zoo and an aquarium; the bank is a five-storey tower. Soldiers run errands (fetching wood, stone, coal, iron, gold, food, wheat, sand, wool, arrows and more) if the player first rewards them with an emerald (hold an emerald and right-click the soldier). Only city villagers hire workers. The bank and ATMs keep emeralds safe, and emeralds earn 5% interest each morning. The library has an enchanting table that takes iron, lapis, gold, diamonds or emeralds. The restaurant needs waiters. Iron golems and the army protect villages. Talk to soldiers, golems and dogs to give orders (follow, stay, attack, go home).');
+  L.push('Game tips you know: there is an amusement park with a ferris wheel, a carousel, a drop tower and a roller coaster (press the red ride button next to a ride to get on, Shift to get off), food stalls, and a swimming pool with a diving board, loungers, umbrellas, a lifeguard and a water slide. there is a castle with a moat, a drawbridge, four towers with archers, guards on the walls, a king on his throne in the keep, a giant royal bedroom with a four-poster bed and a fireplace on the top floor of the keep, servants, a kitchen, and a jail with iron bars in the courtyard. the walled city is full of villager houses, and right beside it is Downtown, which has a hospital with doctors, a school with a teacher and children, a police station with a jail cell, a fire station with a fire truck you can drive (it puts out fires); whenever fire or lava appears on the surface, the firefighters jump on the truck with the sirens on and race out to put it out (lava becomes obsidian), then drive back, an ambulance station with ambulances you can drive (they heal you), a park, a supermarket, asphalt roads with zebra crossings, traffic lights, street lamps and parked cars. Beside the city is the Arena, with 24 kinds of fights: villager soldiers, archers, golems and wolves fight monsters, monsters fight each other, and there are huge mutant zombies, mutant skeletons, giant spiders and giant fusebugs, plus a boss battle, while villagers cheer in the stands; after every fight a team of four cleaners opens the gate and sweeps the pit clean together before the next one; at the betting booth in the entrance the bookie takes bets of emeralds on the next fight and pays out more for the underdog; a fight starts by itself when someone comes near, or use the arena console by the south entrance to start the next one. the animal pens in the zoo and by Burger Tower have tall fences with ladders, so keepers can climb in and out but the animals cannot escape; ladders are crafted from 7 sticks. next to the city is Burger Tower, a fast-food skyscraper where every floor makes just one food on its own machines: the burger grill floor, the deep fryer (fries) floor, the nugget fryer floor, the pie oven floor and the milkshake mixer floor. You can use a machine yourself if you carry its ingredients (grill: bread and beef; fryer: a potato; nugget fryer: chicken; pie oven: apple, sugar and wheat; mixer: milk bucket and sugar); the boss works in the office on the top floor, and farms, an orchard, a cattle ranch and a chicken coop around it grow the ingredients. Burger = bread + steak; fries = 2 baked potatoes; nuggets = cooked chicken; apple pie = apple + sugar + wheat; milkshake = milk bucket + sugar + apple. Use an empty bucket on a cow to get milk, which cures sickness. There are also four giant glass display cases by the city where villagers come to look at monsters safely locked inside: 20 zombies and husks, 20 skeletons, 20 spiders and 20 fusebugs (the creeper-like exploding monster). Monsters come out at night and in dark caves, and burn in sunlight. the villager city has a wall with one gate on the north side, a ring road round it with villagers driving cars and riding horses, a car park with cars you can drive, and a shopping street outside the gate with an ice cream shop, a candy store, a clothing store and a toy store. Buses drive between bus stops at all the special places on the map; get on a bus with right-click at a stop. Far away in a forest is the Bandit mansion, where the bandits live: very dangerous, but full of treasure, with secret rooms hidden behind bookshelves. Bandits raid a village every day; the villager army marches out to fight them, and soldiers capture bandits and lock them in the prison. Iron golems only live in villages and the city. Soldiers can stand in formations (square, circle, triangle, line, two columns) when asked. Next to the city are an ore factory with a quarry, a zoo and an aquarium; the bank is a five-storey tower. Soldiers run errands (fetching wood, stone, coal, iron, gold, food, wheat, sand, wool, arrows and more) if the player first rewards them with an emerald (hold an emerald and right-click the soldier). Only city villagers hire workers. The bank and ATMs keep emeralds safe, and emeralds earn 5% interest each morning. The library has an enchanting table that takes iron, lapis, gold, diamonds or emeralds. The restaurant needs waiters. Iron golems and the army protect villages. Talk to soldiers, golems and dogs to give orders (follow, stay, attack, go home).');
   return L.join('\n');}
 const ACTIONS_FOR=m=>m.T.wolf?['none','sit','follow','attack']:isPet(m)?['none','sit','follow']:(m.T.soldier||m.T.golem)?['none','follow','stay','attack','home','square','circle','triangle','line','column']:(['farmer','butcher','cook'].includes(m.prof)?['none','give_food']:['none']);
 function doAction(m,act){if(!act||act==='none')return;
