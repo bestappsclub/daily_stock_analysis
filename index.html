@@ -326,6 +326,7 @@ input[type=text]:focus{outline:none;border-color:var(--accent)}
 <div id="menu" class="screen">
   <div class="panel">
     <h1>Blockland</h1>
+    <p id="visits" style="margin:-6px 0 8px;font-size:13px;opacity:.75;min-height:1em"></p>
     <p class="tag" id="greet">You start with nothing. Chop trees, craft tools, dig for ore and build whatever you like, or switch to Creative to use every block.</p>
     <div class="actions">
       <button class="btn primary" id="play" type="button">Play</button>
@@ -7976,4 +7977,12 @@ updateTouch();
 setTimeout(()=>{boot();requestAnimationFrame(frame);},20);
 renderer.render(scene,camera);
 })();
+</script>
+<script>
+// visitor counter: every page open adds 1 to "visits"; the first time on a browser also adds 1 to "players"
+(function(){const API='https://countapi.mileshilliard.com/api/v1/',K='bestappsclub-blockland-';
+  const get=u=>{const c=new AbortController();setTimeout(()=>c.abort(),6000);return fetch(API+u,{signal:c.signal}).then(r=>r.ok?r.json():null).catch(()=>null);};
+  let seen=false;try{seen=!!localStorage.getItem('bl_counted');if(!seen)localStorage.setItem('bl_counted','1');}catch(e){seen=true;}
+  Promise.all([get('hit/'+K+'visits'),get((seen?'get/':'hit/')+K+'players')]).then(([v,p])=>{const el=document.getElementById('visits');if(!el||!v)return;
+    const f=n=>Number(n).toLocaleString('en');el.textContent='👀 '+f(v.value)+' visits'+(p&&p.value?' · '+f(p.value)+' players':'');});})();
 </script>
