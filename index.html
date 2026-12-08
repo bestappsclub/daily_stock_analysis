@@ -3430,11 +3430,11 @@ let oneCount=0;
 const isOnePos=(x,y,z)=>worldType==='one'&&dim===0&&x===ONE.x&&y===ONE.y&&z===ONE.z;
 // each phase: when it starts (blocks broken), what the block can become, and which mobs can appear on top
 const ONE_PHASES=[
-  {at:0,n:'Plains',loot:'one0',b:[[1,28],[2,18],[5,22],[6,8],[4,5],[53,2],[7,3]],m:['pig','cow','sheep','chicken','horse']},
+  {at:0,n:'Plains',loot:'one0',b:[[1,28],[2,18],[5,22],[6,8],[4,5],[53,2],[7,3]],m:['pig','cow','sheep','chicken','horse','villager']},
   {at:60,n:'Underground',loot:'one1',b:[[3,30],[9,10],[20,12],[21,8],[55,6],[26,6],[2,5],[5,4],[28,2]],m:['zombie','spider','sheep']},
-  {at:160,n:'Snowy forest',loot:'one2',b:[[12,16],[13,8],[18,20],[19,8],[14,4],[3,10],[21,8],[24,3],[20,6]],m:['wolf','sheep','cow','skeleton']},
-  {at:260,n:'Desert',loot:'one3',b:[[4,26],[17,18],[15,5],[22,8],[56,6],[57,6],[41,4],[3,8],[26,4]],m:['husk','chicken','horse','fusebug']},
-  {at:360,n:'Deep caves',loot:'one4',b:[[3,24],[9,8],[23,6],[52,4],[22,8],[56,8],[57,8],[21,10],[28,6],[27,3]],m:['skeleton','spider','fusebug','zombie']},
+  {at:160,n:'Snowy forest',loot:'one2',b:[[12,16],[13,8],[18,20],[19,8],[14,4],[3,10],[21,8],[24,3],[20,6]],m:['wolf','sheep','cow','skeleton','villager']},
+  {at:260,n:'Desert',loot:'one3',b:[[4,26],[17,18],[15,5],[22,8],[56,6],[57,6],[41,4],[3,8],[26,4]],m:['husk','chicken','horse','fusebug','villager']},
+  {at:360,n:'Deep caves',loot:'one4',b:[[3,24],[9,8],[23,6],[52,4],[22,8],[56,8],[57,8],[21,10],[28,6],[27,3]],m:['skeleton','spider','fusebug','zombie','zvillager']},
   {at:480,n:'Nether',loot:'one5',b:[[51,30],[243,6],[64,8],[22,8],[26,4],[41,6]],m:['skeleton','fusebug','zombie']}];
 ONE_PHASES.push({at:600,n:'Everything',loot:'one4',b:[].concat(...ONE_PHASES.map(p=>p.b)),m:[].concat(...ONE_PHASES.map(p=>p.m))});
 function onePhase(n){let p=ONE_PHASES[0];for(const ph of ONE_PHASES)if(n>=ph.at)p=ph;return p;}
@@ -3444,7 +3444,9 @@ function nextOne(){const o=ONE,prev=onePhase(oneCount);oneCount++;if(MP.conns.le
   if(ph!==prev){flash('New phase: '+ph.n+'. A chest of supplies appeared');sfx('portal');}
   if(ph!==prev||Math.random()<.04){chests[key]=rollLoot(ph.loot,Math.random);setBlock(o.x,o.y,o.z,CHEST);}
   else setBlock(o.x,o.y,o.z,pickW(ph.b));
-  if(oneCount>3&&dim===0&&Math.random()<.07){let ok=ph.m.filter(t=>MT[t]&&t!=='fusebug');if(!ok.length)ok=['cow','pig','sheep','chicken'];spawnAt(ok[Math.random()*ok.length|0],o.x+.5,o.y+1,o.z+.5);}}
+  if(oneCount>3&&dim===0&&Math.random()<.07){let ok=ph.m.filter(t=>MT[t]&&t!=='fusebug');if(!ok.length)ok=['cow','pig','sheep','chicken'];const t=ok[Math.random()*ok.length|0],sm=spawnAt(t,o.x+.5,o.y+1,o.z+.5);
+    if(sm&&t==='villager')flash('A '+(PROF[sm.prof]?PROF[sm.prof].n.toLowerCase():'villager')+' popped out of the one block! Trade with them, but build them somewhere safe to stand.');
+    else if(sm&&t==='zvillager')flash('A zombie villager! Cure it with a golden apple to get a new villager.');}}
 /* ---------- One Chunk: a single 16x16 column, each layer a different place ---------- */
 const CH0={x:VC-8,z:VC-8},CH_TOP=84;
 const CH_LAYERS=[[80,'Village meadow'],[70,'Snowy layer'],[60,'Buried desert'],[45,'Caves'],[35,'Old dungeon'],[22,'Stronghold'],[11,'Deep ores'],[3,'Fiery depths'],[0,'Bedrock']];
