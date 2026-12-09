@@ -3563,11 +3563,13 @@ function generate(){places.length=0;LIFTS.length=0;bigHoles.length=0;SHIP_MAP.cl
   for(let z=0;z<WZ;z++)for(let x=0;x<WX;x++){
     const base=fbm(x/70,z/70,s),tmp=fbm(x/(150*BS),z/(150*BS),s+300),mst=fbm(x/(120*BS),z/(120*BS),s+600);
     let mt=Math.max(0,fbm(x/80,z/80,s+900)-.56);
-    let bio=(tmp>.58&&mst<.52)?2:tmp<.41?3:(mst>.62&&tmp<=.5)?7:mst>.56?1:0;
+    let bio=(tmp>.58&&mst<.52)?2:(HC&&tmp>.46&&mst>.47)?(vnoise(x/40,z/40,s+919)>.66?6:5):tmp<.41?3:(mst>.62&&tmp<=.5)?7:mst>.56?1:0;
     if(x<OLDW&&Math.hypot(OLDW-x,WZ-z)+(vnoise(x/40,z/40,s+961)-.5)*44<JUNGLE_R){bio=5;if(vnoise(x/34,z/34,s+919)>.64)bio=6;}
     let h=bio===2?19+base*12:13+base*24;if(bio===2)mt*=.3;if(bio===5||bio===6)mt*=.45;
     h+=mt*mt*420;h=clamp(Math.floor(h),6,56);
     if(bio===7){const hm=vnoise(x/7,z/7,s+951);h=hm>.82?SEA:hm<.32?SEA-2:SEA-1;}
+    // hardcore rivers: long winding channels cut through the land down to below sea level
+    if(HC&&x<OLDW-20){const rv=Math.min(Math.abs(fbm(x/230,z/230,s+1357)-.5),Math.abs(fbm(x/170,z/170,s+2468)-.5)*1.15);if(rv<.027&&h>SEA-3){const t=rv/.027;h=Math.round(SEA-3+(h-SEA+3)*t*t*t);if(t<.5&&bio===2)bio=0;}}
     if(x>=OLDW-16){const t=clamp((x-OLDW+16)/28,0,1),sz=250+(vnoise(x/30,0,s+971)-.5)*30,dz=z-sz;let hn,bn;
       if(dz<0){hn=SEA+4+Math.floor(fbm(x/50,z/50,s+973)*7)-Math.max(0,Math.floor((dz+9)/3));bn=x<OLDW+140?8:9;}
       else{hn=Math.max(SEA-17,SEA+1-Math.floor(dz*.6))+Math.floor(fbm(x/40,z/40,s+975)*3);bn=11;}
@@ -7556,7 +7558,7 @@ function setSound(on){soundOn=on;$('sOn').setAttribute('aria-pressed',on);$('sOf
 $('sOn').addEventListener('click',()=>setSound(true));$('sOff').addEventListener('click',()=>setSound(false));
 function setNights(on){nightsOn=on;$('nOn').setAttribute('aria-pressed',on);$('nOff').setAttribute('aria-pressed',!on);
   if(!on){timeOfDay=DAYPART*.5;mobs.filter(m=>m.T.hostile&&!m.dying&&!m.keep&&!m.jailed).forEach(m=>{m.dying=.01;});}save();}
-function setPeaceful(on){peaceful=!!on;$('pNorm').setAttribute('aria-pressed',!peaceful);$('pPeace').setAttribute('aria-pressed',peaceful);
+function setPeaceful(on){if(worldType==='hardcore'&&on){on=false;if(started)flash('Peaceful is banned in Hardcore. The monsters are coming!');}peaceful=!!on;$('pNorm').setAttribute('aria-pressed',!peaceful);$('pPeace').setAttribute('aria-pressed',peaceful);
   if(peaceful){mobs.forEach(m=>{if(peaceBan(m))m.dying=.01;});}save();}
 function peaceBan(m){const T=m.T;return T.hostile&&!T.boss&&m.type!=='hogfolk'&&!m.fromEgg&&!m.arena&&!m.puppet&&!m.keep&&!m.jailed&&!m.dying;}
 $('pNorm').addEventListener('click',()=>{setPeaceful(false);flash('Monsters are back. Watch out at night!');});$('pPeace').addEventListener('click',()=>{setPeaceful(true);flash('Peaceful: no bad mobs will come near you');});
@@ -7681,7 +7683,7 @@ const CMDS={
     const ty=Math.floor(best.y)+(UNDERGROUND[best.name]?-1:2);
     ok('Nearest '+best.name.toLowerCase()+' is at '+Math.floor(best.x)+' '+Math.floor(best.y)+' '+Math.floor(best.z)+', '+Math.round(bd)+' blocks away. /tp '+Math.floor(best.x)+' '+ty+' '+Math.floor(best.z)+' takes you there');}},
   xray:{u:'/xray',d:'turn the Spectator ore x-ray on or off (or press G)',f:()=>{toggleXray();ok('Ore x-ray is now '+(oreOn?'on':'off'));}},
-  admin:{u:'/admin',d:'open the admin panel with spawn eggs (or press P)',f:()=>{if(worldType==='one')return err('The admin panel is banned in One Block');setTimeout(openAdmin,60);}},
+  admin:{u:'/admin',d:'open the admin panel with spawn eggs (or press P)',f:()=>{if(worldType==='one')return err('The admin panel is banned in One Block');if(worldType==='hardcore')return err('The admin panel is banned in Hardcore');setTimeout(openAdmin,60);}},
   seed:{u:'/seed',d:'show the world seed',f:()=>ok('Seed: '+seed)}};
 /* ---------- spawning and the admin panel ---------- */
 function spawnAt(t,x,y,z){const m=spawnMob(t,clamp(x,1,WX-1),y,clamp(z,1,WZ-1),t==='villager'?PROFS[Math.random()*PROFS.length|0]:undefined);m.fromEgg=true;shareMob(m);
@@ -7702,7 +7704,7 @@ function buildEggs(){const groups={A:$('eggsA'),V:$('eggsV'),M:$('eggsM')};for(c
       spawnInFront(t,eggN);
       $('adminNote').textContent='Spawned '+eggN+' × '+n.toLowerCase()+' in front of you.'+(g==='M'&&mode!=='survival'?' Monsters won’t attack you in '+modeName()+' mode.':'');});
     groups[g==='F'||g==='S'?'A':g].appendChild(b);}}
-function openAdmin(){if(ui!=='play')return;if(worldType==='one'){flash('The admin panel is banned in One Block. Survive on your own!');return;}primaryUp();for(const k in keys)keys[k]=false;joy.x=joy.y=0;charge=-1;
+function openAdmin(){if(ui!=='play')return;if(worldType==='one'){flash('The admin panel is banned in One Block. Survive on your own!');return;}if(worldType==='hardcore'){flash('The admin panel is banned in Hardcore. One life, no cheats!');return;}primaryUp();for(const k in keys)keys[k]=false;joy.x=joy.y=0;charge=-1;
   $('adminNote').textContent='';buildEggs();showScreen('admin');if(document.pointerLockElement)document.exitPointerLock();}
 function closeAdmin(){save();startPlay();}
 $('adminClose').addEventListener('click',closeAdmin);
@@ -7972,7 +7974,7 @@ function idleChat(dt){if(ui!=='play')return;chatT-=dt;if(chatT>0)return;chatT=16
   mobSay(m,line);const o=near.find(x=>x!==m&&x.T.villager===m.T.villager&&Math.hypot(x.x-m.x,x.z-m.z)<8);
   if(o&&Math.random()<.45)setTimeout(()=>mobSay(o,pick1(REPLIES)),2400);}
 function runCmd(line){const raw=line.replace(/^\//,'');const parts=raw.split(/\s+/).filter(Boolean);let name=(parts.shift()||'').toLowerCase();name=ALIAS[name]||name;
-  say('> '+line);if(worldType==='one'){err('Commands don’t work in One Block. Survive on your own!');return;}const c=CMDS[name];if(!c){err('Unknown command "/'+name+'". Type /help to see them all');return;}
+  say('> '+line);if(worldType==='one'){err('Commands don’t work in One Block. Survive on your own!');return;}if(worldType==='hardcore'&&!['help','seed'].includes(name)){err('Cheat commands are banned in Hardcore. Only /help and /seed work here');return;}const c=CMDS[name];if(!c){err('Unknown command "/'+name+'". Type /help to see them all');return;}
   try{c.f(parts);}catch(e){err('That command didn’t work: '+e.message);}save();}
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;primaryUp();});
 addEventListener('wheel',e=>{if(ui==='play')choose(sel+(e.deltaY>0?1:-1));},{passive:true});
