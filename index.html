@@ -339,7 +339,7 @@ input[type=text]:focus{outline:none;border-color:var(--accent)}
     <section class="worlds" aria-labelledby="wTitle">
       <h3 id="wTitle">Choose a world</h3>
       <div class="wgrid" id="wgrid"></div>
-      <label class="carry"><input type="checkbox" id="carryInv" checked> Bring my inventory and armour when I switch worlds</label>
+      <p class="carry">Each kind of world keeps its own inventory and armour. A new world of the same kind keeps your things (except Hardcore).<input type="checkbox" id="carryInv" hidden></p>
     </section>
     <div class="opt"><span>Game mode</span>
       <div class="seg three" role="group" aria-label="Game mode"><button type="button" id="mSurv" aria-pressed="true">Survival</button><button type="button" id="mCrea" aria-pressed="false">Creative</button><button type="button" id="mSpec" aria-pressed="false">Spectator</button></div>
@@ -558,7 +558,7 @@ if(!window.THREE){document.body.insertAdjacentHTML('beforeend','<div id="err">Th
    Constants & helpers
    ========================================================= */
 const CS=16,NCX=48,NCZ=32,NC=NCX,WX=CS*NCX,WZ=CS*NCZ,OLDW=512,CXW=256,WY=96,SEA=22,DAY=900,DAYPART=.68;
-const T=16,NT=278;
+const T=16,NT=281;
 const WATER=11,CHEST=25,FURNACE=29,BEDROCK=10,TABLE=30,FARMLAND=42,WHEAT0=43,WHEAT1=44,TORCH=49,BED=54,FIRE=61,LAVA=62,PORTAL=63,GLOW=64,OBSIDIAN=50,NETHERRACK=51;
 const DIRS6=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
 const SAVE_KEY='blockland-world-v3',CHAR_KEY='blockland-character',LAST_KEY='blockland-last';
@@ -861,6 +861,9 @@ paint(254,(x,y)=>{if(y>=12&&y<=13&&((x+y)%7!==0))return jit([110,78,40],12);if(y
   const fl=Math.abs(x-7.5)+(11-y)*.45;if(y<12&&y>2&&fl<4.2-(11-y)*.25)return fl<1.6?jit([255,240,150],14):fl<2.8?jit([255,170,40],16):jit([230,80,20],16);return null;});
 paint(255,(x,y)=>{const c=((x*3+y*5)%7<2)?[255,236,236]:((x+y*2)%5===0)?[226,200,206]:[244,232,232];return jit(c,10);}); // salt
 COLS.forEach((c,i)=>{const cc=c[2];paint(262+i,(x,y)=>jit(cc,5));}); // concrete
+paint(278,()=>jit([196,104,46],18)); // red sand
+paint(279,(x,y)=>{const r=hash3(x,y,7,5);return r<.18?jit([92,64,44],10):r<.3?jit([120,110,100],10):jit([122,86,58],14);}); // coarse dirt
+paint(280,(x,y)=>{const br=[[3,4,-1],[7,2,0],[11,5,1],[5,8,-1],[10,9,1]];if(y>=13&&Math.abs(x-7.5)<1)return jit([110,74,40],12);for(const[bx,by,d]of br){if(y>=by&&y<13&&x===bx+Math.round((y-by)*d*.4))return jit([136,92,48],18);}if(y>=12&&Math.abs(x-7.5)<(15-y)*1.2)return jit([120,80,42],10);return null;}); // dead bush
 paint(258,(x,y)=>{if(x===0||y===0||x===15||y===15)return jit([70,40,100],8);if(x%5===0||y%5===0)return jit([40,20,60],6);const r=Math.hypot(x-7.5,y-7.5);return r<3?jit([200,120,255],18):jit([120,80,160],14);}); // reverse crafting table top
 paint(259,(x,y)=>{if(y<3)return jit([70,40,100],8);const a=Math.abs(x-7.5)<1&&y>4&&y<13,h=y===5&&Math.abs(x-7.5)<4&&Math.abs(x-7.5)>=1-(y-5);if(a||((y===5||y===6)&&Math.abs(x-7.5)<=(y===5?1:2)+.5))return jit([230,180,255],10);return jit(x%4===0?[90,55,120]:[120,80,150],12);}); // reverse crafting table side
 paint(260,(x,y)=>{const r=Math.hypot(x-7.5,y-7.5);if(r<2.5)return jit([255,90,110],20);if((x+y)%6===0&&r<7)return jit([90,230,255],20);return jit([40,14,24],8);}); // reverse enchanting table top
@@ -988,7 +991,8 @@ const NETHBLK=293,SECRETSHELF=294;B(293,'Block of netherite',[257,257,257],10,{t
 B(294,'Secret bookshelf',[32,8,8],1.5,{tool:'axe',pass:1});
 const RCTABLE=295,UNENCH=296;B(295,'Reverse crafting table',[259,258,8],2.5,{tool:'axe'});B(296,'Reverse enchanting table',[261,260,51],5,{tool:'pick'});
 const CONC0=297,CONC_OF={};COLS.forEach((c,i)=>{B(297+i,c[1]+' concrete',[262+i,262+i,262+i],1.8,{tool:'pick'});CONC_OF[c[0]]=297+i;});
-const NB=313,RIDEB=103,BARS=102,TABLE2=99,CHAIR=100,TV=101,ASPHALT=95,ROADLINE=96,ARENAC=97,ZEBRA=98,LADDER=89,SEAWEED=87,PICKLE=88,BANKC=76,ENCHT=77,HEDGE=82,CLOUD=83,SKYGLASS=84,ATM=85,ANCIENT=86;
+const REDSAND=313,COARSE=314,DEADBUSH=315;B(313,'Red sand',[278,278,278],.5,{tool:'shovel'});B(314,'Coarse dirt',[279,279,279],.5,{tool:'shovel'});B(315,'Dead bush',[280,280,280],0,{cross:1,drop:-1});
+const NB=316,RIDEB=103,BARS=102,TABLE2=99,CHAIR=100,TV=101,ASPHALT=95,ROADLINE=96,ARENAC=97,ZEBRA=98,LADDER=89,SEAWEED=87,PICKLE=88,BANKC=76,ENCHT=77,HEDGE=82,CLOUD=83,SKYGLASS=84,ATM=85,ANCIENT=86;
 const SOLID=new Uint8Array(512),OPAQ=new Uint8Array(512);
 for(let i=1;i<NB;i++){const b=BL[i];SOLID[i]=(b.liquid||b.cross||b.pass)?0:1;OPAQ[i]=(b.liquid||b.cut||b.cross)?0:1;}
 const PLANT_ON={265:[1,2,12,259],258:[1,2,4,12,259,258],260:[1,2,12,259],160:[1,2,3,4,9,12,28,32,149,161,178,7,40],142:[138,51,137,149,1,2,3,9,12],143:[138,51,137,149,1,2,3,9,12],87:[4,26,2,3,9,87],88:[4,26,2,3,9],78:[FARMLAND],80:[FARMLAND],73:[1,2,12,42],74:[1,2,12,42],181:[1,2,12,42],182:[1,2,12,42],43:[FARMLAND],44:[FARMLAND],45:[1,2,12],46:[1,2,12],47:[1,2,12],244:[1,2,12],245:[1,2,12],246:[1,2,12],247:[1,2,12],248:[1,2,12],249:[1,2,12],250:[1,2,12],251:[1,2,12],252:[1,2,12],253:[1,2,12],48:[1,2,4,12,48]};
@@ -1429,7 +1433,7 @@ const idx=(x,y,z)=>(y*WZ+z)*WX+x;
 let voidBottom=false;
 function get(x,y,z){if(y<0)return voidBottom?0:BEDROCK;if(x<0||z<0||x>=WX||z>=WZ||y>=WY)return 0;return world[idx(x,y,z)];}
 const HM=new Int16Array(WX*WZ),BIO=new Uint8Array(WX*WZ); // 0 plains 1 forest 2 desert 3 snow 4 mountains
-const BIONAME=['Plains','Forest','Desert','Snowy taiga','Mountains','Jungle','Bamboo forest','Swamp','Dark forest','Little-tree forest','Mushroom island','Giant sea'];
+const BIONAME=['Plains','Forest','Desert','Snowy taiga','Mountains','Jungle','Bamboo forest','Swamp','Dark forest','Little-tree forest','Mushroom island','Giant sea','Hilly plains','Sandy plains'];
 const ISLE={x:OLDW+128,z:395,r:30},SEA_Z=x=>250;
 let seed=1;
 let edits=new Map();
@@ -3564,8 +3568,9 @@ function generate(){places.length=0;LIFTS.length=0;bigHoles.length=0;SHIP_MAP.cl
     const base=fbm(x/70,z/70,s),tmp=fbm(x/(150*BS),z/(150*BS),s+300),mst=fbm(x/(120*BS),z/(120*BS),s+600);
     let mt=Math.max(0,fbm(x/80,z/80,s+900)-.56);
     let bio=(tmp>.58&&mst<.52)?2:(HC&&tmp>.46&&mst>.47)?(vnoise(x/40,z/40,s+919)>.66?6:5):tmp<.41?3:(mst>.62&&tmp<=.5)?7:mst>.56?1:0;
+    if(bio===0){const zn=fbm(x/(180*BS),z/(180*BS),s+4040);if(zn>.6)bio=12;else if(zn<.42&&tmp>.44)bio=13;}
     if(x<OLDW&&Math.hypot(OLDW-x,WZ-z)+(vnoise(x/40,z/40,s+961)-.5)*44<JUNGLE_R){bio=5;if(vnoise(x/34,z/34,s+919)>.64)bio=6;}
-    let h=bio===2?19+base*12:13+base*24;if(bio===2)mt*=.3;if(bio===5||bio===6)mt*=.45;
+    let h=bio===2?19+base*12:bio===13?SEA+2+base*7:13+base*24;if(bio===12)h+=4+fbm(x/22,z/22,s+4141)*16;if(bio===13)mt*=.15;if(bio===2)mt*=.3;if(bio===5||bio===6)mt*=.45;
     h+=mt*mt*420;h=clamp(Math.floor(h),6,56);
     if(bio===7){const hm=vnoise(x/7,z/7,s+951);h=hm>.82?SEA:hm<.32?SEA-2:SEA-1;}
     // hardcore rivers: long winding channels cut through the land down to below sea level
@@ -3582,8 +3587,8 @@ function generate(){places.length=0;LIFTS.length=0;bigHoles.length=0;SHIP_MAP.cl
       let id;
       if(y===0||(y<3&&hash3(x,y,z,s)<.5))id=BEDROCK;
       else if(y<h-3){id=3;if(bio===4&&y>20&&hash3(x,y,z,s+77)>.994)id=52;}
-      else if(y<h)id=bio===2?(y<h-1?17:4):h<SEA?(gravelFloor?26:4):beach?4:bio===4?3:2;
-      else{if(h<SEA)id=gravelFloor?26:4;else if(bio===2)id=4;else if(beach)id=bio===3?26:4;
+      else if(y<h)id=bio===13?(y<h-2?3:REDSAND):bio===2?(y<h-1?17:4):h<SEA?(gravelFloor?26:4):beach?4:bio===4?3:2;
+      else{if(h<SEA)id=gravelFloor?26:4;else if(bio===13)id=hash2(x,z,s+4242)<.35||vnoise(x/9,z/9,s+4343)>.62?COARSE:REDSAND;else if(bio===2)id=4;else if(beach)id=bio===3?26:4;
         else if(bio===4)id=h>=50?13:3;else if(bio===3)id=12;else if(bio===6)id=PODZOL;else id=1;}
       world[idx(x,y,z)]=id;}
     if(bio===7&&h<SEA)world[idx(x,h,z)]=2;
@@ -3607,6 +3612,8 @@ function generate(){places.length=0;LIFTS.length=0;bigHoles.length=0;SHIP_MAP.cl
     if(bio===8){if(top!==1||world[idx(x,h+1,z)]||h+12>=WY)continue;if(r<.07)oak(x,h,z);else if(r<.12)spruce(x,h,z);else if(r<.15)bigDarkTree(x,h,z);else if(r<.4)S(x,h+1,z,45);continue;}
     if(bio===9){if(top!==1||world[idx(x,h+1,z)])continue;if(r<.06)littleTree(x,h,z);else if(r<.1)S(x,h+1,z,pickFlower(x,z,0,s));else if(r<.35)S(x,h+1,z,45);continue;}
     if(bio===10||bio===11)continue;
+    if(bio===12){if(top!==1||world[idx(x,h+1,z)])continue;if(r<.0025)oak(x,h,z);else if(r<.04)S(x,h+1,z,pickFlower(x,z,0,s));else if(r<.3)S(x,h+1,z,45);continue;}
+    if(bio===13){if((top!==REDSAND&&top!==COARSE)||world[idx(x,h+1,z)])continue;if(r<.025)S(x,h+1,z,DEADBUSH);else if(r<.028&&top===REDSAND){for(let i=1;i<=2;i++)S(x,h+i,z,15);}continue;}
     if(bio===7){if(top===2&&h<SEA&&h>=SEA-2){if(r<.03)mangrove(x,h,z);continue;}if(top!==1||world[idx(x,h+1,z)])continue;if(r<.04)mangrove(x,h,z);else if(r<.25)S(x,h+1,z,45);else if(r<.27)S(x,h+1,z,244);continue;}
     if(bio===5||bio===6){if((top!==1&&top!==PODZOL)||world[idx(x,h+1,z)]||h+32>=WY)continue;
       if(bio===6){if(r<.16)bambooStalk(x,h,z);else if(r<.168)jungleTree(x,h,z,false);continue;}
@@ -3730,8 +3737,19 @@ function generate(){places.length=0;LIFTS.length=0;bigHoles.length=0;SHIP_MAP.cl
   if(HC)mineCrews.length=0;
   for(const[mx,my,mz]of mineCrews){const ok=!get(mx,my,mz)&&!get(mx,my+1,mz)&&SOLID[get(mx,my-1,mz)];if(ok)villages.push({x:mx+.5,z:mz+.5,y:my,mine:true,golems:0,homes:[{x:mx+.5,y:my,z:mz+.5,prof:'miner'},{x:mx+.5,y:my,z:mz+.5,prof:'miner'}]});}
   mineCrews.length=0;
-  // big holes: deep pits in the ground with cave tunnels running off their sides
-  {const RH=mulberry(s+7373);let made=0;const want=Math.min(8,Math.max(3,Math.round(2*AREA)));
+  // ravines: long, narrow, deep cracks in the ground, with ores showing in their walls
+  {const RV=mulberry(s+8383);let made=0;const want=HC?6:4;
+    for(let t=0;t<300&&made<want;t++){let x=30+RV()*(WX-60),z=30+RV()*(WZ-60);const h0=HM[Math.floor(x)+Math.floor(z)*WX];if(h0<SEA+3||Math.hypot(x-CXW,z-WZ/2)<50||!free(x,z,30))continue;
+      let a=RV()*6.283;const len=50+RV()*40,floor=8+(RV()*6|0);let ok=0;
+      for(let st=0;st<len;st++){x+=Math.cos(a);z+=Math.sin(a);a+=(RV()-.5)*.25;const ix=Math.floor(x),iz=Math.floor(z);if(ix<4||iz<4||ix>=WX-4||iz>=WZ-4)break;
+        const k=st/len,half=.8+Math.sin(k*Math.PI)*2.4,hc=HM[ix+iz*WX];if(hc<SEA)continue;ok++;
+        for(let dz=-4;dz<=4;dz++)for(let dx=-4;dx<=4;dx++){const xx=ix+dx,zz=iz+dz,d=Math.hypot(dx,dz);const hh=HM[xx+zz*WX];
+          for(let y=floor;y<=hh+12;y++){const wdt=half*(.55+.45*(y-floor)/Math.max(1,hh-floor));const i=idx(xx,y,zz),b=world[i];if(b===BEDROCK||ISW[b])continue;
+            if(d<wdt){world[i]=y<=floor+1?(st%9<2?LAVA:0):0;}else if(d<wdt+1.2&&y<hh-1&&b===3){const q=hash3(xx,y,zz,s+73);if(q<.06){const v=ORE_VEINS[(q*160|0)%ORE_VEINS.length];if(y>=v[3]&&y<=v[4])world[i]=v[0];}}}
+          if(d<half*.55)HM[xx+zz*WX]=Math.min(HM[xx+zz*WX],floor);}}
+      if(ok>25){claim(x,z,20);addPlace('Ravine',Math.floor(x),HM[Math.floor(x)+Math.floor(z)*WX]+1,Math.floor(z));made++;}}}
+  // (big holes are gone: ravines took their place)
+  if(false){const RH=mulberry(s+7373);let made=0;const want=Math.min(8,Math.max(3,Math.round(2*AREA)));
     for(let t=0;t<400&&made<want;t++){const cx=30+(RH()*(WX-60)|0),cz=30+(RH()*(WZ-60)|0),h=HM[cx+cz*WX],r=5+(RH()*4|0);
       if(h<SEA+3||Math.hypot(cx-CXW,cz-WZ/2)<40||!free(cx,cz,r+6))continue;
       if(DD&&Math.hypot(cx-DD.x,cz-DD.z)<DD.r+r+14)continue;
@@ -3771,6 +3789,7 @@ function generate(){places.length=0;LIFTS.length=0;bigHoles.length=0;SHIP_MAP.cl
         if(h<SEA+8)continue;const cy=h-12;if(cy<8)continue;for(let dy=0;dy<=4;dy++)for(let dz=-3;dz<=3;dz++)for(let dx=-3;dx<=3;dx++){const e=Math.abs(dx)===3||Math.abs(dz)===3||dy===0||dy===4;S(x+dx,cy+dy,z+dz,e?31:0);}
         S(x-2,cy+1,z-2,BED);S(x+2,cy+1,z-2,TABLE2);S(x+2,cy+3,z+2,TORCH);S(x-2,cy+3,z+2,TORCH);chestAt(x+2,cy+1,z+2,'dungeon');
         villages.push({x:x+.5,z:z+.5,y:cy+1,hidden:true,golems:0,homes:[{x:x+.5,y:cy+1,z:z+.5,prof:PROFS[R2()*PROFS.length|0],homeR:2}]});claim(x,z,8);hid++;}}}
+  AIRPORT=null;if(worldType==='classic')buildAirport();
   buildStronghold();
   // player edits on top
   edits.forEach((id,k)=>{const p=k.split(',').map(Number);if(p[0]>=0&&p[0]<WX&&p[1]>=0&&p[1]<WY&&p[2]>=0&&p[2]<WZ)world[idx(p[0],p[1],p[2])]=id;});
@@ -4594,6 +4613,7 @@ const MT={
   witch:{n:'Witch',hostile:1,ranged:1,fireball:1,potionShot:1,range:12,w:.3,h:2.1,hp:26,spd:1.9,dmg:2,reach:1.4,drops:[[179,0,3],[272,0,2],[163,0,1],[114,0,2]],build:witchModel},
   cat:{n:'Cat',cat:1,w:.24,h:.55,hp:10,spd:2.7,drops:[[162,0,1]],build:catModel},
   wolf:{n:'Wolf',wolf:1,w:.32,h:.85,hp:8,spd:2.3,dmg:4,reach:1.5,drops:[],build:wolfModel},
+  plane:{n:'Plane',vehicle:1,plane:1,vmax:36,w:1.2,h:2.6,hp:999,spd:0,drops:[],build:planeModel},
   car:{n:'Car',vehicle:1,vmax:16,w:.9,h:1.8,hp:200,spd:0,drops:[],build:()=>vehicleModel('car')},
   bus:{n:'Bus',vehicle:1,vmax:11,w:1.2,h:3.2,hp:400,spd:0,drops:[],build:()=>vehicleModel('bus')},
   firetruck:{n:'Fire truck',vehicle:1,vmax:13,w:1.0,h:2.6,hp:300,spd:0,drops:[],build:()=>vehicleModel('fire')},
@@ -4977,7 +4997,7 @@ function populateCrew(){if(!crimeHQ||worldType!=='classic')return;const h=crimeH
   const b=spawnMob('villager',h.x,h.y,h.z+2,'crimeboss');b.home={x:h.x,z:h.z};b.homeR=4;b.crew=true;b.boss=true;if(P.gang&&!places.some(q=>q.name==='Criminal headquarters'))addPlace('Criminal headquarters',Math.floor(h.x),h.y+3,Math.floor(h.z));
   for(let i=0;i<3;i++){const m=spawnMob('villager',h.x-4+i*4,h.y,h.z-2,'robber');m.home={x:h.x,z:h.z};m.homeR=5;m.crew=true;}
   let k=0;for(const v of villages){if(v.enemy||v.prison||v.base||v.sky||v.mine)continue;if(k++%3)continue;const m=spawnMob('villager',v.x+2.5,surfaceY(Math.floor(v.x+2),Math.floor(v.z))||v.y||SEA+2,v.z+.5,'shady');m.home={x:v.x,z:v.z};m.shady=true;m.crew=true;}}
-function populateVillages(){carsMade=0;spawnBuses();populateCrew();for(const v of villages){
+function populateVillages(){carsMade=0;spawnBuses();spawnPlanes();populateCrew();for(const v of villages){
   const n=v.base||v.prison||v.enemy?0:v.homes.length+(v.hidden||v.city||v.mine||v.factory||v.attraction||v.tower||v.downtown||v.castle?0:1);
   for(let i=0;i<n;i++){const h=v.homes[i%v.homes.length];const j=h.post?0:1;
     const m=spawnMob('villager',h.x+(Math.random()-.5)*j,h.y,h.z+(Math.random()-.5)*j,h.prof||PROFS[(Math.random()*PROFS.length)|0]);
@@ -5250,6 +5270,7 @@ function interactMob(m){const s=inv[sel],id=s&&s.id,T=m.T;if(m.type==='zvillager
     return feed(m);}
   return false;}
 function mount(h){if(P.riding)return;P.riding=h;P.rideT=1.5+Math.random()*2.5;P.vx=P.vy=P.vz=P.kx=P.kz=0;primaryUp();updateTouch();
+  if(h.T.plane){flash('You’re the pilot! Hold W to speed up along the runway, then look up to take off. Look where you want to fly. S slows down, Shift to get out');sfx('pop');return;}
   if(h.T.vehicle){flash('Driving the '+h.T.n.toLowerCase()+'. W/S or Up/Down to drive, A/D or Left/Right to steer, Ctrl to go faster, Shift to get out');sfx('pop');return;}
   if(h.T.strider){flash('Riding a strider. Walk where you look, even across lava. Shift to get off');sfx('pop');return;}
   flash(h.tame?(h.saddle?'Riding. Press Shift to get off':'This horse needs a saddle before you can steer it. Shift to get off'):'Hold on, the horse is deciding about you…');}
@@ -5415,6 +5436,7 @@ function updateMobs(dt){
         if(E.t<=0){const a=Math.random()*6.283;m.x=clamp(P.x+Math.cos(a)*2.5,1,WX-1);m.z=clamp(P.z+Math.sin(a)*2.5,1,WZ-1);m.y=P.y+.3;m.vy=0;m.hide=false;m.mdl.g.visible=true;
           m.errand=null;m.order='follow';const l=addItem(E.id,E.n);if(l)dropItem(E.id,l,P.x,P.y+1,P.z);sfx('pop');mobSay(m,'Errand done, commander! I brought you '+E.n+' '+E.label+'.');}
         continue;}}
+    if(Tp.plane){if(sim)planeTick(m,dt,P.riding===m,dist);continue;}
     if(dist>96){m.mdl.g.visible=false;continue;}m.mdl.g.visible=true;
     if((Tp.hostile||Tp.fish)&&dist>76&&!m.jailed&&!m.keep){removeMob(m);mobs.splice(i,1);continue;}
     if(Tp.fish){fishTick(m,dt,sim);continue;}
@@ -5725,6 +5747,82 @@ function weatherTick(dt){
   rainGeo.attributes.position.needsUpdate=true;
   if(weather.rain>.3&&P.burn>0&&exposed(P.x,P.y+1.8,P.z))P.burn=0;}
 /* ---------- strongholds, The End and the Void Dragon ---------- */
+/* ---------- Blockland International Airport and its planes ---------- */
+let AIRPORT=null;
+function buildAirport(v0){const X0=544,X1=742,Z0=246,Z1=338,top=SEA+1,ry=top+1;const C=CONC_OF;
+  for(let z=Z0;z<=Z1;z++)for(let x=X0;x<=X1;x++){for(let y=1;y<top;y++)S(x,y,z,3);S(x,top,z,(x+z)%2?C.lightgray:C.white);for(let y=top+1;y<=top+40;y++)S(x,y,z,0);HM[x+z*WX]=top;BIO[x+z*WX]=0;}
+  // runway with white markings and lights along its edges
+  const RZ0=318,RZ1=326;for(let x=X0+14;x<=X1-14;x++)for(let z=RZ0;z<=RZ1;z++){S(x,top,z,z===RZ0||z===RZ1?C.white:z===(RZ0+RZ1>>1)&&x%8<4?C.white:C.black);}
+  for(let x=X0+14;x<=X1-14;x+=8){S(x,top+1,RZ0-1,GLOW);S(x,top+1,RZ1+1,GLOW);}
+  for(const xe of[X0+16,X1-16])for(let z=RZ0+1;z<RZ1;z+=2)for(let k=0;k<4;k++)S(xe+(xe<600?k:-k),top,z,C.white);
+  // taxiway and apron
+  for(let x=X0+14;x<=X1-14;x++)for(let z=306;z<=309;z++)S(x,top,z,z===307||z===308?C.gray:C.yellow);
+  for(const xe of[X0+14,X1-17])for(let x=xe;x<=xe+3;x++)for(let z=310;z<RZ0;z++)S(x,top,z,C.gray);
+  for(let x=590;x<=692;x++)for(let z=287;z<=305;z++)S(x,top,z,C.gray);
+  // the terminal: a giant glass hall
+  const TX0=588,TX1=692,TZ0=262,TZ1=286,H=14;
+  for(let z=TZ0;z<=TZ1;z++)for(let x=TX0;x<=TX1;x++){const edge=x===TX0||x===TX1||z===TZ0||z===TZ1;S(x,top,z,(x>>2)%2===(z>>2)%2?C.white:C.lightgray);
+    for(let y=top+1;y<top+H;y++){if(!edge)continue;const pillar=(x-TX0)%8===0||(z-TZ0)%8===0&&(x===TX0||x===TX1);S(x,y,z,pillar||y===top+H-1?C.white:16);}
+    S(x,top+H,z,edge||(x-TX0)%6===0||(z-TZ0)%6===0?C.white:16);if(!edge&&(x-TX0)%12===6&&(z-TZ0)%6===3)S(x,top+H-1,z,GLOW);}
+  // doors: entrance from the land on the north side, three gates out to the planes on the south side
+  for(let x=638;x<=642;x++)for(let y=top+1;y<=top+4;y++)S(x,y,TZ0,0);for(let x=636;x<=644;x++)for(let z=250;z<TZ0;z++)S(x,top,z,C.gray);
+  const gates=[604,640,676];for(const gx of gates)for(let x=gx-1;x<=gx+1;x++)for(let y=top+1;y<=top+3;y++)S(x,y,TZ1,0);
+  // a rain vortex waterfall inside a glass tube in an indoor garden
+  for(let z=270;z<=278;z++)for(let x=632;x<=648;x++){S(x,top,z,1);if(hash2(x,z,7)<.25)S(x,top+1,z,pickFlower(x,z,0,seed));}
+  for(let y=top+1;y<top+H;y++){S(640,y,274,WATER);for(const[dx,dz]of[[1,0],[-1,0],[0,1],[0,-1]])S(640+dx,y,274+dz,16);}
+  for(const[tx,tz]of[[634,271],[646,277],[634,277],[646,271]])oak(tx,top,tz);
+  // check-in counters, seats at the gates, a café and a souvenir shop
+  const homes=[],signs=[];for(let x=596;x<=626;x+=3){S(x,top+1,267,TABLE2);if((x-596)%6===0)homes.push({x:x+.5,y:top+1,z:265.5,prof:'giftshop',post:true});}
+  signs.push({t:'Check-in',x:611,y:top+5,z:266});signs.push({t:'Departures',x:640,y:top+6,z:282});signs.push({t:'Rain Vortex',x:640.5,y:top+H-2,z:276});
+  for(const gx of gates){for(let x=gx-5;x<=gx+5;x++)if(Math.abs(x-gx)>1){S(x,top+1,283,CHAIR);S(x,top+1,281,CHAIR);}signs.push({t:'Gate '+(gates.indexOf(gx)+1),x:gx+.5,y:top+4.6,z:285.4});}
+  for(const[sx,prof,name]of[[662,'cafe','Café'],[676,'giftshop','Souvenirs']]){for(let x=sx;x<=sx+8;x++)S(x,top+1,270,TABLE2);homes.push({x:sx+4.5,y:top+1,z:268.5,prof,post:true});signs.push({t:name,x:sx+4.5,y:top+4,z:270.5});}
+  for(let k=0;k<10;k++)homes.push({x:600+k*8+.5,y:top+1,z:276.5,prof:PROFS[(k*7)%PROFS.length],shopper:true,homeR:9});
+  // control tower
+  for(let y=top+1;y<=top+26;y++)for(let z=264;z<=268;z++)for(let x=704;x<=708;x++){const e=x===704||x===708||z===264||z===268;if(y>=top+22)S(x,y,z,y===top+26?C.white:e?16:0);else S(x,y,z,e?31:0);}
+  S(706,top+25,266,GLOW);for(let y=top+1;y<top+22;y++)S(706,y,266,LADDER);for(let y=top+1;y<=top+3;y++)S(706,y,268,0);
+  addPlace('Blockland Airport',640,top+H+3,274);addPlace('Runway',640,top+2,322);addPlace('Control tower',706,top+28,266);
+  villages.push({x:640,z:274,y:top+1,attraction:true,airport:true,golems:0,homes,signs});
+  const RW={y:ry,z:322,x0:X0+18,x1:X1-18};
+  AIRPORT={ry,RW,gates:gates.map(g=>({x:g+.5,z:296})),taxiZ:307.5};}
+function planeModel(){const mats=[],M=c=>{const m=lam(c);mats.push(m);return m;};const g=new THREE.Group(),body=new THREE.Group();g.add(body);
+  const wht=M('#f4f4f2'),blu=M('#2a5ad8'),red=M('#d83a3a'),win=M('#1c2a40'),gry=M('#9aa0a8'),blk=M('#202024');
+  part(body,1.6,1.7,11,wht,0,1.9,0);part(body,1.2,1.2,1.2,wht,0,1.8,-6);part(body,.8,.7,.6,wht,0,1.7,-6.8);part(body,1.3,.5,.8,win,0,2.25,-5.7);
+  part(body,1.62,.3,11.02,blu,0,1.35,0);part(body,1.62,.12,11.02,red,0,1.6,0);for(let z=-4.4;z<=4.4;z+=.8){part(body,1.64,.3,.35,win,0,2.15,z);}
+  part(body,11,.22,2.4,wht,0,1.6,.4);part(body,11.02,.08,.6,blu,0,1.72,1.3);for(const x of[-2.6,2.6]){part(body,.7,.7,1.8,gry,x,1.15,-.1);part(body,.5,.5,.1,blk,x,1.15,-1.02);}
+  part(body,.18,2.4,1.6,blu,0,3.5,4.9);part(body,4,.16,1.2,wht,0,2.3,5);
+  const legs=[];for(const[x,z]of[[0,-4.6],[-1.2,.8],[1.2,.8]]){part(body,.16,.7,.16,gry,x,.75,z);part(body,.3,.5,.5,blk,x,.25,z);}
+  return{g,mats,legs,head:new THREE.Group(),plane:true,body};}
+function spawnPlanes(){if(!AIRPORT||dim!==0)return;mobs.filter(m=>m.T.plane).forEach(m=>{m.dying=.01;});
+  AIRPORT.gates.forEach((gt,i)=>{const m=spawnMob('plane',gt.x,AIRPORT.ry,gt.z);m.yaw=m.yawT=0;m.keep=true;m.ai=true;m.state='park';m.wait=8+i*35+Math.random()*10;m.gate=gt;m.vsp=0;m.tame=true;m.saddle=true;});}
+function planeRoute(m){const A=AIRPORT,R=A.RW,y=A.ry,g=m.gate;return[
+  {x:g.x,y,z:A.taxiZ,v:4},{x:R.x0-2,y,z:A.taxiZ,v:6},{x:R.x0,y,z:R.z,v:4},
+  {x:R.x0+70,y,z:R.z,v:22},{x:R.x1,y:y+14,z:R.z,v:28},{x:R.x1,y:y+38,z:R.z+80,v:28},{x:R.x0+80,y:y+44,z:R.z+140,v:28},{x:R.x0-70,y:y+40,z:R.z+70,v:28},
+  {x:R.x0-40,y:y+14,z:R.z,v:24},{x:R.x0+20,y,z:R.z,v:18},{x:R.x1-20,y,z:R.z,v:4},{x:R.x1-18,y,z:A.taxiZ,v:5},{x:g.x,y,z:A.taxiZ,v:6},{x:g.x,y,z:g.z,v:3,park:true}];}
+function planeSolid(x,y,z){const b=get(Math.floor(x),Math.floor(y),Math.floor(z));return SOLID[b]&&!BL[b].cross||ISW[b];}
+function planeTick(m,dt,ridden,dist){const md=m.mdl;m.vsp=m.vsp||0;m.vy=m.vy||0;
+  if(ridden){m.ai=false;const thr=P.rf||0;m.vsp+=(thr>0?14:thr<0?-18:-2.5)*thr*thr*dt*(thr<0?1:1)+(thr===0?-1.5*dt:0);m.vsp=clamp(m.vsp,0,36);
+    let dy=((yaw-m.yaw+Math.PI*3)%(Math.PI*2))-Math.PI;m.yaw+=clamp(dy,-1.3*dt,1.3*dt)*(m.air?1:Math.min(1,m.vsp/3+.3));
+    const pt=clamp(pitch,-.55,.6);
+    if(!m.air){if(m.vsp>15&&pt>.1){m.air=true;flash('Lift-off! Look up to climb, look down to dive. W for more speed, S to slow down');}m.vy=0;}
+    else{const want=m.vsp*Math.sin(pt)-(m.vsp<12?(12-m.vsp)*1.4:0);m.vy+=(want-m.vy)*Math.min(1,dt*2.5);}
+    if(dist>0&&Math.random()<dt*.2)sfx('whoosh');}
+  else if(m.ai){if(m.state==='park'){m.vsp=0;m.vy=0;m.wait-=dt;if(m.wait<=0){m.state='fly';m.route=planeRoute(m);m.wi=0;}}
+    else{const w=m.route[m.wi];const dx=w.x-m.x,dz=w.z-m.z,d=Math.hypot(dx,dz);m.vsp+=clamp(w.v-m.vsp,-6*dt,5*dt);
+      const want=Math.atan2(-dx,-dz);let dy=((want-m.yaw+Math.PI*3)%(Math.PI*2))-Math.PI;m.yaw+=clamp(dy,-(m.air?.9:1.4)*dt,(m.air?.9:1.4)*dt);
+      m.vy=clamp((w.y-m.y)*.8,-5,7);m.air=m.y>AIRPORT.ry+.3||w.y>AIRPORT.ry;
+      if(d<(m.air&&!w.park&&w.y>AIRPORT.ry?16:Math.max(3,m.vsp*dt*2))){if(w.park){m.state='park';m.wait=90+Math.random()*90;m.yaw=0;m.x=w.x;m.z=w.z;m.y=AIRPORT.ry;m.air=false;}else m.wi++;}}}
+  else{m.vsp*=Math.exp(-dt*1.5);if(m.air)m.vy-=10*dt;}
+  // move
+  const nx=m.x-Math.sin(m.yaw)*m.vsp*dt,nz=m.z-Math.cos(m.yaw)*m.vsp*dt;let ny=m.y+m.vy*dt;
+  if(ridden||!m.ai){const hit=planeSolid(nx,ny+1.5,nz)||planeSolid(nx-Math.sin(m.yaw)*5,ny+1.5,nz-Math.cos(m.yaw)*5);
+    if(hit&&m.vsp>8){m.vsp=0;m.vy=0;if(ridden){damagePlayer(8,'Crashed a plane');flash('Crash! Fly higher next time');}sfx('boom');burst(m.x,m.y+2,m.z,[.6,.6,.6],20);}
+    else if(!hit){m.x=clamp(nx,2,WX-2);m.z=clamp(nz,2,WZ-2);}else m.vsp=0;
+    if(planeSolid(m.x,ny-.05,m.z)){if(m.air&&m.vy<-9&&ridden){damagePlayer(6,'Crash-landed a plane');flash('Ouch! A hard landing');}ny=Math.floor(ny)+1;m.vy=Math.max(0,m.vy);if(m.air&&m.vsp<20)m.air=false;else if(m.air){m.air=false;}}
+    else if(!m.air&&!planeSolid(m.x,ny-1.05,m.z))m.vy-=20*dt;
+    m.y=Math.min(ny,WY+30);if(m.y<1){m.y=1;m.vy=0;}}
+  else{m.x=clamp(nx,2,WX-2);m.z=clamp(nz,2,WZ-2);m.y=Math.max(AIRPORT.ry,ny);}
+  md.g.position.set(m.x,m.y,m.z);md.g.rotation.y=m.yaw;md.body.rotation.x=clamp(m.vy/Math.max(6,m.vsp)*.9,-.4,.4);md.body.rotation.z=0;
+  md.g.visible=dist<180;}
 let STRONG=null,END=null,dragonDead=false,bossSeen=0;
 const beamMat=new THREE.LineBasicMaterial({color:0xff90f0,transparent:true,opacity:.85});
 function frameRing(cx,y,cz,filledP,sd){const frames=[];for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++){const edge=Math.abs(dx)===2||Math.abs(dz)===2,corner=Math.abs(dx)===2&&Math.abs(dz)===2;
@@ -6156,7 +6254,9 @@ function gainXp(v){sfx('pop');const mend=[inv[sel],offArr[0],...armor].filter(s=
   if(mend.length){const s=mend[Math.random()*mend.length|0];s.dur=Math.min(itemDef(s.id).dur,s.dur+v*2);invChanged();}else{P.xp=(P.xp||0)+v;}}
 function die(cause){{const gone=[];const chk=(arr,i)=>{if(arr[i]&&lvlOf(arr[i],'vanish')){gone.push(itemDef(arr[i].id).n);arr[i]=null;}};
   for(let i=0;i<inv.length;i++)chk(inv,i);for(let i=0;i<4;i++)chk(armor,i);chk(offArr,0);for(const a of armor)if(a&&a.ench&&a.ench.bind){delete a.ench.bind;}
-  if(gone.length)setTimeout(()=>flash('Curse of vanishing destroyed: '+gone.join(', ')),400);invChanged();}if(P.riding)dismount();P.dead=true;sfx('die');$('cause').textContent=cause+'.';primaryUp();
+  if(gone.length)setTimeout(()=>flash('Curse of vanishing destroyed: '+gone.join(', ')),400);invChanged();}if(P.riding)dismount();
+  if(isHC()){const all=[...inv.map((s,i)=>[inv,i]),...armor.map((s,i)=>[armor,i]),[offArr,0]];for(const[a,i]of all){const it=a[i];if(it){dropItem(it.id,it.count,P.x+(Math.random()-.5),P.y+.8,P.z+(Math.random()-.5),it.dur,undefined,undefined,undefined,undefined,it.ench);a[i]=null;}}invChanged();}
+  P.dead=true;sfx('die');$('cause').textContent=cause+'.';primaryUp();
   if(isHC()){$('dead').querySelector('h1').textContent='Game over!';$('dead').querySelector('.foot').textContent='This was Hardcore: you only get one life. Your hardcore world is gone. Start a new one and try to survive longer!';$('respawn').textContent='Start a new hardcore world';}
   else{$('dead').querySelector('h1').textContent='You died';$('dead').querySelector('.foot').textContent='You keep your inventory and wake up at your bed, or at the world spawn if you haven’t slept in one.';$('respawn').textContent='Respawn';}
   showScreen('dead');if(document.pointerLockElement)document.exitPointerLock();save();}
@@ -6259,7 +6359,7 @@ function survival(dt){xpTick(dt);thirstTick(dt);robberyTick(dt);frostTick(dt);su
   effTick(dt);
   P.inv-=dt;P.exh+=dt*.01;
   while(P.exh>=4){P.exh-=4;if(P.food>0)P.food--;}
-  if(P.food>=18&&P.hp<20){P.regenT+=dt;if(P.regenT>=2.5){P.regenT=0;P.hp=Math.min(20,P.hp+1);P.exh+=.8;}}else P.regenT=0;
+  if(P.food>=18&&P.hp<20&&worldType!=='hardcore'){P.regenT+=dt;if(P.regenT>=2.5){P.regenT=0;P.hp=Math.min(20,P.hp+1);P.exh+=.8;}}else P.regenT=0;
   if(P.food<=0){P.starveT+=dt;if(P.starveT>=4){P.starveT=0;damagePlayer(1,'Starved to death');}}else P.starveT=0;
   if(P.inWater&&mobs.some(m=>m.type==='dolphin'&&!m.dying&&Math.abs(m.x-P.x)<6&&Math.abs(m.z-P.z)<6&&Math.abs(m.y-P.y)<5)){if(!(fx.swim>0))flash('A dolphin is swimming with you. You swim faster!');fx.swim=Math.max(fx.swim||0,4);}
   if(P.headWater&&!fx.water){P.airT+=dt*(armor[0]&&armor[0].id===393?.25:1)/(1+lvlOf(armor[0],'resp'));if(P.airT>=1.5){P.airT=0;if(P.air>0)P.air--;else damagePlayer(2,'Drowned');}}else{P.air=Math.min(10,P.air+dt*4);P.airT=0;}
@@ -6958,7 +7058,7 @@ let craftN=2;const craftGrid=new Array(9).fill(null);
 function returnGrid(){for(let i=0;i<9;i++){if(craftGrid[i]){give(craftGrid[i]);craftGrid[i]=null;}}}
 const CAT={blocks:[87,88,85,77,75,76,1,2,12,42,3,9,28,31,8,4,17,26,13,14,1173,1174,16,5,7,18,40,6,19,73,74,1269,1271,1273,1275,1294,1293,1277,1278,1279,1280,1281,1282,1283,1284,1285,1286,1287,1288,1289,1290,1291,1292,1267,1266,1260,1254,1255,1256,1257,1258,1259,1265,1261,1262,1263,1264,15,45,46,47,1244,1245,1246,1247,1248,1249,1250,1251,1252,1253,48,44,24,35,36,37,38,39,1218,1219,1220,1221,1222,1223,1224,1225,1226,1227,53,BED,1228,1229,1230,1231,1232,1233,1234,1235,1236,1237,1238,1239,1240,1241,1242,27,30,29,25,TORCH,GLOW,20,21,55,22,56,57,23,52,32,58,33,59,60,34,50,51,1135,1136,1145,1137,1138,1139,1140,1141,1142,1143,41,1104,1113,1114,1133,1134,1175,1176,1177,1178,1179,1180,1181,1182,1183,1188,1193,1198,1203,1208,1213,1184,1189,1194,1199,1204,1209,1214,11,10],
   combat:[367,368,369,370,371,372,373,374,375,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,176,195,120,121,122,123,124,170,171,...Array.from({length:16},(_,i)=>200+i),284,285,286,287,288,280,281,282,283,291,298,299,292,300,301,302,305,306,304,354,355,356,357,359,360,363,361,362],
-  food:[181,182,183,184,185,186,187,188,189,190,191,192,193,130,131,177,178,133,134,135,166,179,180,136,162,163,164,165,172,173,174,175,160,161,167,168,169,101,102,103,104,105,106,107,108,109,110,111,112,113,250,251,252,253,261,262,263,268,269,270,271,272,273,274,275,276,279,164,165,264,364,1295,1296,439,440,441,442,443,444,1297,1298,1299,1300,1301,1302,1303,1304,1305,1306,1307,1308,1309,1310,1311,1312,366,376,265,266,267,259,260,1110,256,257,258,289,290,303,337,338,339,341,342,343,344,345,346,347,348,349,350,340,1155,1157,1159,1160,1161,351,1166,1167,1169,1170,1171,352,353,1162,1163,1164,1146,1147,1149,1150,1151,1152,1153,1154,...Array.from({length:30},(_,i)=>307+i),411,412,413,414,415,416,417,418,419,420,393,394,395,406,407,401,408,409,410,402,403,404,405]};
+  food:[181,182,183,184,185,186,187,188,189,190,191,192,193,130,131,177,178,133,134,135,166,179,180,136,162,163,164,165,172,173,174,175,160,161,167,168,169,101,102,103,104,105,106,107,108,109,110,111,112,113,250,251,252,253,261,262,263,268,269,270,271,272,273,274,275,276,279,164,165,264,364,1313,1314,1315,1295,1296,439,440,441,442,443,444,1297,1298,1299,1300,1301,1302,1303,1304,1305,1306,1307,1308,1309,1310,1311,1312,366,376,265,266,267,259,260,1110,256,257,258,289,290,303,337,338,339,341,342,343,344,345,346,347,348,349,350,340,1155,1157,1159,1160,1161,351,1166,1167,1169,1170,1171,352,353,1162,1163,1164,1146,1147,1149,1150,1151,1152,1153,1154,...Array.from({length:30},(_,i)=>307+i),411,412,413,414,415,416,417,418,419,420,393,394,395,406,407,401,408,409,410,402,403,404,405]};
 let catTab='blocks';
 function haveCount(k){let c=0;for(const s of inv)if(s&&ing(k,s.id))c+=s.count;for(const s of craftGrid)if(s&&ing(k,s.id))c+=s.count;return c;}
 function needs(r){const m=new Map();rList(r).forEach(k=>m.set(k,(m.get(k)||0)+1));return m;}
@@ -7576,7 +7676,7 @@ function renderWorlds(){const g=$('wgrid');if(!g)return;g.innerHTML='';
     go.addEventListener('click',()=>{$('hint').textContent='';if(!cur)enterWorld(t,false);startPlay();});
     nw.addEventListener('click',()=>{if(armedNew!==t){armedNew=t;clearTimeout(armT);armT=setTimeout(()=>{armedNew=null;renderWorlds();},3000);renderWorlds();return;}
       armedNew=null;clearTimeout(armT);if(cur)newWorld();else enterWorld(t,true);
-      $('hint').textContent='A fresh '+w.n+' world is ready'+($('carryInv').checked?'. You kept your inventory and armour.':'.');renderWorlds();});
+      $('hint').textContent='A fresh '+w.n+' world is ready'+(t!=='hardcore'?'. You kept your '+w.n+' inventory and armour.':'.');renderWorlds();});
     g.appendChild(el);}}
 function updateSeedLine(){const wn=WORLDS[worldType].n;$('seedline').textContent=worldReady?wn+(worldType==='classic'||worldType==='hardcore'?' · world seed '+seed:'')+(edits.size?' · '+edits.size+' blocks changed':'')+' · saved in this browser':'Building the world…';}
 function setView(v){view=v;playerModel.g.visible=view===1;updateHeld();}
@@ -8039,14 +8139,15 @@ function populateOverworld(){const saved=Array.isArray(pendingAnimals);if(worldT
   spawnPets();}
 function freshState(){P.gang=false;FACING.clear();FURN.clear();campfires.clear();cfFood.clear();pendingAnimals=null;pendingExtra={};pendingDrops={};pendingRefund=0;editsByDim[2]=new Map();chestsByDim[2]={};for(const k in arenaStats)delete arenaStats[k];seed=worldType==='hardcore'?HC_SEED:(Math.random()*2147483646|0)+1;editsByDim[0]=new Map();editsByDim[1]=new Map();chestsByDim[0]={};chestsByDim[1]={};useDim(0);pendingPets=[];
   P.burn=0;bedPos=null;customSpawn=null;timeOfDay=.06;dayNum=1;bankAcc={166:0,134:0,135:0,day:1};job=null;capturedBandits=0;dragonDead=false;nPortal=null;nPortalScan=false;raid=null;raidT=300;P.hp=20;P.food=20;P.air=10;P.dead=false;P.fly=mode==='creative'&&P.fly;oneCount=0;}
-function newWorld(){if(P.riding)dismount();wq.clear();freshState();
+function newWorld(){if(P.riding)dismount();wq.clear();if(isHC()){inv.fill(null);armor.fill(null);offArr[0]=null;}freshState();
   generate();worldReady=false;queueAll();placePlayer(null);clearMobs();clearDrops();populateOverworld();invChanged();saveNow();updateSeedLine();renderWorlds();}
 // leave this world (it is saved) and go to another kind, keeping your inventory if the box is ticked
-function enterWorld(type,fresh){if(P.riding)dismount();const carry=$('carryInv').checked;
+function enterWorld(type,fresh){if(P.riding)dismount();const carry=false;
   saveNow();const ci=inv.map(s=>s&&Object.assign({},s)),ca=armor.map(s=>s&&Object.assign({},s)),co=offArr[0]&&Object.assign({},offArr[0]);
   clearMobs();clearDrops();while(arrows.length)killArrow(arrows.length-1);wq.clear();
   worldType=type;try{localStorage.setItem(LAST_KEY,type);}catch(e){}
-  inv.fill(null);armor.fill(null);offArr[0]=null;let saved=fresh?null:load();if(saved&&type==='hardcore'&&saved.dead)saved=null;if(!saved)freshState();
+  inv.fill(null);armor.fill(null);offArr[0]=null;if(fresh&&type!=='hardcore')load();// a new world of this kind keeps this kind's inventory
+  let saved=fresh?null:load();if(saved&&type==='hardcore'&&saved.dead)saved=null;if(!saved)freshState();
   if(carry){ci.forEach((s,i)=>{inv[i]=s;});ca.forEach((s,i)=>{armor[i]=s;});offArr[0]=co;}
   generate();worldReady=false;queueAll();placePlayer(saved);
   if(saved&&saved.dead){P.dead=false;P.hp=20;P.food=20;P.x=spawnPt.x;P.y=spawnPt.y;P.z=spawnPt.z;}
@@ -8140,6 +8241,7 @@ function frame(now){voidBottom=worldType!=='classic'||dim===2;if(started)voidCle
   updateBubbles(dt);idleChat(dt);keyLook(dt);dinerTick(dt);fishingTick(dt);netTick(dt);arcadeTick(dt);gunTick(dt);cmdTick(dt);jailTick(dt);if(ui==='play'||ui==='inv')platesTick(dt);factoryTick(dt);arenaTick(dt);fireDeptTick(dt);ridesTick(dt);mpTick(dt);weatherTick(dt);portalGuide();if(ui==='play')raidTick(dt);
   updateParts(dt);updateDrops(sim?dt:0);if(sim){updateArrows(dt);updateAnvils(dt);}oreVision(dt);
   if(P.riding&&P.riding.T.boat){const h=P.riding,o=BOAT_SEAT[h.puppet?1:(h.pass&&h.pass[1]==='me'?1:0)];P.x=h.x-Math.sin(h.yaw)*o;P.y=h.y+.12;P.z=h.z-Math.cos(h.yaw)*o;P.vx=P.vz=P.vy=0;P.peak=P.y;}
+  else if(P.riding&&P.riding.T.plane){const h=P.riding;P.x=h.x-Math.sin(h.yaw)*4.6;P.y=h.y+1.3;P.z=h.z-Math.cos(h.yaw)*4.6;P.vx=P.vz=P.vy=0;P.peak=P.y;}
   else if(P.riding&&P.riding.T.vehicle){const h=P.riding;P.x=h.x-Math.sin(h.yaw)*1.4;P.y=h.y+.45;P.z=h.z-Math.cos(h.yaw)*1.4;P.vx=P.vz=P.vy=0;P.peak=P.y;}
   else if(P.riding){const h=P.riding;P.x=h.x;P.y=h.y+(h.baby>0?.5:.95);P.z=h.z;P.vx=P.vz=P.vy=0;P.peak=P.y;}
   if(ctrl==='touch')touchTick();
