@@ -4726,8 +4726,15 @@ function horseModel(coat){if(coat==null)coat=Math.random()*COATS.length|0;const 
   part(head,.04,.07,.02,eye,-.15,.06,-.12);part(head,.04,.07,.02,eye,.15,.06,-.12);part(head,.07,.14,.06,body,-.09,.2,.04);part(head,.07,.14,.06,body,.09,.2,.04);
   const tail=pivot(g,0,1.36,.62);part(tail,.12,.62,.12,dark,0,-.3,.04);tail.rotation.x=.35;
   const sad=part(g,.66,.12,.52,M('#5a3218'),0,1.5,-.06);sad.visible=false;
-  const am=M('#d4d4d8'),harm=[part(g,.7,.52,1.18,am,0,1.2,0),part(neck,.32,.6,.4,am,0,.4,0)];harm.forEach(p=>p.visible=false);
-  return{g,mats,legs,head:neck,saddle:sad,coat,harm,harmMat:am};}
+  // horse armour: shaped like the horse (body, neck, head and legs) in the colour of its material
+  const am=M('#d4d4d8'),at=M('#9a9aa0'),harm=[
+    part(g,.67,.65,1.3,am,0,1.17,0),part(g,.69,.08,1.32,at,0,.9,0),part(g,.69,.08,1.32,at,0,1.44,0),
+    part(neck,.33,.82,.41,am,0,.33,-.01),part(neck,.12,.84,.2,at,0,.36,.2),
+    part(head,.33,.35,.5,am,0,.01,-.13),part(head,.2,.08,.66,at,0,.18,-.2),part(head,.05,.08,.02,eye,-.17,.06,-.12),part(head,.05,.08,.02,eye,.17,.06,-.12),
+    part(head,.09,.16,.08,am,-.09,.21,.04),part(head,.09,.16,.08,am,.09,.21,.04)];
+  for(const l of legs)harm.push(part(l,.25,.5,.25,am,0,-.27,0),part(l,.26,.06,.26,at,0,-.52,0));
+  harm.forEach(p=>p.visible=false);
+  return{g,mats,legs,head:neck,saddle:sad,coat,harm,harmMat:am,harmTrim:at};}
 function fusebugModel(){const mats=[],M=x=>{const m=lam(x);mats.push(m);return m;};const g=new THREE.Group();
   const shell=M('#2b2f3a'),dark=M('#1c1f27'),legC=M('#23262e');
   const glow=new THREE.MeshBasicMaterial({color:0xff8a2a}),glow2=new THREE.MeshBasicMaterial({color:0xffd27a});
@@ -5534,7 +5541,7 @@ function updateMobs(dt){
     if(Tp.wolf){md.collar.visible=m.tame;md.g.rotation.x=m.sit?-.35:0;if(m.sit)md.g.position.y=m.y-.12;
       md.tail.rotation.x=m.tame?.15+Math.sin(performance.now()/120)*.15*(dist<5?1:0):(m.anger>0?.9:.55);}
     if(md.saddle)md.saddle.visible=m.saddle;
-    if(md.harm){const on=!!(m.harmor&&HARMOR[m.harmor]);md.harm.forEach(p=>p.visible=on);if(on&&md.harmC!==m.harmor){setCol(md.harmMat,HARMOR[m.harmor].c);md.harmC=m.harmor;}}
+    if(md.harm){const on=!!(m.harmor&&HARMOR[m.harmor]);md.harm.forEach(p=>p.visible=on);if(on&&md.harmC!==m.harmor){setCol(md.harmMat,HARMOR[m.harmor].c);if(md.harmTrim){const tc=new THREE.Color(HARMOR[m.harmor].c).multiplyScalar(.72);setCol(md.harmTrim,tc);}md.harmC=m.harmor;}}
     if(md.pouch)md.pouch.forEach(p=>p.visible=!!m.pouch);
     if(md.stand&&md.armC!==JSON.stringify(m.standArmor||0)){md.armC=JSON.stringify(m.standArmor||0);setArmorLook(md,(m.standArmor||[null,null,null,null]));}
     if(md.vehicle){for(const w of md.wheels)w.rotation.x-=(m.vsp||0)*dt/.45;const on=ridden||m.siren,ph=Math.floor(performance.now()/220)%2;
