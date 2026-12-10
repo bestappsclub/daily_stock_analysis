@@ -557,7 +557,8 @@ if(!window.THREE){document.body.insertAdjacentHTML('beforeend','<div id="err">Th
 /* =========================================================
    Constants & helpers
    ========================================================= */
-const CS=16,NCX=48,NCZ=32,NC=NCX,WX=CS*NCX,WZ=CS*NCZ,OLDW=512,CXW=256,WY=96,SEA=22,DAY=900,DAYPART=.68;
+const BIG=(()=>{try{return localStorage.getItem('blockland-last')==='hardcore';}catch(e){return false;}})();
+const CS=16,NCX=BIG?60:48,NCZ=BIG?44:32,NC=NCX,WX=CS*NCX,WZ=CS*NCZ,OLDW=512,CXW=256,WY=96,SEA=22,DAY=900,DAYPART=.68;
 const T=16,NT=282;
 const WATER=11,CHEST=25,FURNACE=29,BEDROCK=10,TABLE=30,FARMLAND=42,WHEAT0=43,WHEAT1=44,TORCH=49,BED=54,FIRE=61,LAVA=62,PORTAL=63,GLOW=64,OBSIDIAN=50,NETHERRACK=51;
 const DIRS6=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
@@ -570,7 +571,7 @@ const WORLDS={classic:{n:'Classic',icon:1,d:'A huge world with big villages, an 
   chunk:{n:'One Chunk',icon:21,d:'One 16 by 16 chunk floating in the void, all the way down to bedrock: a tiny village on top, then snow, a buried desert, caves, a dungeon, a stronghold with an End portal, deep ores and a fiery bottom. Its portal leads to a One Chunk Nether.'}};
 let worldType='classic';try{const l=localStorage.getItem(LAST_KEY);if(WORLDS[l])worldType=l;}catch(e){}
 const HC_SEED=20261209,isHC=()=>worldType==='hardcore';
-const saveKey=t=>SAVE_KEY+(t&&t!=='classic'?'-'+t:'');
+const saveKey=t=>SAVE_KEY+(t&&t!=='classic'?'-'+(t==='hardcore'?'hardcore2':t):'');
 const isTouch=matchMedia('(pointer: coarse)').matches;
 if(isTouch)document.documentElement.classList.add('is-touch');
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -694,7 +695,7 @@ ore(61,[60,220,110]);
 paint(62,(x,y)=>(y===2||y===13)?jit([150,90,30],10):(x%3===0?jit([196,150,40],12):jit([220,180,60],14)));
 paint(63,(x,y)=>{const d=Math.max(Math.abs(x-7.5),Math.abs(y-7.5));return(d>6.5)?jit([150,90,30],10):((x+y)%3===0?jit([190,146,40],10):jit([222,184,64],14));});
 // bed top (pillow at the head) and side
-paint(64,(x,y)=>{if(x===0||x===15)return jit([150,40,36],8);if(y<5)return(y===0||y===4)?jit([200,200,196],6):jit([240,238,232],8);return(y===5)?jit([150,40,36],6):jit([196,52,46],14);});
+paint(64,(x,y)=>{if(x===0||x===15)return jit([150,40,36],8);return(y===0||y===15)?jit([150,40,36],6):jit([196,52,46],14);});
 paint(65,(x,y)=>{if(y>11)return(x<3||x>12)?jit([110,80,44],8):null;if(y>8)return jit([150,110,64],10);if(y<3)return jit([196,52,46],14);return jit([180,46,40],10);});
 // copper, redstone and lapis ore, then their storage blocks
 ore(66,[214,122,74]);ore(67,[226,34,30]);ore(68,[44,78,206]);
@@ -782,7 +783,7 @@ paint(176,(x,y)=>(x===y||x+y===15)?[200,236,255]:jit([90,150,236],12));
 const COLS=[['white','White',[240,240,238],24,379],['orange','Orange',[236,128,40],218,380],['magenta','Magenta',[196,72,190],219,381],['lightblue','Light blue',[110,170,226],220,382],['yellow','Yellow',[232,200,60],37,168],['lime','Lime',[130,206,52],221,383],['pink','Pink',[240,150,180],222,384],['gray','Gray',[76,76,80],223,385],['lightgray','Light gray',[160,160,156],224,386],['cyan','Cyan',[30,150,156],225,387],['purple','Purple',[124,52,174],226,388],['blue','Blue',[52,72,170],36,389],['brown','Brown',[116,76,44],227,390],['green','Green',[80,140,50],38,169],['red','Red',[180,50,46],35,167],['black','Black',[34,34,38],39,391]];
 {let t=187;for(const c of COLS){if(c[3]<100)continue;const cc=c[2];paint(t++,(x,y)=>jit(((x+y)%4===0)?[cc[0]*.85,cc[1]*.85,cc[2]*.85]:cc,12));}
  for(const c of COLS){if(c[0]==='red')continue;const cc=c[2],dk=[cc[0]*.75,cc[1]*.75,cc[2]*.75];
-   paint(t++,(x,y)=>{if(x===0||x===15)return jit(dk,8);if(y<5)return(y===0||y===4)?jit([200,200,196],6):jit([240,238,232],8);return(y===5)?jit(dk,6):jit(cc,14);});
+   paint(t++,(x,y)=>{if(x===0||x===15)return jit(dk,8);return(y===0||y===15)?jit(dk,6):jit(cc,14);});
    paint(t++,(x,y)=>{if(y>11)return(x<3||x>12)?jit([110,80,44],8):null;if(y>8)return jit([150,110,64],10);if(y<3)return jit(cc,14);return jit(dk.map(v=>v*1.15),10);});}}
 // birch and cherry wood
 {const bd=[];for(let i=0;i<7;i++)bd.push([R()*16|0,R()*16|0,2+(R()*4|0)]);
@@ -994,6 +995,7 @@ const RCTABLE=295,UNENCH=296;B(295,'Reverse crafting table',[259,258,8],2.5,{too
 const CONC0=297,CONC_OF={};COLS.forEach((c,i)=>{B(297+i,c[1]+' concrete',[262+i,262+i,262+i],1.8,{tool:'pick'});CONC_OF[c[0]]=297+i;});
 const REDSAND=313,COARSE=314,DEADBUSH=315;B(313,'Red sand',[278,278,278],.5,{tool:'shovel'});B(314,'Coarse dirt',[279,279,279],.5,{tool:'shovel'});B(315,'Dead bush',[280,280,280],0,{cross:1,drop:-1});
 const BED_HEAD={},BED_FOOT={};{let hid=316;for(const f of[...BEDS]){B(hid,BL[f].n,[BL[f].t[0],281,8],.3,{tool:'axe',cut:1,drop:f<100?f:1000+f});BED_HEAD[f]=hid;BED_FOOT[hid]=f;hid++;}for(const h in BED_FOOT)BEDS.add(+h);}
+const bedFootOf=(x,y,z)=>{const b=get(x,y,z);if(BED_HEAD[b])return[x,y,z];if(BED_FOOT[b]){const p=bedPartner(x,y,z);return p||[x,y,z];}return null;},bedTaken=new Map();
 const bedPartner=(x,y,z)=>{const b=get(x,y,z),want=BED_HEAD[b]||BED_FOOT[b];if(!want)return null;for(const[dx,dz]of[[1,0],[-1,0],[0,1],[0,-1]])if(get(x+dx,y,z+dz)===want)return[x+dx,y,z+dz];return null;};
 // beds in buildings are made two blocks long: a bed next to another bed of the same colour becomes its head, otherwise the head goes on a free spot beside it
 function pairBeds(){const isFoot=new Uint8Array(512);for(const f in BED_HEAD)isFoot[f]=1;const done=new Set();
@@ -2556,8 +2558,10 @@ function mpJoinTry(){const p=MP.peer,code=MP.joinCode;if(!p||!code)return;if(p.d
   c.on('open',()=>{ok=true;clearTimeout(MP.wait);MP.conns=[c];MP.code=code;MP.tries=0;MP.status=MP.guest?'Reconnected!':'Connected! Loading the world…';renderMP();});
   c.on('data',d=>mpOnData(d,c));
   c.on('close',()=>{if(MP.peer!==p||MP.conns[0]!==c)return;MP.conns=[];if(MP.guest&&MP.joinCode){flash('Lost the connection to '+MP.hostName+'. Reconnecting…');for(const k of[...MP.others.keys()])mpRemove(k);mpJoinWait();}});}
-function mpLeave(){mpSaveCarry();MP.joinCode=null;MP.wantHost=false;location.reload();}
-function mpEnterShared(d){clearTimeout(MP.wait);const back=MP.guest?{x:P.x,y:P.y,z:P.z}:null;saveNow();if(!MP.guest)MP.originKey=saveKey(worldType);MP.guest=true;MP.hostName=d.host||'your friend';if(P.riding)dismount();if(P.ride)P.ride=null;
+function mpLeave(){mpSaveCarry();try{const b=sessionStorage.getItem('blockland-back');if(b){localStorage.setItem(LAST_KEY,b);sessionStorage.removeItem('blockland-back');}}catch(e){}MP.joinCode=null;MP.wantHost=false;location.reload();}
+function mpEnterShared(d){if((d.type==='hardcore')!==BIG&&WORLDS[d.type]){clearTimeout(MP.wait);try{saveNow();sessionStorage.setItem('blockland-back',worldType);localStorage.setItem(LAST_KEY,d.type);sessionStorage.setItem('blockland-rejoin',MP.joinCode||MP.code||'');}catch(e){}
+    MP.status='Getting your game ready for a '+WORLDS[d.type].n+' world… it will join by itself in a moment';renderMP();setTimeout(()=>location.reload(),300);return;}
+  clearTimeout(MP.wait);const back=MP.guest?{x:P.x,y:P.y,z:P.z}:null;saveNow();if(!MP.guest)MP.originKey=saveKey(worldType);MP.guest=true;MP.hostName=d.host||'your friend';if(P.riding)dismount();if(P.ride)P.ride=null;
   clearMobs();clearDrops();while(arrows.length)killArrow(arrows.length-1);wq.clear();
   worldType=d.type;seed=d.seed;editsByDim[0]=new Map(d.edits||[]);editsByDim[1]=new Map();chestsByDim[0]=mpUnpackChests(d.chests);chestsByDim[1]={};useDim(0);
   timeOfDay=d.tod||.06;dayNum=d.day||1;oneCount=+d.one||0;FACING.clear();(d.fac||[]).forEach(a=>Array.isArray(a)&&FACING.set(a[0],a[1]));campfires.clear();(d.cf||[]).forEach(k=>typeof k==='string'&&campfires.add(k));generate();worldReady=false;queueAll();placePlayer(null);if(back){P.x=back.x;P.y=back.y;P.z=back.z;P.peak=P.y;}populateOverworld();setMode(P.spec?'survival':mode);invChanged();
@@ -3571,19 +3575,22 @@ function pickFlower(x,z,bio,s){const k=vnoise(x/11,z/11,s+733),j=hash2(x,z,s+735
 const JUNGLE_R=Math.round(OLDW*.36);const inJungle=(x,z,pad)=>Math.hypot(OLDW-x,WZ-z)<JUNGLE_R+(pad||0);
 function generate(){places.length=0;LIFTS.length=0;bigHoles.length=0;SHIP_MAP.clear();BURIED.length=0;STRONG=dim===0?null:STRONG;if(dim===2){generateEnd();return;}if(dim===1){generateNether();return;}
   if(worldType!=='classic'&&worldType!=='hardcore'){generateVoid();return;}
-  world.fill(0);CHEST_T.clear();const s=seed,HC=worldType==='hardcore',BS=HC?3.2:1;
+  world.fill(0);CHEST_T.clear();const s=seed,HC=worldType==='hardcore',BS=HC?1.9:1;
   for(let z=0;z<WZ;z++)for(let x=0;x<WX;x++){
     const base=fbm(x/70,z/70,s),tmp=fbm(x/(150*BS),z/(150*BS),s+300),mst=fbm(x/(120*BS),z/(120*BS),s+600);
-    let mt=Math.max(0,fbm(x/80,z/80,s+900)-.56);
+    let mt=Math.max(0,fbm(x/80,z/80,s+900)-.56),c=1;
+    if(HC){let isl=fbm(x/240,z/240,s+5151)*.75+fbm(x/80,z/80,s+5252)*.25;const e=Math.min(x,z,WX-1-x,WZ-1-z);isl-=Math.max(0,1-e/80)*.3;isl+=Math.max(0,1-Math.hypot(x-CXW,z-WZ/2)/120)*.22;c=(isl-.455)/.04;}
     let bio=(tmp>.58&&mst<.52)?2:(HC&&tmp>.46&&mst>.47)?(vnoise(x/40,z/40,s+919)>.66?6:5):tmp<.41?3:(mst>.62&&tmp<=.5)?7:mst>.56?1:0;
     if(bio===0){const zn=fbm(x/(180*BS),z/(180*BS),s+4040);if(zn>.6)bio=12;else if(zn<.42&&tmp>.44)bio=13;}
-    if(x<OLDW&&Math.hypot(OLDW-x,WZ-z)+(vnoise(x/40,z/40,s+961)-.5)*44<JUNGLE_R){bio=5;if(vnoise(x/34,z/34,s+919)>.64)bio=6;}
+    if(!HC&&x<OLDW&&Math.hypot(OLDW-x,WZ-z)+(vnoise(x/40,z/40,s+961)-.5)*44<JUNGLE_R){bio=5;if(vnoise(x/34,z/34,s+919)>.64)bio=6;}
     let h=bio===2?19+base*12:bio===13?SEA+2+base*7:13+base*24;if(bio===12)h+=4+fbm(x/22,z/22,s+4141)*16;if(bio===13)mt*=.15;if(bio===2)mt*=.3;if(bio===5||bio===6)mt*=.45;
     h+=mt*mt*420;h=clamp(Math.floor(h),6,56);
     if(bio===7){const hm=vnoise(x/7,z/7,s+951);h=hm>.82?SEA:hm<.32?SEA-2:SEA-1;}
     // hardcore rivers: long winding channels cut through the land down to below sea level
-    if(HC&&x<OLDW-20){const rv=Math.min(Math.abs(fbm(x/230,z/230,s+1357)-.5),Math.abs(fbm(x/170,z/170,s+2468)-.5)*1.15);if(rv<.027&&h>SEA-3){const t=rv/.027;h=Math.round(SEA-3+(h-SEA+3)*t*t*t);if(t<.5&&bio===2)bio=0;}}
-    if(x>=OLDW-16){const t=clamp((x-OLDW+16)/28,0,1),sz=250+(vnoise(x/30,0,s+971)-.5)*30,dz=z-sz;let hn,bn;
+    if(HC&&c<1){if(c<=0){const mu=vnoise(x/70,z/70,s+6161);if(mu>.88&&c<-1.5){h=SEA+1+Math.floor((mu-.88)*70);bio=10;}else{h=Math.max(SEA-18,SEA-2-Math.floor(-c*3));bio=11;}mt=0;}
+      else{const t=c*c*(3-2*c);h=Math.round(SEA-1+(h-(SEA-1))*t);}}
+    if(HC&&c>.4){const rv=Math.min(Math.abs(fbm(x/230,z/230,s+1357)-.5),Math.abs(fbm(x/170,z/170,s+2468)-.5)*1.15);if(rv<.027&&h>SEA-3){const t=rv/.027;h=Math.round(SEA-3+(h-SEA+3)*t*t*t);if(t<.5&&bio===2)bio=0;}}
+    if(!HC&&x>=OLDW-16){const t=clamp((x-OLDW+16)/28,0,1),sz=250+(vnoise(x/30,0,s+971)-.5)*30,dz=z-sz;let hn,bn;
       if(dz<0){hn=SEA+4+Math.floor(fbm(x/50,z/50,s+973)*7)-Math.max(0,Math.floor((dz+9)/3));bn=x<OLDW+140?8:9;}
       else{hn=Math.max(SEA-17,SEA+1-Math.floor(dz*.6))+Math.floor(fbm(x/40,z/40,s+975)*3);bn=11;}
       const di=Math.hypot(x-ISLE.x,z-ISLE.z)+(vnoise(x/9,z/9,s+977)-.5)*6;if(di<ISLE.r){hn=Math.max(hn,SEA+1+Math.floor((ISLE.r-di)/ISLE.r*7));bn=10;}
@@ -3645,6 +3652,12 @@ function generate(){places.length=0;LIFTS.length=0;bigHoles.length=0;SHIP_MAP.cl
         else for(let ax=-3;ax<=3;ax++)for(let az=-3;az<=3;az++){if(Math.abs(ax)===3&&Math.abs(az)===3)continue;S(x+ax,top,z+az,BCAP);}}
       else if(r3<.05&&!world[idx(x,hh+1,z)])S(x,hh+1,z,RM()<.5?RMUSH:BMUSH);}
     mushFields.push({x:cx,z:cz,r});addPlace('Mushroom island',cx,h+2,cz);}}
+  if(worldType==='hardcore'){mushFields.length=0;const RM=mulberry(s+9191),seen=new Set();
+    for(let z=2;z<WZ-2;z++)for(let x=2;x<WX-2;x++){if(BIO[x+z*WX]!==10)continue;const hh=HM[x+z*WX];if(world[idx(x,hh,z)]!==1&&world[idx(x,hh,z)]!==2)continue;world[idx(x,hh,z)]=MYCEL;
+      const g=(x>>6)+','+(z>>6);if(!seen.has(g)){seen.add(g);mushFields.push({x,z,r:28});if(seen.size<=6)addPlace('Mushroom island',x,hh+2,z);}
+      const r3=RM();if(r3<.004){const st=4+(RM()*3|0);let ok=true;for(let k=1;k<=st+3;k++)if(world[idx(x,hh+k,z)])ok=false;if(!ok)continue;for(let k=1;k<=st;k++)S(x,hh+k,z,MSTEM);const top=hh+st+1;
+        if(RM()<.5)for(let ax=-2;ax<=2;ax++)for(let az=-2;az<=2;az++){if(Math.abs(ax)===2&&Math.abs(az)===2)continue;S(x+ax,top,z+az,RCAP);}else for(let ax=-3;ax<=3;ax++)for(let az=-3;az<=3;az++){if(Math.abs(ax)===3&&Math.abs(az)===3)continue;S(x+ax,top,z+az,BCAP);}}
+      else if(r3<.04&&!world[idx(x,hh+1,z)])S(x,hh+1,z,RM()<.5?RMUSH:BMUSH);}}
   // amethyst geodes: crystal caves hidden in the stone
   {const RA=mulberry(s+3131);let made=0;for(let t=0;t<200&&made<Math.round(5*AREA);t++){const cx=12+(RA()*(WX-24)|0),cz=12+(RA()*(WZ-24)|0),h=HM[cx+cz*WX],r=made===0?9:5+(RA()*3|0),cy=Math.min(h-r-4,10+(RA()*16|0));
       if(cy-r<3)continue;
@@ -3663,7 +3676,7 @@ function generate(){places.length=0;LIFTS.length=0;bigHoles.length=0;SHIP_MAP.cl
   // structures
   villages.length=0;mallSigns.forEach(t=>scene.remove(t));mallSigns.length=0;mineCrews.length=0;busStops.length=0;busRoute=null;factoryChests.length=0;factoryList.length=0;burgerChests.length=0;rides.forEach(r=>scene.remove(r.g));rides.length=0;P.ride=null;arenaV=null;fight=null;arenaAuto=20;burgerFood.clear();burgerSteam.length=0;
   const R2=mulberry(s*7+1);
-  const used=[],free=(x,z,r)=>x+r<OLDW-6&&used.every(u=>Math.hypot(u[0]-x,u[1]-z)>u[2]+r),claim=(x,z,r)=>used.push([x,z,r]);
+  const used=[],free=(x,z,r)=>x+r<(HC?WX:OLDW)-6&&used.every(u=>Math.hypot(u[0]-x,u[1]-z)>u[2]+r),claim=(x,z,r)=>used.push([x,z,r]);
   const vstyle=b=>b===2?1:b===3?2:0;
   claim(WX,WZ,JUNGLE_R+14);
   // one villager city somewhere a little way from spawn, on the flattest dry land we can find
@@ -5142,6 +5155,26 @@ function goHideout(m,join){const h=crimeHQ;if(P.riding)dismount();
 function catchRobber(m,byPlayer){if(m.caught)return;m.caught=true;m.dying=1;m.dieT=0;burst(m.x,m.y+1,m.z,[.3,.5,1],14);sfx('pop');
   if(byPlayer){const l=addItem(166,8);if(l)dropItem(166,l,P.x,P.y+1,P.z);flash('👮 You caught a bank robber! The bank gives you a reward of 8 emeralds');say('👮 Robber caught! +8 emeralds reward.','sys');}
   else if(Math.hypot(P.x-m.x,P.z-m.z)<40)flash('👮 A guard caught one of the bank robbers!');}
+function canSleepV(m){return m.T.villager&&!m.post&&!m.diner&&!m.jailed&&!m.crew&&!m.robber&&!m.onTruck&&!m.arena&&!m.exhibit&&!m.shopper&&!m.bteam&&!m.order&&!m.tame&&m.type==='villager';}
+function findBedFor(m){const x0=Math.floor(m.x),y0=Math.floor(m.y),z0=Math.floor(m.z);let best=null,bd=1e9;
+  for(let y=y0-3;y<=y0+4;y++)for(let z=z0-18;z<=z0+18;z++)for(let x=x0-18;x<=x0+18;x++){const b=get(x,y,z);if(!BED_HEAD[b])continue;const k=x+','+y+','+z,w=bedTaken.get(k);if(w&&w!==m&&!w.dying&&mobs.includes(w))continue;
+    const hd=bedPartner(x,y,z);if(!hd)continue;const d=Math.hypot(x-m.x,z-m.z)+Math.abs(y-m.y)*2;if(d<bd){bd=d;best={x,y,z,hx:hd[0],hz:hd[2],k};}}return best;}
+function villagerSleepTick(m,dt,dist){const night=daylight<.32;
+  if(m.sleeping){const b=m.sleeping;
+    if(!night||!BED_HEAD[get(b.x,b.y,b.z)]){wakeVillager(m);return false;}
+    if(dist>96){m.mdl.g.visible=false;return true;}m.mdl.g.visible=true;
+    const ux=b.hx-b.x,uz=b.hz-b.z;m.x=b.x+.5-ux*.38;m.z=b.z+.5-uz*.38;m.y=b.y+1.02;m.vx=m.vz=m.vy=0;
+    const g=m.mdl.g;g.position.set(m.x,m.y,m.z);g.rotation.order='YXZ';g.rotation.y=Math.atan2(ux,uz);g.rotation.x=Math.PI/2;
+    if(Math.random()<dt*.25&&dist<14)burst(m.x+ux*1.2,m.y+.6,m.z+uz*1.2,[.85,.9,1],1);return true;}
+  if(!night||!canSleepV(m)){if(m.bedGo){bedTaken.delete(m.bedGo.k);m.bedGo=null;}return false;}
+  m.bedTry=(m.bedTry==null?2+Math.random()*10:m.bedTry)-dt;
+  if(!m.bedGo&&m.bedTry<=0){m.bedTry=8+Math.random()*6;const b=findBedFor(m);if(b){m.bedGo=b;m.bedGoT=25;bedTaken.set(b.k,m);}}
+  if(m.bedGo){const b=m.bedGo;m.bedGoT-=dt;const d=Math.hypot(b.x+.5-m.x,b.z+.5-m.z);
+    if(d<1.6||m.bedGoT<=0&&d<24||dist>40&&d<24){m.sleeping=b;m.bedGo=null;if(dist<16&&Math.random()<.5)mobSay(m,pick1(['Good night!','Time for bed… yawn!','Zzz…']));return true;}
+    if(m.bedGoT<=-5){m.bedGo=null;bedTaken.delete(b.k);}}
+  return false;}
+function wakeVillager(m){const b=m.sleeping;m.sleeping=null;if(b&&bedTaken.get(b.k)===m)bedTaken.delete(b.k);const g=m.mdl.g;g.rotation.x=0;
+  if(b){for(const[dx,dz]of[[1,0],[-1,0],[0,1],[0,-1],[2,0],[0,2]]){if(!boxHits(b.x+dx+.5,b.y+.05,b.z+dz+.5,m.w,m.h)){m.x=b.x+dx+.5;m.z=b.z+dz+.5;m.y=b.y;break;}}}}
 function villagerBreedTick(m,dt){if(m.shopper&&Math.random()<dt*.04&&Math.hypot(P.x-m.x,P.z-m.z)<10)mobSay(m,pick1(['Ooh, the pizza here is great!','I need new shoes…','Have you tried the sushi?','Look at all these shops!','I\'m buying a gift for my friend.','Sale on soda today!','My bag is so heavy.']));
   if(m.jailed||m.arena||m.bteam||m.onTruck||m.robber||m.crew)return;
   // pick up food lying on the ground nearby
@@ -5199,7 +5232,7 @@ function generalDeal(m){const id=inv[sel]&&inv[sel].id,cr=mode==='creative';
   if(!cr&&countOf(166)<20){mobSay(m,'Twenty emeralds. Not one less.');return;}if(!cr)takeN(166,20);
   const mv=m.mansion||m;for(const b of mobs)if((b.type==='bandit'||b===m)&&!b.dying&&(Math.hypot(b.x-m.x,b.z-m.z)<40||b.home&&Math.hypot(b.home.x-mv.x,b.home.z-mv.z)<6)){b.bribed=true;b.anger=0;}sfx('pop');swing();
   mobSay(m,'A pleasure doing business. You\'re free to walk my halls.');flash('You paid the Bandit General 20 emeralds: no bandit in the mansion will attack you now');}
-function interactMob(m){const s=inv[sel],id=s&&s.id,T=m.T;if(m.type==='zvillager'&&id===113){cureZombie(m);return true;}if(m.type==='bandit'&&!m.jailed){banditDeal(m);return true;}if(m.type==='bgeneral'){generalDeal(m);return true;}
+function interactMob(m){const s=inv[sel],id=s&&s.id,T=m.T;if(m.sleeping){flash('Shh! This villager is fast asleep. Come back in the morning');return true;}if(m.type==='zvillager'&&id===113){cureZombie(m);return true;}if(m.type==='bandit'&&!m.jailed){banditDeal(m);return true;}if(m.type==='bgeneral'){generalDeal(m);return true;}
   if(m.captive){m.captive=false;m.jailed=false;m.post=false;m.home=null;const g=addItem(166,5);if(g)dropItem(166,g,P.x,P.y+1,P.z);sfx('pop');mobSay(m,'You saved me! Take these emeralds, I\'m getting out of here!');flash('You freed a prisoner of the bandits! +5 emeralds');setTimeout(()=>{m.dying=1;m.dieT=0;burst(m.x,m.y+1,m.z,[.6,.9,.6],10);},4000);return true;}if(T.boat&&id!==270&&!m.leash)return boatUse(m);
   if(m.inBoat&&mobs.includes(m.inBoat)&&!m.inBoat.puppet&&id!==270){const b=m.inBoat;boatKick(b,b.pass.indexOf(m));flash('The '+T.n.toLowerCase()+' hops out of the boat');return true;}
   if(m.puppet){flash('This '+T.n.toLowerCase()+' belongs to another player');return true;}
@@ -5405,7 +5438,7 @@ function addXp(n){if(!(n>0))return;P.xp=(P.xp||0)+n;
   // mending: XP repairs a worn item in your hand or armour
   for(const it of[inv[sel],...armor])if(it&&it.ench&&it.ench.mend&&it.dur!=null){const mx=itemDef(it.id).dur||0;if(mx&&it.dur<mx){it.dur=Math.min(mx,it.dur+n*2);invChanged();break;}}
   sfx('pop');renderStats(true);}
-function hurtMob(m,dmg,src){if(m.harmor&&HARMOR[m.harmor])dmg*=1-HARMOR[m.harmor].red;if(m.T.villager&&src&&src.type&&ZOMBIES.has(src.type)&&!m.jailed&&!m.arena){zombify(m,src);return;}if(m.gear&&m.gear.def)dmg*=1-Math.min(.6,m.gear.def*.035);if(m.robber&&src==='player'){catchRobber(m,true);return;}if(m.waiting||(fight&&fight.ready>0&&m.arena&&!m.bteam))return;
+function hurtMob(m,dmg,src){if(m.sleeping)wakeVillager(m);if(m.harmor&&HARMOR[m.harmor])dmg*=1-HARMOR[m.harmor].red;if(m.T.villager&&src&&src.type&&ZOMBIES.has(src.type)&&!m.jailed&&!m.arena){zombify(m,src);return;}if(m.gear&&m.gear.def)dmg*=1-Math.min(.6,m.gear.def*.035);if(m.robber&&src==='player'){catchRobber(m,true);return;}if(m.waiting||(fight&&fight.ready>0&&m.arena&&!m.bteam))return;
   if(m.arena&&!m.bteam&&!(src&&src.T)){if(src==='player'&&Math.random()<.5)flash('No cheating! Arena fights have to be fair');return;}
   if(m.puppet){if(src==='player'){mpSend({t:'mh',nid:m.nid,dmg});m.hurt=.3;sfx('hit');}return;}
 if(m.type==='octopus'&&!m.dying){burst(m.x,m.y+.5,m.z,[.05,.05,.08],22);if(Math.hypot(P.x-m.x,P.y+1-m.y,P.z-m.z)<4){fx.blind=Math.max(fx.blind||0,2.5);}}
@@ -5447,6 +5480,7 @@ function updateMobs(dt){
           m.errand=null;m.order='follow';const l=addItem(E.id,E.n);if(l)dropItem(E.id,l,P.x,P.y+1,P.z);sfx('pop');mobSay(m,'Errand done, commander! I brought you '+E.n+' '+E.label+'.');}
         continue;}}
     if(Tp.plane){if(sim)planeTick(m,dt,P.riding===m,dist);continue;}
+    if(Tp.villager&&dim===0&&sim&&villagerSleepTick(m,dt,dist))continue;
     if(dist>96){m.mdl.g.visible=false;continue;}m.mdl.g.visible=true;
     if((Tp.hostile||Tp.fish)&&dist>76&&!m.jailed&&!m.keep){removeMob(m);mobs.splice(i,1);continue;}
     if(Tp.fish){fishTick(m,dt,sim);continue;}
@@ -5536,6 +5570,7 @@ function updateMobs(dt){
       else if(!L.post&&ld<2.3)move=0;}}
     if(move&&sim&&(m.leash==='player'||m.cmd==='follow'||isPet(m))&&!P.spec&&(fenceAhead(m)||(m.wayHold||0)>0)){if(fenceAhead(m))m.wayHold=1;m.wayHold-=dt;const w=penWay(m);if(w&&Math.hypot(w.x-m.x,w.z-m.z)>.2)m.yawT=Math.atan2(-(w.x-m.x),-(w.z-m.z));}
     if(Tp.stand){m.yawT=m.yaw;m.vx=m.vz=0;}
+    if(m.bedGo&&!m.sleeping){const b=m.bedGo,dx=b.x+.5-m.x,dz=b.z+.5-m.z;if(Math.hypot(dx,dz)>1){m.yawT=Math.atan2(-dx,-dz);}}
     if(Tp.hop&&m.ground&&Math.hypot(m.vx||0,m.vz||0)>.3&&Math.random()<dt*4)m.vy=5.2;
     let dyaw=((m.yawT-m.yaw+Math.PI*3)%(Math.PI*2))-Math.PI;m.yaw+=dyaw*Math.min(1,dt*6);
     if(m.spinT>0){m.spinT-=dt;m.yaw+=dt*9;m.yawT=m.yaw;move=0;}
@@ -5838,7 +5873,7 @@ const beamMat=new THREE.LineBasicMaterial({color:0xff90f0,transparent:true,opaci
 function frameRing(cx,y,cz,filledP,sd){const frames=[];for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++){const edge=Math.abs(dx)===2||Math.abs(dz)===2,corner=Math.abs(dx)===2&&Math.abs(dz)===2;
     if(edge&&!corner){const x=cx+dx,z=cz+dz;S(x,y,z,hash3(x,y,z,sd)<filledP?FRAMEF:FRAME);frames.push([x,y,z]);}}return frames;}
 function buildStronghold(){if(worldType!=='classic'&&worldType!=='hardcore')return;const sd=seed+4242,a0=hash3(1,2,3,sd)*6.283;let sx=-1,sz=-1;
-  for(let t=0;t<24&&sx<0;t++){const a=a0+t*.7,r=140+t*3,x=Math.floor(CXW+Math.cos(a)*r),z=Math.floor(WZ/2+Math.sin(a)*r);if(x<40||z<40||x>OLDW-40||z>WZ-40)continue;
+  for(let t=0;t<24&&sx<0;t++){const a=a0+t*.7,r=140+t*3,x=Math.floor(CXW+Math.cos(a)*r),z=Math.floor(WZ/2+Math.sin(a)*r);if(x<40||z<40||x>(worldType==='hardcore'?WX:OLDW)-40||z>WZ-40)continue;
     let ok=true;for(const[dx,dz]of[[-30,-30],[30,-30],[-30,30],[30,30],[0,0]])if(HM[(x+dx)+(z+dz)*WX]<26)ok=false;if(ok){sx=x;sz=z;}}
   if(sx<0){sx=CXW+90;sz=WZ/2+90;}
   const F=8,W=(x,y,z)=>S(x,y,z,hash3(x,y,z,sd+1)<.3?28:31),box=(x0,y0,z0,x1,y1,z1,f)=>{for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++)for(let z=z0;z<=z1;z++)f(x,y,z);};
@@ -6317,7 +6352,7 @@ function eat(s){const d=ITEMS[s.id];
   P.food=Math.min(20,P.food+d.food);P.hp=Math.min(20,P.hp+heal);sfx('eat');if(d.salty&&mode==='survival'){P.thirst=(P.thirst||0)+1;P.thirstT=P.thirstT||0;setTimeout(()=>flash('Salty! It filled you up, but now you’re thirsty. Drink water (a glass of water, or look at water with an empty hand and right-click)'),300);}
   flash((s.id===230?'Drank the ':'Ate ')+d.n.toLowerCase()+(heal?', healed '+(heal/2)+' heart'+(heal===2?'':'s'):'')+(s.id===230?'. You kept the glass!':''));foodEffects(s.id);useOne();if(s.id===230)giveGlass();swing();renderStats(true);}
 let bedPos=null,nightsOn=true,peaceful=false;
-function sleepIn(t){if(dim===1){setBlock(t.x,t.y,t.z,0);explode(t.x+.5,t.y+.5,t.z+.5,5,'bed');return;}const night=daylight<.4;
+function sleepIn(t){{const f=bedFootOf(t.x,t.y,t.z),k=f&&f.join(','),who=k&&bedTaken.get(k);if(who&&who.sleeping&&!who.dying&&mobs.includes(who)){flash('This bed is taken: a villager is sleeping in it. Find another bed');return;}}if(dim===1){setBlock(t.x,t.y,t.z,0);explode(t.x+.5,t.y+.5,t.z+.5,5,'bed');return;}const night=daylight<.4;
   bedPos={x:t.x,y:t.y,z:t.z};save();
   if(!night){flash('Spawn point set. You can only sleep at night');return;}
   if(mode==='survival'&&mobs.some(m=>m.T.hostile&&!m.dying&&Math.hypot(m.x-P.x,m.z-P.z)<8)){flash('You can’t sleep now, monsters are nearby');return;}
@@ -8156,6 +8191,10 @@ function newWorld(){if(P.riding)dismount();wq.clear();if(isHC()){inv.fill(null);
   generate();worldReady=false;queueAll();placePlayer(null);clearMobs();clearDrops();populateOverworld();invChanged();saveNow();updateSeedLine();renderWorlds();}
 // leave this world (it is saved) and go to another kind, keeping your inventory if the box is ticked
 function enterWorld(type,fresh){if(P.riding)dismount();const carry=false;
+  if((type==='hardcore')!==BIG){// Hardcore is a bigger world, so the game restarts to make room for it
+    saveNow();try{localStorage.setItem(LAST_KEY,type);sessionStorage.setItem('blockland-fresh',fresh?'1':'');}catch(e){}
+    const o=document.createElement('div');o.textContent=type==='hardcore'?'Making room for the huge Hardcore world…':'Loading '+WORLDS[type].n+'…';o.style.cssText='position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:#0b1220;color:#fff;font:600 22px system-ui';document.body.appendChild(o);
+    setTimeout(()=>location.reload(),60);return;}
   saveNow();const ci=inv.map(s=>s&&Object.assign({},s)),ca=armor.map(s=>s&&Object.assign({},s)),co=offArr[0]&&Object.assign({},offArr[0]);
   clearMobs();clearDrops();while(arrows.length)killArrow(arrows.length-1);wq.clear();
   worldType=type;try{localStorage.setItem(LAST_KEY,type);}catch(e){}
@@ -8165,11 +8204,14 @@ function enterWorld(type,fresh){if(P.riding)dismount();const carry=false;
   generate();worldReady=false;queueAll();placePlayer(saved);
   if(saved&&saved.dead){P.dead=false;P.hp=20;P.food=20;P.x=spawnPt.x;P.y=spawnPt.y;P.z=spawnPt.z;}
   if(dim===0)populateOverworld();restoreExtras();setMode(P.spec?'spectator':mode);setNights(nightsOn);setPeaceful(peaceful);invChanged();labelKey='';saveNow();updateSeedLine();renderWorlds();}
-function boot(){const saved=load();
-  if(!saved){seed=(Math.random()*2147483646|0)+1;starterKit();}
+function boot(){let saved=load(),fr=false;try{fr=sessionStorage.getItem('blockland-fresh')==='1';sessionStorage.removeItem('blockland-fresh');}catch(e){}
+  if(worldType==='hardcore'&&saved&&saved.dead)fr=true;
+  if(fr){saved=null;if(worldType==='hardcore'){inv.fill(null);armor.fill(null);offArr[0]=null;}freshState();}
+  else if(!saved){seed=worldType==='hardcore'?HC_SEED:(Math.random()*2147483646|0)+1;starterKit();}
   generate();queueAll();placePlayer(saved);
   if(saved&&saved.dead){P.dead=false;P.hp=20;P.food=20;P.x=spawnPt.x;P.y=spawnPt.y;P.z=spawnPt.z;}
-  if(dim===0)populateOverworld();restoreExtras();setMode(P.spec?'spectator':mode);setNights(nightsOn);setPeaceful(peaceful);renderHotbar();renderStats(true);updateSeedLine();updateGreet();renderWorlds();}
+  if(dim===0)populateOverworld();restoreExtras();setMode(P.spec?'spectator':mode);setNights(nightsOn);setPeaceful(peaceful);renderHotbar();renderStats(true);updateSeedLine();updateGreet();renderWorlds();
+  try{const rj=sessionStorage.getItem('blockland-rejoin');if(rj){sessionStorage.removeItem('blockland-rejoin');setTimeout(()=>{mpJoin(rj);},800);}}catch(e){}}
 
 /* =========================================================
    Main loop
