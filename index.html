@@ -558,7 +558,7 @@ if(!window.THREE){document.body.insertAdjacentHTML('beforeend','<div id="err">Th
    Constants & helpers
    ========================================================= */
 const CS=16,NCX=48,NCZ=32,NC=NCX,WX=CS*NCX,WZ=CS*NCZ,OLDW=512,CXW=256,WY=96,SEA=22,DAY=900,DAYPART=.68;
-const T=16,NT=281;
+const T=16,NT=282;
 const WATER=11,CHEST=25,FURNACE=29,BEDROCK=10,TABLE=30,FARMLAND=42,WHEAT0=43,WHEAT1=44,TORCH=49,BED=54,FIRE=61,LAVA=62,PORTAL=63,GLOW=64,OBSIDIAN=50,NETHERRACK=51;
 const DIRS6=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
 const SAVE_KEY='blockland-world-v3',CHAR_KEY='blockland-character',LAST_KEY='blockland-last';
@@ -861,6 +861,7 @@ paint(254,(x,y)=>{if(y>=12&&y<=13&&((x+y)%7!==0))return jit([110,78,40],12);if(y
   const fl=Math.abs(x-7.5)+(11-y)*.45;if(y<12&&y>2&&fl<4.2-(11-y)*.25)return fl<1.6?jit([255,240,150],14):fl<2.8?jit([255,170,40],16):jit([230,80,20],16);return null;});
 paint(255,(x,y)=>{const c=((x*3+y*5)%7<2)?[255,236,236]:((x+y*2)%5===0)?[226,200,206]:[244,232,232];return jit(c,10);}); // salt
 COLS.forEach((c,i)=>{const cc=c[2];paint(262+i,(x,y)=>jit(cc,5));}); // concrete
+paint(281,(x,y)=>{if(x<2||x>13||y<2||y>13)return jit([200,200,196],6);return jit((x+y)%7===0?[226,226,222]:[244,244,240],6);}); // bed pillow
 paint(278,()=>jit([196,104,46],18)); // red sand
 paint(279,(x,y)=>{const r=hash3(x,y,7,5);return r<.18?jit([92,64,44],10):r<.3?jit([120,110,100],10):jit([122,86,58],14);}); // coarse dirt
 paint(280,(x,y)=>{const br=[[3,4,-1],[7,2,0],[11,5,1],[5,8,-1],[10,9,1]];if(y>=13&&Math.abs(x-7.5)<1)return jit([110,74,40],12);for(const[bx,by,d]of br){if(y>=by&&y<13&&x===bx+Math.round((y-by)*d*.4))return jit([136,92,48],18);}if(y>=12&&Math.abs(x-7.5)<(15-y)*1.2)return jit([120,80,42],10);return null;}); // dead bush
@@ -992,7 +993,14 @@ B(294,'Secret bookshelf',[32,8,8],1.5,{tool:'axe',pass:1});
 const RCTABLE=295,UNENCH=296;B(295,'Reverse crafting table',[259,258,8],2.5,{tool:'axe'});B(296,'Reverse enchanting table',[261,260,51],5,{tool:'pick'});
 const CONC0=297,CONC_OF={};COLS.forEach((c,i)=>{B(297+i,c[1]+' concrete',[262+i,262+i,262+i],1.8,{tool:'pick'});CONC_OF[c[0]]=297+i;});
 const REDSAND=313,COARSE=314,DEADBUSH=315;B(313,'Red sand',[278,278,278],.5,{tool:'shovel'});B(314,'Coarse dirt',[279,279,279],.5,{tool:'shovel'});B(315,'Dead bush',[280,280,280],0,{cross:1,drop:-1});
-const NB=316,RIDEB=103,BARS=102,TABLE2=99,CHAIR=100,TV=101,ASPHALT=95,ROADLINE=96,ARENAC=97,ZEBRA=98,LADDER=89,SEAWEED=87,PICKLE=88,BANKC=76,ENCHT=77,HEDGE=82,CLOUD=83,SKYGLASS=84,ATM=85,ANCIENT=86;
+const BED_HEAD={},BED_FOOT={};{let hid=316;for(const f of[...BEDS]){B(hid,BL[f].n,[BL[f].t[0],281,8],.3,{tool:'axe',cut:1,drop:f<100?f:1000+f});BED_HEAD[f]=hid;BED_FOOT[hid]=f;hid++;}for(const h in BED_FOOT)BEDS.add(+h);}
+const bedPartner=(x,y,z)=>{const b=get(x,y,z),want=BED_HEAD[b]||BED_FOOT[b];if(!want)return null;for(const[dx,dz]of[[1,0],[-1,0],[0,1],[0,-1]])if(get(x+dx,y,z+dz)===want)return[x+dx,y,z+dz];return null;};
+// beds in buildings are made two blocks long: a bed next to another bed of the same colour becomes its head, otherwise the head goes on a free spot beside it
+function pairBeds(){const isFoot=new Uint8Array(512);for(const f in BED_HEAD)isFoot[f]=1;const done=new Set();
+  for(let y=1;y<WY-1;y++)for(let z=1;z<WZ-1;z++)for(let x=1;x<WX-1;x++){const i=idx(x,y,z),b=world[i];if(!isFoot[b]||done.has(i))continue;done.add(i);let ok=false;
+    for(const[dx,dz]of[[1,0],[-1,0],[0,1],[0,-1]]){const j=idx(x+dx,y,z+dz);if(world[j]===b&&!done.has(j)){world[j]=BED_HEAD[b];done.add(j);ok=true;break;}}
+    if(!ok)for(const[dx,dz]of[[1,0],[0,1],[-1,0],[0,-1]]){const j=idx(x+dx,y,z+dz);if(world[j]===0&&SOLID[world[idx(x+dx,y-1,z+dz)]]){world[j]=BED_HEAD[b];done.add(j);break;}}}}
+const NB=332,RIDEB=103,BARS=102,TABLE2=99,CHAIR=100,TV=101,ASPHALT=95,ROADLINE=96,ARENAC=97,ZEBRA=98,LADDER=89,SEAWEED=87,PICKLE=88,BANKC=76,ENCHT=77,HEDGE=82,CLOUD=83,SKYGLASS=84,ATM=85,ANCIENT=86;
 const SOLID=new Uint8Array(512),OPAQ=new Uint8Array(512);
 for(let i=1;i<NB;i++){const b=BL[i];SOLID[i]=(b.liquid||b.cross||b.pass)?0:1;OPAQ[i]=(b.liquid||b.cut||b.cross)?0:1;}
 const PLANT_ON={265:[1,2,12,259],258:[1,2,4,12,259,258],260:[1,2,12,259],160:[1,2,3,4,9,12,28,32,149,161,178,7,40],142:[138,51,137,149,1,2,3,9,12],143:[138,51,137,149,1,2,3,9,12],87:[4,26,2,3,9,87],88:[4,26,2,3,9],78:[FARMLAND],80:[FARMLAND],73:[1,2,12,42],74:[1,2,12,42],181:[1,2,12,42],182:[1,2,12,42],43:[FARMLAND],44:[FARMLAND],45:[1,2,12],46:[1,2,12],47:[1,2,12],244:[1,2,12],245:[1,2,12],246:[1,2,12],247:[1,2,12],248:[1,2,12],249:[1,2,12],250:[1,2,12],251:[1,2,12],252:[1,2,12],253:[1,2,12],48:[1,2,4,12,48]};
@@ -3790,7 +3798,7 @@ function generate(){places.length=0;LIFTS.length=0;bigHoles.length=0;SHIP_MAP.cl
         S(x-2,cy+1,z-2,BED);S(x+2,cy+1,z-2,TABLE2);S(x+2,cy+3,z+2,TORCH);S(x-2,cy+3,z+2,TORCH);chestAt(x+2,cy+1,z+2,'dungeon');
         villages.push({x:x+.5,z:z+.5,y:cy+1,hidden:true,golems:0,homes:[{x:x+.5,y:cy+1,z:z+.5,prof:PROFS[R2()*PROFS.length|0],homeR:2}]});claim(x,z,8);hid++;}}}
   AIRPORT=null;if(worldType==='classic')buildAirport();
-  buildStronghold();
+  buildStronghold();pairBeds();
   // player edits on top
   edits.forEach((id,k)=>{const p=k.split(',').map(Number);if(p[0]>=0&&p[0]<WX&&p[1]>=0&&p[1]<WY&&p[2]>=0&&p[2]<WZ)world[idx(p[0],p[1],p[2])]=id;});
   // spawn point near the middle, on open land
@@ -5136,12 +5144,14 @@ function catchRobber(m,byPlayer){if(m.caught)return;m.caught=true;m.dying=1;m.di
   else if(Math.hypot(P.x-m.x,P.z-m.z)<40)flash('👮 A guard caught one of the bank robbers!');}
 function villagerBreedTick(m,dt){if(m.shopper&&Math.random()<dt*.04&&Math.hypot(P.x-m.x,P.z-m.z)<10)mobSay(m,pick1(['Ooh, the pizza here is great!','I need new shoes…','Have you tried the sushi?','Look at all these shops!','I\'m buying a gift for my friend.','Sale on soda today!','My bag is so heavy.']));
   if(m.jailed||m.arena||m.bteam||m.onTruck||m.robber||m.crew)return;
-  m.vfoodT=(m.vfoodT==null?40+Math.random()*30:m.vfoodT)-dt;if(m.vfoodT<=0){m.vfoodT=40+Math.random()*30;if(m.home)m.vfood=Math.min(24,(m.vfood||0)+1);}
   // pick up food lying on the ground nearby
   m.pickT=(m.pickT||0)-dt;if(m.pickT<=0){m.pickT=.5;for(let i=drops.length-1;i>=0;i--){const d=drops[i];if(!VFOOD[d.id]||Math.abs(d.x-m.x)>1.6||Math.abs(d.z-m.z)>1.6||Math.abs(d.y-m.y)>2)continue;
       const k=Math.min(d.n||1,Math.ceil((24-(m.vfood||0))/VFOOD[d.id]));if(k<=0)break;m.vfood=(m.vfood||0)+k*VFOOD[d.id];if((d.n||1)>k)d.n-=k;else removeDrop(i);sfx('pop');
       if(Math.hypot(P.x-m.x,P.z-m.z)<16)mobSay(m,pick1(['Ooh, food! Thank you!','Yum, I\'ll keep this.','Free food? Don\'t mind if I do!']));break;}}
-  if((m.vfood||0)>=12&&!(m.baby>0)&&!(m.breedCd>0)&&!(m.love>0)&&!m.post&&!m.diner&&!m.kid&&villagersNear(m,32)<VILLAGE_MAX){m.love=15;hearts(m);}}
+  if((m.vfood||0)>=12&&!(m.baby>0)&&!(m.breedCd>0)&&!(m.love>0)&&!m.post&&!m.diner&&!m.kid&&villagersNear(m,32)<VILLAGE_MAX){m.bedT=(m.bedT||0)-dt;if(m.bedT>0)return;m.bedT=3;
+    const beds=bedsNear(m.x,m.y,m.z,16),folk=mobs.filter(q=>q.T.villager&&!q.dying&&Math.abs(q.x-m.x)<16&&Math.abs(q.z-m.z)<16&&Math.abs(q.y-m.y)<6).length;
+    if(beds>folk){m.love=15;hearts(m);}else if(Math.hypot(P.x-m.x,P.z-m.z)<12&&!(m.bedSaid>0)){m.bedSaid=1;mobSay(m,pick1(['Thanks for the food! We’d love a baby, but there’s no spare bed for one.','We need more beds before we can have a baby!']));setTimeout(()=>{m.bedSaid=0;},30000);}}}
+function bedsNear(x,y,z,r){let n=0;x=Math.floor(x);y=Math.floor(y);z=Math.floor(z);for(let yy=y-4;yy<=y+5;yy++)for(let zz=z-r;zz<=z+r;zz++)for(let xx=x-r;xx<=x+r;xx++)if(BED_HEAD[get(xx,yy,zz)])n++;return n;}
 function hearts(m){burst(m.x,m.y+m.h,m.z,[1,.3,.35],6);}
 function makeBaby(a,b){const Tp=a.T;
   if(Tp.villager){a.vfood=Math.max(0,(a.vfood||0)-12);b.vfood=Math.max(0,(b.vfood||0)-12);a.breedCd=b.breedCd=300;
@@ -6493,7 +6503,7 @@ function primaryDown(){if(ui!=='play'||P.dead||P.spec)return;if(arc&&arc.game===
   if(mobTarget){if(atkCd<=0){atkCd=.35;makeNoise(P.x,P.y,P.z,1.2);playerMelee(mobTarget);P.exh+=.1;const d=inv[sel]&&itemDef(inv[sel].id);if(d&&d.dur)wear(d.kind==='sword'?1:2);}swing();return;}
   swing();if(mode==='creative'&&target){breakAt(target,true);creativeRep=.28;}}
 function primaryUp(){primary=false;crack.visible=false;mine.t=0;mine.k='';$('prog').hidden=true;}
-function breakAt(t,harvest){const b=get(t.x,t.y,t.z);const def=BL[b];if(!def||def.h<0&&!(mode==='creative'&&(b===FRAME||b===FRAMEF))){if(b===FRAME||b===FRAMEF)flash('End portal frames can only be broken in Creative mode');else if(b===BEDROCK)flash('Bedrock can’t be broken');else if(b===HEDGE||b===CLOUD||b===SKYGLASS||b===ANCIENT)flash('Old magic protects the sky city. You can’t break this');return;}
+function breakAt(t,harvest){const b=get(t.x,t.y,t.z);const def=BL[b];if(BED_HEAD[b]||BED_FOOT[b]){const pp=bedPartner(t.x,t.y,t.z);if(pp)setBlock(pp[0],pp[1],pp[2],0);}if(!def||def.h<0&&!(mode==='creative'&&(b===FRAME||b===FRAMEF))){if(b===FRAME||b===FRAMEF)flash('End portal frames can only be broken in Creative mode');else if(b===BEDROCK)flash('Bedrock can’t be broken');else if(b===HEDGE||b===CLOUD||b===SKYGLASS||b===ANCIENT)flash('Old magic protects the sky city. You can’t break this');return;}
   const one=isOnePos(t.x,t.y,t.z),dy=one?1.15:0;
   if(job&&job.kind==='harvest'&&mode==='survival'&&(b===44||b===79||b===81||b===48)&&inCity(t.x,t.y,t.z)){job.have++;
     flash(job.have>=job.need?'Job done! Go back to a farmer in the city to get paid':'Harvested '+job.have+' of '+job.need);}
@@ -6690,6 +6700,9 @@ function useAction(){if(ui!=='play'||P.dead||P.spec)return;{const s0=inv[sel];if
     if(mode==='survival')makeNoise(x+.5,y,z+.5,1);
     if(pid===CHEST)chests[x+','+y+','+z]=new Array(18).fill(null);
     let pid2=pid;if(STAIRV[pid]){const fx=-Math.sin(yaw),fz=-Math.cos(yaw);pid2=STAIRV[pid][Math.abs(fx)>Math.abs(fz)?(fx>0?0:1):(fz>0?2:3)];}if(CONVDIR[pid]){const fx=-Math.sin(yaw),fz=-Math.cos(yaw);pid2=Math.abs(fx)>Math.abs(fz)?(fx>0?129:130):(fz>0?131:132);}
+    if(BED_HEAD[pid]){const fx=-Math.sin(yaw),fz=-Math.cos(yaw),dx=Math.abs(fx)>Math.abs(fz)?Math.sign(fx):0,dz=dx?0:Math.sign(fz),hx=x+dx,hz=z+dz,hc=get(hx,y,hz);
+      if((hc&&!(BL[hc].cross&&hc!==TORCH))||!SOLID[get(hx,y-1,hz)]||BL[get(hx,y-1,hz)].shape){flash('A bed is 2 blocks long. Make room for the other half in front of you');return;}
+      if(hc)breakAt({x:hx,y,z:hz},true);setBlock(hx,y,hz,BED_HEAD[pid]);}
     setBlock(x,y,z,pid2);sfx('place');swing();useOne();}}
 // R: turn the block you are looking at so it faces a different way
 const CONV_CYC=[129,131,130,132],DISP_CYC=[[1,0],[0,1],[-1,0],[0,-1]];
