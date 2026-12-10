@@ -2528,17 +2528,22 @@ function mpHostTry(){if(!MP.wantHost)return;MP.tries=(MP.tries||0)+1;try{MP.peer
   MP.status=MP.tries>1?'Still connecting… trying again (try '+MP.tries+'). Your code will be '+MP.code:'Opening your world… (this takes a few seconds)';renderMP();
   const p=new Peer('blockland-'+MP.code.toLowerCase(),MP_OPTS);MP.peer=p;clearTimeout(MP.wait);
   MP.wait=setTimeout(()=>{if(!MP.host&&MP.peer===p)mpHostTry();},15000);
-  p.on('open',id=>{if(MP.peer!==p)return;clearTimeout(MP.wait);const again=MP.host;MP.host=true;MP.id=id;MP.status='Your world is open! Friends can join any time with this code: '+MP.code+'. The code stays the same for this world.';renderMP();
+  p.on('open',id=>{if(MP.peer!==p)return;clearTimeout(MP.wait);const again=MP.host;MP.host=true;MP.id=id;if(MP.hub){MP.guest=false;MP.status='You are in the shared Hardcore world. Other Hardcore players will appear here when they play.';renderMP();if(!again)say('🌐 You’re in the shared Hardcore world. Every Hardcore player who joins will appear here!','sys');return;}MP.status='Your world is open! Friends can join any time with this code: '+MP.code+'. The code stays the same for this world.';renderMP();
     if(!again)say('🌐 Your world is open for friends. Code: '+MP.code+' (it stays the same every time you open this world)','sys');});
   p.on('connection',c=>{c.on('open',()=>{MP.conns.push(c);mpSendTo(c,mpInit());mpSendMe();say('🌐 A friend is joining your world…','sys');renderMP();});
     c.on('data',d=>mpOnData(d,c));
     c.on('close',()=>{MP.conns=MP.conns.filter(x=>x!==c);for(const[k,o]of MP.others)if(o.conn===c){mpRemove(k);mpSend({t:'bye',id:k});}renderMP();});});
   p.on('error',e=>{if(MP.peer!==p)return;if(MP.host&&(e.type==='peer-unavailable'||e.type==='webrtc'))return;
+    if(MP.hub&&e.type==='unavailable-id'&&!MP.host){hcHubBecomeGuest();return;}
     if(e.type==='unavailable-id'&&!MP.host&&MP.tries>6){MP.code=mpNewCode();try{localStorage.setItem(mpCodeKey(),MP.code);}catch(er){}}
     clearTimeout(MP.wait);MP.wait=setTimeout(()=>{if(MP.peer===p&&!(MP.host&&!p.disconnected))mpHostTry();},e.type==='unavailable-id'?6000:4000);
     if(!MP.host){MP.status='Connection problem ('+(e.type||e)+'). Trying again…';renderMP();}});
   p.on('disconnected',()=>{if(MP.peer!==p)return;const re=()=>{if(MP.peer!==p||!p.disconnected||p.destroyed)return;try{p.reconnect();}catch(e){}setTimeout(re,5000);};re();});}
 // joining: keep trying until the world is open, and reconnect by itself if the connection drops
+const HC_HUB='HCHUB26';
+function hcHubStart(){if(worldType!=='hardcore'||MP.peer||MP.hubOff)return;MP.hub=true;say('🌐 Connecting you to the shared Hardcore world, where every Hardcore player meets…','sys');
+  mpLoad(()=>{MP.code=HC_HUB;MP.tries=0;MP.wantHost=true;mpHostTry();});}
+function hcHubBecomeGuest(){MP.wantHost=false;try{MP.peer&&MP.peer.destroy();}catch(e){}MP.peer=null;MP.host=false;MP.joinCode=HC_HUB;MP.tries=0;mpJoinPeer();}
 function mpJoin(code){code=String(code||'').trim().toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length<4){MP.status='Type the code your friend gave you.';renderMP();return;}
   if(MP.peer&&!MP.guest)return;MP.joinCode=code;MP.tries=0;mpLoad(()=>{mpJoinPeer();});}
 function mpJoinPeer(){try{MP.peer&&MP.peer.destroy();}catch(e){}const code=MP.joinCode,p=new Peer(MP_OPTS);MP.peer=p;
@@ -2557,7 +2562,7 @@ function mpJoinTry(){const p=MP.peer,code=MP.joinCode;if(!p||!code)return;if(p.d
   clearTimeout(MP.wait);MP.wait=setTimeout(()=>{if(!ok&&MP.peer===p){try{c.close();}catch(e){}mpJoinWait();}},20000);
   c.on('open',()=>{ok=true;clearTimeout(MP.wait);MP.conns=[c];MP.code=code;MP.tries=0;MP.status=MP.guest?'Reconnected!':'Connected! Loading the world…';renderMP();});
   c.on('data',d=>mpOnData(d,c));
-  c.on('close',()=>{if(MP.peer!==p||MP.conns[0]!==c)return;MP.conns=[];if(MP.guest&&MP.joinCode){flash('Lost the connection to '+MP.hostName+'. Reconnecting…');for(const k of[...MP.others.keys()])mpRemove(k);mpJoinWait();}});}
+  c.on('close',()=>{if(MP.peer!==p||MP.conns[0]!==c)return;MP.conns=[];if(MP.hub&&MP.guest){for(const k of[...MP.others.keys()])mpRemove(k);say('🌐 The shared Hardcore world is moving to another player… hold on','sys');setTimeout(()=>{if(MP.conns.length)return;try{p.destroy();}catch(e){}MP.peer=null;MP.code=HC_HUB;MP.tries=0;MP.wantHost=true;mpHostTry();},800+Math.random()*2500);return;}if(MP.guest&&MP.joinCode){flash('Lost the connection to '+MP.hostName+'. Reconnecting…');for(const k of[...MP.others.keys()])mpRemove(k);mpJoinWait();}});}
 function mpLeave(){mpSaveCarry();try{const b=sessionStorage.getItem('blockland-back');if(b){localStorage.setItem(LAST_KEY,b);sessionStorage.removeItem('blockland-back');}}catch(e){}MP.joinCode=null;MP.wantHost=false;location.reload();}
 function mpEnterShared(d){if((d.type==='hardcore')!==BIG&&WORLDS[d.type]){clearTimeout(MP.wait);try{saveNow();sessionStorage.setItem('blockland-back',worldType);localStorage.setItem(LAST_KEY,d.type);sessionStorage.setItem('blockland-rejoin',MP.joinCode||MP.code||'');}catch(e){}
     MP.status='Getting your game ready for a '+WORLDS[d.type].n+' world… it will join by itself in a moment';renderMP();setTimeout(()=>location.reload(),300);return;}
@@ -6305,7 +6310,7 @@ function die(cause){{const gone=[];const chk=(arr,i)=>{if(arr[i]&&lvlOf(arr[i],'
   if(isHC()){$('dead').querySelector('h1').textContent='Game over!';$('dead').querySelector('.foot').textContent='This was Hardcore: you only get one life. Your hardcore world is gone. Start a new one and try to survive longer!';$('respawn').textContent='Start a new hardcore world';}
   else{$('dead').querySelector('h1').textContent='You died';$('dead').querySelector('.foot').textContent='You keep your inventory and wake up at your bed, or at the world spawn if you haven’t slept in one.';$('respawn').textContent='Respawn';}
   showScreen('dead');if(document.pointerLockElement)document.exitPointerLock();save();}
-function respawn(){if(isHC()){P.dead=false;fx={};enterWorld('hardcore',true);setMode('survival');flash('A new hardcore life begins. Good luck!');startPlay();return;}fx={};$('sickov').style.opacity='0';if(dim!==0)switchDim(0,0,0,false);const sp=bedSpawn();P.dead=false;P.hp=20;P.food=20;P.air=10;P.exh=0;P.x=sp.x;P.y=sp.y;P.z=sp.z;P.vx=P.vy=P.vz=P.kx=P.kz=0;P.peak=P.y;
+function respawn(){if(isHC()){if(MP.peer){P.dead=false;inv.fill(null);armor.fill(null);offArr[0]=null;try{saveNow();sessionStorage.setItem('blockland-fresh','1');}catch(e){}location.reload();return;}P.dead=false;fx={};enterWorld('hardcore',true);setMode('survival');flash('A new hardcore life begins. Good luck!');startPlay();return;}fx={};$('sickov').style.opacity='0';if(dim!==0)switchDim(0,0,0,false);const sp=bedSpawn();P.dead=false;P.hp=20;P.food=20;P.air=10;P.exh=0;P.x=sp.x;P.y=sp.y;P.z=sp.z;P.vx=P.vy=P.vz=P.kx=P.kz=0;P.peak=P.y;
   mobs.filter(m=>m.T.hostile&&!m.keep&&!m.jailed&&Math.hypot(m.x-P.x,m.z-P.z)<20).forEach(m=>{m.dying=.01;});renderStats(true);startPlay();}
 let fx={};
 function foodEffects(id){const add=(k,t)=>{fx[k]=Math.max(fx[k]||0,t);};
@@ -8211,7 +8216,7 @@ function boot(){let saved=load(),fr=false;try{fr=sessionStorage.getItem('blockla
   generate();queueAll();placePlayer(saved);
   if(saved&&saved.dead){P.dead=false;P.hp=20;P.food=20;P.x=spawnPt.x;P.y=spawnPt.y;P.z=spawnPt.z;}
   if(dim===0)populateOverworld();restoreExtras();setMode(P.spec?'spectator':mode);setNights(nightsOn);setPeaceful(peaceful);renderHotbar();renderStats(true);updateSeedLine();updateGreet();renderWorlds();
-  try{const rj=sessionStorage.getItem('blockland-rejoin');if(rj){sessionStorage.removeItem('blockland-rejoin');setTimeout(()=>{mpJoin(rj);},800);}}catch(e){}}
+  try{const rj=sessionStorage.getItem('blockland-rejoin');if(rj){sessionStorage.removeItem('blockland-rejoin');setTimeout(()=>{mpJoin(rj);},800);}else if(worldType==='hardcore')setTimeout(hcHubStart,1500);}catch(e){}}
 
 /* =========================================================
    Main loop
