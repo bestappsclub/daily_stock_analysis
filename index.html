@@ -4191,7 +4191,8 @@ function rsUpdate(x0,y0,z0){if(rsBusy)return;rsBusy=true;try{
 /* ---------- BOATS: two seats (people or animals), row on water, drag on land with a leash, and no fall damage ---------- */
 const BOAT_SEAT=[.38,-.42];
 function boatAt(x,y,z){for(const m of mobs)if(m.T.boat&&!m.dying&&Math.abs(x-m.x)<1&&Math.abs(z-m.z)<1&&y>=m.y-1.2&&y<m.y+1.4)return m;return null;}
-function boatAnimal(a){return canLeash(a)&&!a.T.boat&&!a.puppet&&!a.rider&&!a.inBoat&&a.w<=.8&&P.riding!==a&&!(a.boatOut&&performance.now()-a.boatOut<3500);}
+function boatMobOK(a){const T=a.T;return!(T.boat||T.vehicle||T.plane||T.horse||T.stand||T.fish||T.fly||T.boss||T.bigBoss||T.golem||T.crystal||a.jailed||a.exhibit||a.post||a.sleeping||a.onTruck||a.diner||a.shopper||a.arena||a.dying);}
+function boatAnimal(a){return(canLeash(a)||boatMobOK(a))&&!a.T.boat&&!a.puppet&&!a.rider&&!a.inBoat&&a.w<=.8&&P.riding!==a&&!(a.boatOut&&performance.now()-a.boatOut<3500);}
 function boatFree(m){if(!m.pass)m.pass=[null,null];return m.pass[0]==null?0:m.pass[1]==null?1:-1;}
 function boatSit(m,k){P.riding=m;m.pass[k]='me';P.boatSeat=k;P.vx=P.vy=P.vz=P.kx=P.kz=0;primaryUp();updateTouch();sfx('pop');
   flash(k===0?'In the boat. W/S to row, A/D to turn, Shift to get out':'You sit in the back of the boat. Shift to get out');}
@@ -5238,7 +5239,7 @@ function generalDeal(m){const id=inv[sel]&&inv[sel].id,cr=mode==='creative';
   if(!cr&&countOf(166)<20){mobSay(m,'Twenty emeralds. Not one less.');return;}if(!cr)takeN(166,20);
   const mv=m.mansion||m;for(const b of mobs)if((b.type==='bandit'||b===m)&&!b.dying&&(Math.hypot(b.x-m.x,b.z-m.z)<40||b.home&&Math.hypot(b.home.x-mv.x,b.home.z-mv.z)<6)){b.bribed=true;b.anger=0;}sfx('pop');swing();
   mobSay(m,'A pleasure doing business. You\'re free to walk my halls.');flash('You paid the Bandit General 20 emeralds: no bandit in the mansion will attack you now');}
-function interactMob(m){const s=inv[sel],id=s&&s.id,T=m.T;if(m.sleeping){flash('Shh! This villager is fast asleep. Come back in the morning');return true;}if(m.type==='zvillager'&&id===113){cureZombie(m);return true;}if(m.type==='bandit'&&!m.jailed){banditDeal(m);return true;}if(m.type==='bgeneral'){generalDeal(m);return true;}
+function interactMob(m){const s=inv[sel],id=s&&s.id,T=m.T;if(m.sleeping){flash('Shh! This villager is fast asleep. Come back in the morning');return true;}if(m.type==='zvillager'&&id===113){if(!(m.weakT>0)){flash('The zombie villager won’t eat it! Weaken it first with a Splash potion of weakness, then give it the golden apple');return true;}cureZombie(m);return true;}if(m.type==='bandit'&&!m.jailed){banditDeal(m);return true;}if(m.type==='bgeneral'){generalDeal(m);return true;}
   if(m.captive){m.captive=false;m.jailed=false;m.post=false;m.home=null;const g=addItem(166,5);if(g)dropItem(166,g,P.x,P.y+1,P.z);sfx('pop');mobSay(m,'You saved me! Take these emeralds, I\'m getting out of here!');flash('You freed a prisoner of the bandits! +5 emeralds');setTimeout(()=>{m.dying=1;m.dieT=0;burst(m.x,m.y+1,m.z,[.6,.9,.6],10);},4000);return true;}if(T.boat&&id!==270&&!m.leash)return boatUse(m);
   if(m.inBoat&&mobs.includes(m.inBoat)&&!m.inBoat.puppet&&id!==270){const b=m.inBoat;boatKick(b,b.pass.indexOf(m));flash('The '+T.n.toLowerCase()+' hops out of the boat');return true;}
   if(m.puppet){flash('This '+T.n.toLowerCase()+' belongs to another player');return true;}
@@ -5438,7 +5439,7 @@ function zombify(v,z){if(v.dying||v.jailed||v.arena||v.crew||v.zconv)return;v.zc
   const m=spawnMob('zvillager',x,y,zz,prof);m.wasProf=prof;m.home=null;burst(x,y+1,zz,[.35,.6,.3],16);sfx('hurt');
   if(Math.hypot(P.x-x,P.z-zz)<30){flash('🧟 A zombie turned a villager into a zombie villager! Cure it: right-click it with a golden apple');}}
 function cureZombie(m){if(m.curing)return;m.curing=performance.now();useOne();swing();sfx('portal');burst(m.x,m.y+1,m.z,[1,.85,.3],16);flash('You gave the zombie villager a golden apple… it is being cured!');
-  setTimeout(()=>{if(m.dying)return;const v=spawnMob('villager',m.x,m.y,m.z,m.wasProf||PROFS[Math.random()*PROFS.length|0]);m.dying=1;m.dieT=0;burst(v.x,v.y+1,v.z,[1,.9,.5],20);mobSay(v,'Thank you! I feel like myself again!');flash('The zombie villager is cured and is a villager again!');},5000);}
+  setTimeout(()=>{if(m.dying)return;const v=spawnMob('villager',m.x,m.y,m.z,m.wasProf||PROFS[Math.random()*PROFS.length|0]);if(m.inBoat&&m.inBoat.pass){const bt=m.inBoat,k=bt.pass.indexOf(m);if(k>=0){bt.pass[k]=v;v.inBoat=bt;}m.inBoat=null;}m.dying=1;m.dieT=0;burst(v.x,v.y+1,v.z,[1,.9,.5],20);mobSay(v,'Thank you! I feel like myself again!');flash('The zombie villager is cured and is a villager again!');},5000);}
 function xpLevel(xp){let l=0,need=7;while(xp>=need){xp-=need;l++;need=7+l*2;}return{l,frac:xp/need};}
 function addXp(n){if(!(n>0))return;P.xp=(P.xp||0)+n;
   // mending: XP repairs a worn item in your hand or armour
@@ -5491,7 +5492,7 @@ function updateMobs(dt){
     if((Tp.hostile||Tp.fish)&&dist>76&&!m.jailed&&!m.keep){removeMob(m);mobs.splice(i,1);continue;}
     if(Tp.fish){fishTick(m,dt,sim);continue;}
     let move=0,spd=Tp.spd;if(m.slowT>0){m.slowT-=dt;spd*=.35;}
-    if(sim){m.atk-=dt;m.hurt-=dt;m.flee-=dt;m.think-=dt;m.anger-=dt;m.swing-=dt;m.love-=dt;m.breedCd-=dt;m.heartT-=dt;if(Tp.villager)villagerBreedTick(m,dt);
+    if(sim){m.atk-=dt;m.hurt-=dt;m.flee-=dt;m.think-=dt;m.anger-=dt;m.swing-=dt;m.love-=dt;m.breedCd-=dt;m.heartT-=dt;if(Tp.villager)villagerBreedTick(m,dt);if(m.weakT>0)m.weakT-=dt;
       if(!Tp.fish&&!m.puppet&&!m.onTruck&&SUFFOCATE.has(headBlock(m,m.h-.15))){m.sufT=(m.sufT||0)-dt;if(m.sufT<=0){m.sufT=.5;hurtMob(m,1,null);}}
       if(m.baby>0){m.baby-=dt;if(m.baby<=0)growUp(m);}
       if(m.type==='sheep')sheepColour(m);if(m.sheared){m.regrow-=dt;if(m.regrow<=0){m.sheared=false;if(m.mdl.wool)m.mdl.wool.visible=true;}}
@@ -6645,7 +6646,7 @@ function useAction(){if(ui!=='play'||P.dead||P.spec)return;{const s0=inv[sel];if
       sfx('place');swing();flash('Tied '+n+' animal'+(n===1?'':'s')+' to the fence');return;}
     if(b===GATEC||b===GATEO){if(b===GATEO&&boxHits(P.x,P.y,P.z,P.w,P.h)===false&&Math.floor(P.x)===target.x&&Math.floor(P.z)===target.z){flash('Step out of the gate to close it');return;}setBlock(target.x,target.y,target.z,b===GATEC?GATEO:GATEC);sfx(b===GATEC?'pop':'place');swing();return;}
     if(RAILS[b]&&s&&s.id===264){const c=spawnMob('minecart',target.x+.5,target.y,target.z+.5);c.keep=true;c.v=0;useOne();swing();sfx('place');return;}
-    if(b===FURNACE){openInv(null,false,target.x+','+target.y+','+target.z);return;}
+    if(b===FURNACE){const hs=inv[sel];if(hs&&SMELT[hs.id]!=null){smelt();return;}const ff=FURN.get(target.x+','+target.y+','+target.z);if(ff&&ff.arr.some(Boolean)){openInv(null,false,target.x+','+target.y+','+target.z);return;}flash('Hold something to smelt (ore, raw meat, sand, cobblestone, logs…) and use the furnace. It uses coal, wood or planks from your backpack as fuel');return;}
     if(b===LIFTBTN){openCasino('lift');return;}
     if(b===CAMPFIRE){campfireUse(target);return;}
     const ht=heldTool();
@@ -6801,7 +6802,7 @@ function splashAt(x,y,z,k){const p=POT[k],c=new THREE.Color(p.c);burst(x,y,z,[c.
   if(!P.dead&&!P.spec&&Math.hypot(P.x-x,P.y+1-y,P.z-z)<4.5)applyPotion(k);
   for(const m of mobs){if(m.dying||Math.hypot(m.x-x,m.y+m.h/2-y,m.z-z)>4.5)continue;
     if(k==='heal')m.hp=Math.min(m.maxHp,m.hp+8);else if(k==='harm')hurtMob(m,6,'player');else if(k==='doom'&&!m.T.boss&&!m.T.bigBoss)hurtMob(m,9999,'player');
-    else if(k==='slow'||k==='weak')m.slowT=30;else if(k==='speed')m.fastT=30;}
+    else if(k==='slow'||k==='weak'){m.slowT=30;if(k==='weak'){m.weakT=60;if(m.type==='zvillager')burst(m.x,m.y+1.4,m.z,[.5,.5,.6],10);}}else if(k==='speed')m.fastT=30;}
   for(const[id,o]of MP.others){if(o.dim!==dim||o.dead||Math.hypot(o.x-x,o.y+1-y,o.z-z)>4.5)continue;if(k==='harm')mpHit(id,6,'Hit by '+charCfg.name+'’s potion of harming');if(k==='doom')mpHit(id,30,'Hit by '+charCfg.name+'’s potion of instant death');}}
 let netting=null;
 function castNet(){if(netting){flash('Your net is already in the water');return;}const h=rayLiquid(eye,fwd,10);if(!h||h.b!==WATER){flash('Throw the net into water');return;}
