@@ -1204,7 +1204,7 @@ ITEMS[349]={n:'Fishing net',kind:'net',p:'net',pal:{a:'#d8d0b8',b:'#7a6a4a'},dur
  .forEach(([id,n,pal,dmg,dur,sm])=>ITEMS[id]={n,kind:'sword',mace:1,p:'mace',pal,dmg,dur,max:1,smash:sm});
 ITEMS[393]={n:'Turtle shell',kind:'armor',slot:0,tier:TIERS.length-1,def:2,turtle:1,p:'helmet',pal:{a:'#4a9a3a',b:'#2a5a24',c:'#a8e070'},dur:275,max:1};
 ITEMS[350]={n:'Carved pumpkin',kind:'armor',slot:0,tier:5,def:0,p:'pumpkin',pal:{a:'#e88c20',b:'#a05a10',c:'#ffd040'},max:1};
-ITEMS[351]={n:'Snowball',kind:'snowball',p:'snowball',pal:{a:'#f4f8fc',b:'#c8d4e0',c:'#ffffff'},max:16};
+ITEMS[351]={n:'Snowball',kind:'snowball',p:'snowball',pal:{a:'#f4f8fc',b:'#c8d4e0',c:'#ffffff'},max:16};ITEMS[449]={n:'Egg',kind:'snowball',egg:1,p:'snowball',pal:{a:'#f0e2c4',b:'#c4ac80',c:'#fff8ea'},max:16};
 mat(352,'Amethyst shard','shard',{a:'#b88af0',b:'#7a4ac0',c:'#f0e0ff'});mat(353,'Echo shard','shard',{a:'#2ac8c8',b:'#0e3a40',c:'#c8ffff'});
 ITEMS[354]={n:'Elytra',kind:'armor',slot:1,tier:6,def:0,elytra:1,p:'elytra',pal:{a:'#8a8aa8',b:'#4a4a68',c:'#d0d0ea'},dur:432,max:1};
 ITEMS[355]={n:'Fireworks rocket',kind:'rocket',p:'rocket',pal:{a:'#d83a3a',b:'#6b4a2a',c:'#f2e070'},max:64};
@@ -5504,6 +5504,7 @@ function updateMobs(dt){
     if(peaceful&&peaceBan(m)){removeMob(m);mobs.splice(i,1);continue;}
     if(m.dying){m.dying-=dt;m.mdl.g.rotation.z=Math.min(Math.PI/2,(.6-m.dying)*5);m.mdl.g.position.set(m.x,m.y,m.z);if(m.dying<=0){removeMob(m);mobs.splice(i,1);}continue;}
     if(m.puppet){puppetTick(m,dt);continue;}
+    if(m.type==='chicken'&&!m.baby&&!m.inBoat){if(m.eggT==null)m.eggT=300+Math.random()*300;m.eggT-=dt;if(m.eggT<=0){m.eggT=300+Math.random()*300;if(dist<80&&drops.filter(d=>d.id===449).length<60){dropItem(449,1,m.x,m.y+.3,m.z);sfx('pop');}}}
     if(Tp.boat){boatTick(m,dt);continue;}
     if(m.inBoat){if(!mobs.includes(m.inBoat)||m.inBoat.dying)m.inBoat=null;else continue;}
     if(Tp.cart){cartTick(m,dt);continue;}if(Tp.boss){dragonTick(m,dt,dist);continue;}if(Tp.crystal){crystalTick(m,dt);continue;}
@@ -6713,7 +6714,7 @@ function useAction(){if(ui!=='play'||P.dead||P.spec)return;{const s0=inv[sel];if
       flash('Flying! Look where you want to go. You keep flying until you crash into something');return;}
     launchFirework();useOne();if(!el||el.id!==354)setTimeout(()=>flash('Wear an elytra in your chest slot to fly with rockets'),900);return;}
   if(s.id===237){throwBall(eye.x+fwd.x*.5,eye.y+fwd.y*.5-.1,eye.z+fwd.z*.5,fwd.x*11,fwd.y*11+3,fwd.z*11);useOne();swing();sfx('whoosh');return;}
-  if(d.kind==='snowball'){throwSnow(eye.x+fwd.x*.5,eye.y+fwd.y*.5-.1,eye.z+fwd.z*.5,0,0,0,'player',[fwd.x*20,fwd.y*20+2,fwd.z*20]);useOne();swing();sfx('whoosh');return;}
+  if(d.kind==='snowball'){throwSnow(eye.x+fwd.x*.5,eye.y+fwd.y*.5-.1,eye.z+fwd.z*.5,0,0,0,'player',[fwd.x*20,fwd.y*20+2,fwd.z*20]);if(d.egg){const a=arrows[arrows.length-1];a.egg=true;if(!eggMat)eggMat=new THREE.MeshLambertMaterial({color:0xf0e2c4});a.me.material=eggMat;a.me.scale.set(.8,1,.8);}useOne();swing();sfx('whoosh');return;}
   if(d.kind==='potion'){inv[sel]=mode==='creative'?s:mk(271,1);swing();sfx('drink');applyPotion(d.pot);invChanged();return;}
   if(d.kind==='splash'){throwSplash(s);return;}
   if(d.kind==='shield'){swapHands();return;}
@@ -6860,7 +6861,7 @@ function nameMob(m,name){m.nm=name;m.tagged=true;m.keep=true;if(m.tagSp)m.mdl.g.
 const snowMat=new THREE.MeshLambertMaterial({color:0xf4f8fc});
 function throwSnow(x,y,z,tx,ty,tz,owner,vel){let vx,vy,vz;if(vel){[vx,vy,vz]=vel;}else{const dx=tx-x,dz=tz-z,d=Math.hypot(dx,dz)||1,t=d/18;vx=dx/t;vz=dz/t;vy=(ty-y)/t+10*t;}
   const me=new THREE.Mesh(sbox(.2,.2,.2),snowMat);me.position.set(x,y,z);scene.add(me);arrows.push({snow:true,x,y,z,vx,vy,vz,owner,me,life:0,stuck:0});}
-const SNOW_HURTS={flare:1,wailer:1};
+const SNOW_HURTS={flare:1,wailer:1};let eggMat=null;
 // toy ball: bounces, rolls to a stop, and a tame dog nearby runs to fetch it and brings it back to you
 let ballMat=null;
 function throwBall(x,y,z,vx,vy,vz){if(!ballMat)ballMat=new THREE.MeshLambertMaterial({color:0xe83a3a});const me=new THREE.Mesh(sbox(.24,.24,.24),ballMat);me.position.set(x,y,z);scene.add(me);
@@ -6893,6 +6894,10 @@ function snowTick(a,i,dt){a.vy-=20*dt;const n=3,s=dt/n;let hit=null,blk=false;
     for(const m of mobs)if(m!==a.owner&&!m.dying&&Math.abs(a.x-m.x)<m.w+.15&&Math.abs(a.z-m.z)<m.w+.15&&a.y>m.y&&a.y<m.y+m.h){hit=m;break;}
     if(a.owner!=='player'&&!P.dead&&!P.spec&&Math.abs(a.x-P.x)<.4&&Math.abs(a.z-P.z)<.4&&a.y>P.y&&a.y<P.y+1.85){P.kx+=a.vx*.12;P.kz+=a.vz*.12;blk=true;}}
   a.me.position.set(a.x,a.y,a.z);
+  if(a.egg&&!hit&&!blk&&a.owner==='player'&&MP.others)for(const[id,o]of MP.others){if(Math.abs(a.x-o.x)<.45&&Math.abs(a.z-o.z)<.45&&a.y>o.y&&a.y<o.y+1.85){mpHit(id,2,'Hit by an egg');blk=true;break;}}
+  if(a.egg&&(hit||blk||a.life>6)){if(hit)hurtMob(hit,2,a.owner==='player'?'player':null);burst(a.x,a.y,a.z,[1,.95,.75],8);sfx('splash');
+    if(Math.random()<.125){const n=Math.random()<1/32?4:1;for(let k=0;k<n;k++){const c=spawnMob('chicken',a.x-a.vx*.02+(Math.random()-.5)*.4,Math.floor(a.y)+(SOLID[get(Math.floor(a.x),Math.floor(a.y),Math.floor(a.z))]?1:0),a.z-a.vz*.02+(Math.random()-.5)*.4);babyfy(c,300);hearts(c);}if(Math.hypot(a.x-P.x,a.z-P.z)<30)flash(n>1?'🐣 Four chicks hatched from the egg!':'🐣 A chick hatched from the egg!');}
+    killArrow(i);return;}
   if(hit){if(SNOW_HURTS[hit.type]){hurtMob(hit,4,a.owner==='player'?'player':a.owner&&a.owner.T?a.owner:null);burst(a.x,a.y,a.z,[1,.6,.2],6);}else{hit.kx+=a.vx*.08;hit.kz+=a.vz*.08;}}
   if(hit||blk||a.life>6){burst(a.x,a.y,a.z,[.95,.97,1],6);killArrow(i);}}
 function launchFirework(){const me=new THREE.Mesh(sbox(.12,.4,.12),lam('#d83a3a'));const x=P.x-Math.sin(yaw)*1.2,z=P.z-Math.cos(yaw)*1.2;me.position.set(x,P.y+.5,z);scene.add(me);
