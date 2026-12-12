@@ -581,7 +581,7 @@ if(!window.THREE){document.body.insertAdjacentHTML('beforeend','<div id="err">Th
    ========================================================= */
 const BIG=(()=>{try{return localStorage.getItem('blockland-last')==='hardcore';}catch(e){return false;}})();
 const CS=16,NCX=BIG?60:48,NCZ=BIG?44:32,NC=NCX,WX=CS*NCX,WZ=CS*NCZ,OLDW=512,CXW=256,WY=96,SEA=22,DAY=900,DAYPART=.68;
-const T=16,NT=289;
+const T=16,NT=295;
 const WATER=11,CHEST=25,FURNACE=29,BEDROCK=10,TABLE=30,FARMLAND=42,WHEAT0=43,WHEAT1=44,TORCH=49,BED=54,FIRE=61,LAVA=62,PORTAL=63,GLOW=64,OBSIDIAN=50,NETHERRACK=51;
 const DIRS6=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
 const SAVE_KEY='blockland-world-v3',CHAR_KEY='blockland-character',LAST_KEY='blockland-last';
@@ -891,6 +891,12 @@ paint(285,(x,y)=>{const d=Math.max(Math.abs(x-7.5),Math.abs(y-7.5));return d>6?j
 paint(286,(x,y)=>R()<.15?jit([10,90,96],10):jit([20,128,132],16)); // warped wart block
 paint(287,(x,y)=>{if(y>=3&&y<=7&&x>=3&&x<=12&&!(y===3&&(x<5||x>10))){return(x===5&&y===5)||(x===9&&y===4)?[250,140,40]:jit([24,160,140],10);}if(y>=8&&y<=13&&x>=7&&x<=8)return jit([230,170,110],6);return null;}); // warped fungus
 paint(288,(x,y)=>{if(y%4===3)return jit([28,70,72],6);return jit((x+(y>>2)*5)%8===0?[34,90,90]:[44,112,112],6);}); // warped planks
+paint(289,(x,y)=>{const e=x%8===0||y%8===0;return e?jit([150,96,150],6):jit((x+y)%5===0?[184,124,184]:[170,112,170],8);}); // purpur
+paint(290,(x,y)=>x<2||x>13?jit([150,96,150],6):x%4===1?jit([186,130,186],6):jit([170,114,170],6)); // purpur pillar side
+paint(291,(x,y)=>{const d=Math.max(Math.abs(x-7.5),Math.abs(y-7.5));return d>6?jit([150,96,150],6):d%3<1?jit([186,130,186],6):jit([166,110,166],6);}); // purpur pillar top
+paint(292,(x,y)=>{const row=y>>2,off=row%2?4:0;if(y%4===3||(x+off)%8===7)return jit([190,190,140],6);return jit([226,228,172],8);}); // end stone bricks
+paint(293,(x,y)=>{if(x>=7&&x<=8&&y>=2)return jit([250,245,240],4);if(y>=13&&x>=5&&x<=10)return jit([120,90,140],6);return null;}); // end rod
+paint(294,(x,y)=>hash3(x,y,0,4747)<.12?jit([220,160,255],20):jit([10,6,18],4)); // end gateway
 paint(281,(x,y)=>{if(x<2||x>13||y<2||y>13)return jit([200,200,196],6);return jit((x+y)%7===0?[226,226,222]:[244,244,240],6);}); // bed pillow
 paint(278,()=>jit([196,104,46],18)); // red sand
 paint(279,(x,y)=>{const r=hash3(x,y,7,5);return r<.18?jit([92,64,44],10):r<.3?jit([120,110,100],10):jit([122,86,58],14);}); // coarse dirt
@@ -1022,7 +1028,7 @@ const NETHBLK=293,SECRETSHELF=294;B(293,'Block of netherite',[257,257,257],10,{t
 B(294,'Secret bookshelf',[32,8,8],1.5,{tool:'axe',pass:1});
 const RCTABLE=295,UNENCH=296;B(295,'Reverse crafting table',[259,258,8],2.5,{tool:'axe'});B(296,'Reverse enchanting table',[261,260,51],5,{tool:'pick'});
 const CONC0=297,CONC_OF={};COLS.forEach((c,i)=>{B(297+i,c[1]+' concrete',[262+i,262+i,262+i],1.8,{tool:'pick'});CONC_OF[c[0]]=297+i;});
-const REDSAND=313,COARSE=314,DEADBUSH=315;B(313,'Red sand',[278,278,278],.5,{tool:'shovel'});B(314,'Coarse dirt',[279,279,279],.5,{tool:'shovel'});B(315,'Dead bush',[280,280,280],0,{cross:1,drop:-1});B(332,'Pumpkin stem',[52,52,52],0,{cross:1,drop:447});B(333,'Melon stem',[52,52,52],0,{cross:1,drop:448});B(334,'Warped stem',[284,285,285],2,{tool:'axe'});B(335,'Warped nylium',[283,282,51],.4,{tool:'pick',lvl:0,drop:51});B(336,'Warped wart block',[286,286,286],1,{tool:'hoe'});B(337,'Warped fungus',[287,287,287],0,{cross:1});B(338,'Warped planks',[288,288,288],2,{tool:'axe'});const PSTEM=332,MSTEMC=333,WSTEM=334,WNYL=335,WWART=336,WFUNG=337,WPLANK=338;
+const REDSAND=313,COARSE=314,DEADBUSH=315;B(313,'Red sand',[278,278,278],.5,{tool:'shovel'});B(314,'Coarse dirt',[279,279,279],.5,{tool:'shovel'});B(315,'Dead bush',[280,280,280],0,{cross:1,drop:-1});B(332,'Pumpkin stem',[52,52,52],0,{cross:1,drop:447});B(333,'Melon stem',[52,52,52],0,{cross:1,drop:448});B(334,'Warped stem',[284,285,285],2,{tool:'axe'});B(335,'Warped nylium',[283,282,51],.4,{tool:'pick',lvl:0,drop:51});B(336,'Warped wart block',[286,286,286],1,{tool:'hoe'});B(337,'Warped fungus',[287,287,287],0,{cross:1});B(338,'Warped planks',[288,288,288],2,{tool:'axe'});B(339,'Purpur block',[289,289,289],2,{tool:'pick',lvl:0});B(340,'Purpur pillar',[290,291,291],2,{tool:'pick',lvl:0});B(341,'End stone bricks',[292,292,292],3,{tool:'pick',lvl:0});B(342,'End rod',[293,293,293],0,{cross:1,glow:1});B(343,'End gateway',[294,294,294],-1,{liquid:1,portal:1,glow:1});const PURPUR=339,PURPIL=340,ENDBRICK=341,ENDROD=342,GATEWAY=343,PSTEM=332,MSTEMC=333,WSTEM=334,WNYL=335,WWART=336,WFUNG=337,WPLANK=338;
 const BED_HEAD={},BED_FOOT={};{let hid=316;for(const f of[...BEDS]){B(hid,BL[f].n,[BL[f].t[0],281,8],.3,{tool:'axe',cut:1,drop:f<100?f:1000+f});BED_HEAD[f]=hid;BED_FOOT[hid]=f;hid++;}for(const h in BED_FOOT)BEDS.add(+h);}
 const bedFootOf=(x,y,z)=>{const b=get(x,y,z);if(BED_HEAD[b])return[x,y,z];if(BED_FOOT[b]){const p=bedPartner(x,y,z);return p||[x,y,z];}return null;},bedTaken=new Map();
 const bedPartner=(x,y,z)=>{const b=get(x,y,z),want=BED_HEAD[b]||BED_FOOT[b];if(!want)return null;for(const[dx,dz]of[[1,0],[-1,0],[0,1],[0,-1]])if(get(x+dx,y,z+dz)===want)return[x+dx,y,z+dz];return null;};
@@ -1031,7 +1037,7 @@ function pairBeds(){const isFoot=new Uint8Array(512);for(const f in BED_HEAD)isF
   for(let y=1;y<WY-1;y++)for(let z=1;z<WZ-1;z++)for(let x=1;x<WX-1;x++){const i=idx(x,y,z),b=world[i];if(!isFoot[b]||done.has(i))continue;done.add(i);let ok=false;
     for(const[dx,dz]of[[1,0],[-1,0],[0,1],[0,-1]]){const j=idx(x+dx,y,z+dz);if(world[j]===b&&!done.has(j)){world[j]=BED_HEAD[b];done.add(j);ok=true;break;}}
     if(!ok)for(const[dx,dz]of[[1,0],[0,1],[-1,0],[0,-1]]){const j=idx(x+dx,y,z+dz);if(world[j]===0&&SOLID[world[idx(x+dx,y-1,z+dz)]]){world[j]=BED_HEAD[b];done.add(j);break;}}}}
-const NB=339,RIDEB=103,BARS=102,TABLE2=99,CHAIR=100,TV=101,ASPHALT=95,ROADLINE=96,ARENAC=97,ZEBRA=98,LADDER=89,SEAWEED=87,PICKLE=88,BANKC=76,ENCHT=77,HEDGE=82,CLOUD=83,SKYGLASS=84,ATM=85,ANCIENT=86;
+const NB=344,RIDEB=103,BARS=102,TABLE2=99,CHAIR=100,TV=101,ASPHALT=95,ROADLINE=96,ARENAC=97,ZEBRA=98,LADDER=89,SEAWEED=87,PICKLE=88,BANKC=76,ENCHT=77,HEDGE=82,CLOUD=83,SKYGLASS=84,ATM=85,ANCIENT=86;
 const SOLID=new Uint8Array(512),OPAQ=new Uint8Array(512);
 for(let i=1;i<NB;i++){const b=BL[i];SOLID[i]=(b.liquid||b.cross||b.pass)?0:1;OPAQ[i]=(b.liquid||b.cut||b.cross)?0:1;}
 const PLANT_ON={337:[335,138,51,137],332:[42],333:[42],265:[1,2,12,259],258:[1,2,4,12,259,258],260:[1,2,12,259],160:[1,2,3,4,9,12,28,32,149,161,178,7,40],142:[138,51,137,149,1,2,3,9,12],143:[138,51,137,149,1,2,3,9,12],87:[4,26,2,3,9,87],88:[4,26,2,3,9],78:[FARMLAND],80:[FARMLAND],73:[1,2,12,42],74:[1,2,12,42],181:[1,2,12,42],182:[1,2,12,42],43:[FARMLAND],44:[FARMLAND],45:[1,2,12],46:[1,2,12],47:[1,2,12],244:[1,2,12],245:[1,2,12],246:[1,2,12],247:[1,2,12],248:[1,2,12],249:[1,2,12],250:[1,2,12],251:[1,2,12],252:[1,2,12],253:[1,2,12],48:[1,2,4,12,48]};
@@ -1291,7 +1297,7 @@ RC(372,1,['MMM','M.M'],{M:178});RC(373,1,['M.M','MMM','MMM'],{M:178});RC(374,1,[
 RS(290,1,[289,289,134,134]);
 RC(1136,1,['BBB','.I.','III'],{B:32,I:133});
 RC(305,1,['SIS','T.T','.S.'],{S:130,I:133,T:162});RC(1145,1,['.R.','CCC'],{R:250,C:9});
-RS(337,1,[103,134]);RS(338,1,[116,134]);RS(339,1,[341,134]);RS(343,1,[1147,232,449]);RS(343,1,[342,342,342,342,342,342,342,342,342]);RS(447,4,[1147]);RS(1338,4,[1334]);RS(448,1,[341]);
+RS(337,1,[103,134]);RS(338,1,[116,134]);RS(339,1,[341,134]);RS(343,1,[1147,232,449]);RS(343,1,[342,342,342,342,342,342,342,342,342]);RS(447,4,[1147]);RS(1338,4,[1334]);RC(1339,4,['CC','CC'],{C:355});RC(1341,4,['EE','EE'],{E:1113});RS(448,1,[341]);
 RS(345,1,[164,162]);RC(356,1,['III','.RW'],{I:133,R:179,W:'planks'});RS(359,1,[356,1016,133,133]);RC(360,1,['III','GII'],{I:133,G:356});RC(363,1,['MMM','.D.'],{M:360,D:135});RC(361,1,['III','T.I','III'],{I:133,T:1114});RS(362,2,[1114,355,133]);RC(354,1,['FSF','FLF','F.F'],{F:163,S:162,L:136});RS(355,3,[164,262]);RC(1155,1,['SS'],{S:3});RC(1157,1,['CCC','CBC','CRC'],{C:9,B:170,R:179});RC(1159,1,['.G.','GLG','.G.'],{G:134,L:180});RC(1160,1,['C','C','C'],{C:178});RS(1161,1,[351,351,351,351]);RS(1170,1,[352,352,352,352]);RS(1173,1,[14,14,14,14,14,14,14,14,14]);RS(1174,1,[1173,1173,1173,1173,1173,1173,1173,1173,1173]);RS(14,4,[351,351,351,351,1161]);RC(1164,1,['III','IRI','IGI'],{I:133,R:179,G:16});RC(1162,1,['GGG','GRG','GEG'],{G:134,R:179,E:166});RC(1163,1,['GGG','GCG','GGG'],{G:134,C:25});RC(349,1,['SSS','SSS','.T.'],{S:162,T:130});RS(1153,1,[232,232,232,232,168]);RS(1154,1,[169,169,169,169,232]);RC(304,1,['GEG','GDG','.G.'],{G:134,E:166,D:135});
 [[124,284],[144,285],[149,286],[154,287],[159,288],[212,280],[213,281],[214,282],[215,283]].forEach(([d,n])=>RS(n,1,[d,290]));
 RC(291,1,['PIP','PPP','.P.'],{P:'planks',I:133});[['planks',298],['stone',299],[133,292],[134,300],[135,301]].forEach(([m,id])=>RC(id,1,['..M','.S.','S..'],{M:m,S:130}));RS(302,1,[301,290]);
@@ -3921,7 +3927,7 @@ function vao(x,y,z,d,a1,a2,c){const n=[x+d[0],y+d[1],z+d[2]],o1=c[a1]?1:-1,o2=c[
 const SKYL=new Uint8Array(WX*WY*WZ),BLKL=new Uint8Array(WX*WY*WZ);
 const LQM=(1<<23)-1,LQ=new Int32Array(LQM+1);
 const COST=new Uint8Array(512);COST[11]=2;COST[6]=1;COST[19]=1;
-const EMIT=new Uint8Array(512);EMIT[88]=10;EMIT[49]=14;EMIT[61]=15;EMIT[62]=15;EMIT[63]=11;EMIT[64]=15;
+const EMIT=new Uint8Array(512);EMIT[88]=10;EMIT[49]=14;EMIT[61]=15;EMIT[62]=15;EMIT[63]=11;EMIT[64]=15;EMIT[342]=14;EMIT[343]=12;
 const ISL=new Uint8Array(512);for(const i of[62,105,106,107,108,109]){ISL[i]=1;EMIT[i]=i===62?15:13;}
 const lLevel=b=>b===62||b===109?0:(b>=105&&b<=108?b-104:99),lTop=b=>b===62?.88:b===109?1:Math.max(.12,(5-(b-104))/5*.88);
 EMIT[112]=12;EMIT[243]=3;EMIT[266]=14;EMIT[141]=15;EMIT[171]=7;EMIT[167]=4;EMIT[162]=8;EMIT[163]=8;EMIT[164]=9;
@@ -4472,6 +4478,8 @@ for(const m of mobs)if(m.leash==='player')unleash(m,true);$('boss').hidden=true;
   const v=$('vig');v.style.transition='none';v.style.background=to===1?'#3a0a06':to===2?'#1a0828':'#000';v.style.opacity='1';
   setTimeout(()=>{v.style.transition='opacity .9s';v.style.opacity='0';setTimeout(()=>{v.style.background='';v.style.transition='';},950);},300);}
 function portalCheck(dt){const fx=Math.floor(P.x),fz=Math.floor(P.z),ov=$('portalov');
+  if(dim===2&&END&&END.outer&&!P.portalLock&&!P.dead&&(get(fx,Math.floor(P.y+.2),fz)===GATEWAY||get(fx,Math.floor(P.y+1.2),fz)===GATEWAY)){const back=Math.hypot(P.x-END.outer.x,P.z-END.outer.z)<END.outer.r+20,to=back?END.outer.home:END.outer.land;
+    if(P.riding)return;teleport(to.x,to.y,to.z);P.portalLock=true;P.vy=0;sfx('portal');burst(P.x,P.y+1,P.z,[.8,.5,1],30);flash(back?'Back to the main End island':'Welcome to the outer End islands! Look for the End cities and the End ship');return;}
   {const inE=get(fx,Math.floor(P.y+.2),fz)===END_P||get(fx,Math.floor(P.y+1.2),fz)===END_P;
     if(inE&&!P.portalLock&&!P.riding&&!P.dead){sfx('portal');if(dim===2){switchDim(0,0,0,false);showWin();}else{switchDim(2,0,0,false);flash('You fell into The End!');}return;}}
   const inP=get(fx,Math.floor(P.y+.2),fz)===PORTAL||get(fx,Math.floor(P.y+1.2),fz)===PORTAL;
@@ -6032,16 +6040,46 @@ function generateEnd(){world.fill(0);CHEST_T.clear();villages.length=0;const s=s
     pillars.push({x:px,y:top+h+2,z:pz,caged});}
   for(let x=-1;x<=1;x++)for(let z=-1;z<=1;z++)S(cx+x,top+1,cz+z,BEDROCK);
   for(let x=-2;x<=2;x++)for(let z=-2;z<=2;z++)S(cx+36+x,top+1,cz+z,OBSIDIAN);
-  END={x:cx+.5,z:cz+.5,top,pillars};if(dragonDead)exitPortal(true);
+  END={x:cx+.5,z:cz+.5,top,pillars};if(dragonDead){exitPortal(true);outerEnd(cx,cz,top,s);}
   addPlace('The End',cx,top+12,cz);addPlace('Void Dragon nest',cx,top+4,cz);
   edits.forEach((id,k)=>{const p=k.split(',').map(Number);if(p[0]>=0&&p[0]<WX&&p[1]>=0&&p[1]<WY&&p[2]>=0&&p[2]<WZ)world[idx(p[0],p[1],p[2])]=id;});
   spawnPt={x:cx+36.5,y:top+2,z:cz+.5};scanCrops();computeAllLight();}
+// after the dragon is beaten: a gateway on the main island leads to a big outer island with End cities and an End ship
+function endCity(x0,z0,y0,big){const floors=big?5:3;let y=y0,w=9;
+  for(let f=0;f<floors;f++){const x1=x0+(9-w)/2,z1=z0+(9-w)/2,h=6;
+    for(let dy=0;dy<=h;dy++)for(let dz=0;dz<w;dz++)for(let dx=0;dx<w;dx++){const e=dx===0||dz===0||dx===w-1||dz===w-1,c=(dx===0||dx===w-1)&&(dz===0||dz===w-1);
+      S(x1+dx,y+dy,z1+dz,dy===0||dy===h?PURPUR:c?PURPIL:e?((dy===2||dy===3)&&(dx===Math.floor(w/2)||dz===Math.floor(w/2))?16:PURPUR):0);}
+    for(let dy=1;dy<h;dy++)S(x1+1,y+dy,z1+1,LADDER);S(x1+1,y+h,z1+1,LADDER);
+    chestAt(x1+w-2,y+1,z1+w-2,'endcity');if(f%2===0)chestAt(x1+w-2,y+1,z1+1,'endcity');S(x1+Math.floor(w/2),y+h-1,z1+Math.floor(w/2),ENDROD);
+    for(const[cx2,cz2]of[[x1,z1],[x1+w-1,z1],[x1,z1+w-1],[x1+w-1,z1+w-1]])S(cx2,y+h+1,cz2,ENDROD);
+    if(f===0)for(let dy=1;dy<=3;dy++)S(x1+Math.floor(w/2),y+dy,z1+w-1,0);
+    y+=h;if(f%2===1&&w>5)w-=2;}
+  // a lookout room on top with the best treasure
+  for(let dz=0;dz<5;dz++)for(let dx=0;dx<5;dx++){S(x0+2+dx,y,z0+2+dz,PURPUR);if(dx===0||dz===0||dx===4||dz===4)S(x0+2+dx,y+1,z0+2+dz,PURPIL);}
+  chestAt(x0+4,y+1,z0+4,'endcity');S(x0+4,y+2,z0+4,ENDROD);addPlace(big?'Big End city':'End city',x0+4,y+4,z0+4);}
+function endShip(x0,z0,y0){// an End ship resting on the ground: purpur hull, end stone brick deck, a mast and a magenta sail, and an elytra chest in the cabin
+  const L=21;for(let i=0;i<L;i++){const half=i<3?i:i>L-4?L-1-i:3;for(let dz=-half;dz<=half;dz++){const z=z0+dz,x=x0+i;
+      S(x,y0,z,PURPUR);if(Math.abs(dz)===half){S(x,y0+1,z,PURPUR);S(x,y0+2,z,PURPUR);}else S(x,y0+2,z,ENDBRICK);}}
+  for(let i=L-6;i<L-1;i++)for(let dz=-2;dz<=2;dz++)for(let dy=3;dy<=6;dy++){const e=i===L-6||i===L-2||Math.abs(dz)===2||dy===6;S(x0+i,y0+dy,z0+dz,e?PURPUR:0);}
+  for(let dy=3;dy<=4;dy++)S(x0+L-6,y0+dy,z0,0);chestAt(x0+L-3,y0+3,z0,'endship');S(x0+L-3,y0+5,z0,ENDROD);
+  for(let dy=3;dy<=14;dy++)S(x0+8,y0+dy,z0,PURPIL);for(let dy=6;dy<=13;dy++)for(let dz=-3;dz<=3;dz++)if(dz)S(x0+8,y0+dy,z0+dz,CONC_OF.magenta);S(x0+8,y0+15,z0,ENDROD);
+  S(x0,y0+3,z0,ENDROD);S(x0+L-1,y0+3,z0,ENDROD);addPlace('End ship',x0+10,y0+8,z0);}
+function outerEnd(cx,cz,top,s){const ox=cx-150,oz=cz,R=46;if(ox-R<4)return;
+  for(let x=ox-R-8;x<=ox+R+8;x++)for(let z=oz-R-8;z<=oz+R+8;z++){const d=Math.hypot(x-ox,z-oz),r=R+vnoise(x/11,z/11,s+7)*8;if(d>=r)continue;
+    const th=Math.round((1-(d/r)**2)*14)+2,bump=Math.round(vnoise(x/7,z/7,s+8)*2);for(let y=top-th;y<=top+bump;y++)S(x,y,z,ENDSTONE);}
+  const ground=(x,z)=>{let y=top+4;while(y>top-20&&!get(x,y,z))y--;return y;};
+  endCity(ox-20,oz-14,ground(ox-16,oz-10)+1,true);endCity(ox+12,oz+6,ground(ox+16,oz+10)+1,false);endShip(ox-12,oz+24,ground(ox,oz+24)+1);
+  // gateways: one floating at the edge of the main island, one back home on the outer island
+  const gate=(x,y,z)=>{S(x,y-1,z,BEDROCK);S(x,y,z,GATEWAY);S(x,y+1,z,GATEWAY);S(x,y+2,z,BEDROCK);for(const[dx,dz]of[[1,1],[1,-1],[-1,1],[-1,-1]])for(let dy=-1;dy<=2;dy++)S(x+dx,y+dy,z+dz,BEDROCK);};
+  const gx=cx-30,gz=cz,gy=ground(gx,gz)+1;gate(gx,gy,gz);addPlace('End gateway',gx,gy+3,gz);
+  const hx=ox+30,hz=oz,hy=ground(hx,hz)+1;gate(hx,hy,hz);addPlace('Gateway home',hx,hy+3,hz);
+  END.outer={x:ox,z:oz,r:R,land:{x:ox+26.5,y:ground(ox+26,oz)+1,z:oz+.5},home:{x:gx+4.5,y:ground(gx+4,gz)+1,z:gz+.5}};}
 function exitPortal(gen){if(!END)return;const cx=Math.floor(END.x),cz=Math.floor(END.z),y=END.top+1,put=gen?S:setQuiet;
   for(let x=-2;x<=2;x++)for(let z=-2;z<=2;z++){const ring=Math.abs(x)===2||Math.abs(z)===2;put(cx+x,y,cz+z,ring?BEDROCK:END_P);put(cx+x,y-1,cz+z,BEDROCK);}
   for(let k=1;k<=3;k++)put(cx+2,y+k,cz+2,BEDROCK);put(cx+2,y+4,cz+2,TORCH);
   if(!gen){rebuildAround(cx-3,cz-3,cx+3,cz+3);addPlace('Exit portal',cx,y+3,cz);labelKey='';}}
 function populateEnd(){if(!END)return;
-  if(dragonDead){say('🌌 The Void Dragon is gone. Use the exit portal in the middle of the island to go home','sys');return;}
+  if(dragonDead){say('🌌 The Void Dragon is gone. Use the exit portal in the middle of the island to go home, or jump into the End gateway to visit the End cities','sys');return;}
   const d=spawnMob('dragon',END.x,END.top+24,END.z);d.keep=true;d.mode='circle';d.modeT=8;d.vx=d.vy=d.vz=0;
   for(const p of END.pillars){const c=spawnMob('crystal',p.x+.5,p.y,p.z+.5);c.keep=true;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(6),3));c.beam=new THREE.Line(g,beamMat);c.beam.frustumCulled=false;scene.add(c.beam);}
   say('🐉 The Void Dragon lives here! The pink crystals on top of the pillars heal it. Break them first (arrows work great), then defeat the dragon','sys');
@@ -6070,7 +6108,7 @@ function dragonTick(m,dt,dist){const md=m.mdl,E=END,sim=ui==='play'||ui==='inv';
 function showBoss(m,name){bossSeen=performance.now();const b=$('boss');if(b.hidden)b.hidden=false;if($('bossName').textContent!==name)$('bossName').textContent=name;$('bossFill').style.width=Math.max(0,m.hp/m.maxHp*100).toFixed(1)+'%';}
 function dragonDefeated(m){dragonDead=true;setTimeout(()=>{dropItem(354,1,m.x,m.y+1,m.z);dropItem(355,16,m.x,m.y+1,m.z);say('🪽 The Void Dragon dropped an elytra and fireworks rockets!','sys');},1200);sfx('boom');for(let k=0;k<6;k++)setTimeout(()=>{burst(m.x+(Math.random()-.5)*4,m.y+1.5+(Math.random()-.5)*3,m.z+(Math.random()-.5)*4,[.8,.4,1],16);sfx('boom');},k*300);
   setTimeout(()=>{exitPortal(false);sfx('portal');},1200);
-  say('🏆 You defeated the Void Dragon! An exit portal appeared in the middle of the island. Jump in to go home','sys');flash('You defeated the Void Dragon!');
+  say('🏆 You defeated the Void Dragon! An exit portal appeared in the middle of the island. Jump in to go home. Next time you come to The End, an End gateway will take you to the End cities','sys');flash('You defeated the Void Dragon!');
   if(MP.conns.length)mpSend({t:'c',n:'🏆',text:charCfg.name+' defeated the Void Dragon!'});saveNow();}
 function endSpawn(){if(!END)return;let n=0;for(const m of mobs)if(m.type==='voidwalker'&&!m.dying)n++;
   if(n<8&&Math.random()<.4){const s2=nSpot(END.x,END.z,38,3,6);if(s2)spawnMob('voidwalker',s2.x,s2.y,s2.z);}
@@ -7087,6 +7125,8 @@ function releaseUse(){useHeld=false;if(charge<0)return;const c=Math.min(1,charge
 
 /* ---------- chests & loot ---------- */
 const LOOT={
+  endcity:[[.7,135,2,7],[.5,133,4,10],[.5,134,3,9],[.45,166,2,6],[.35,289,1,3],[.25,1135,1,2],[.3,440,1,1],[.25,441,1,1],[.2,442,1,1],[.08,443,1,1],[.2,451,1,1],[.2,452,1,1],[.2,453,1,1],[.15,454,1,1],[.12,354,1,1],[.4,'t3',1,1],[.3,1342,2,6]],
+  endship:[[1,354,1,1],[1,135,3,8],[.6,442,1,1],[.5,289,1,3],[.5,454,1,1],[.4,451,1,1],[.5,'t3',1,1],[.5,166,3,8]],
   ancient:[[.55,454,1,1],[.6,135,1,3],[.5,180,4,10],[.5,'t3',1,1],[.4,113,1,1],[.4,1166,1,1],[.5,253,1,2],[.3,354,1,1]],
   potions:[[1,318,1,2],[.8,310,1,2],[.7,309,1,1],[.6,311,1,2],[.6,312,1,1],[.5,307,1,1],[.5,313,1,1],[.5,333,1,2],[.5,331,1,2],[.4,334,1,2],[.4,330,1,1],[.3,308,1,1],[.3,317,1,1]],
   outpost:[[1,171,6,16],[.7,102,2,5],[.5,305,1,1],[.6,166,1,4],[.5,133,1,3],[.3,175,1,1],[.2,'t2',1,1]],
@@ -7422,10 +7462,10 @@ const ADV=[["minecraft","mc","🪵","Minecraft","Craft a crafting table",1],
 ["the_end","en","🌌","The End","Go to The End",1],
 ["free_end","en","🐉","Free the End","Defeat the Ender Dragon",1],
 ["next_gen","en","🥚","The Next Generation","Hold the dragon egg",0],
-["getaway","en","🌀","Remote Getaway","Escape through an End gateway",0],
+["getaway","en","🌀","Remote Getaway","Escape through an End gateway",1],
 ["end_again","en","🔮","The End... Again...","Respawn the Ender Dragon",0],
 ["mint","en","🫙","You Need a Mint","Collect dragon breath in a bottle",0],
-["end_city","en","🏙️","The City at the End of the Game","Go into an End city",0],
+["end_city","en","🏙️","The City at the End of the Game","Go into an End city",1],
 ["sky_limit","en","🪽","Sky's the Limit","Get an elytra",1],
 ["great_view","en","🎈","Great View From Up Here","Float up 50 blocks with levitation",0],
 ["adventure","ad","🗡️","Adventure","Kill a mob, or be killed by one",1],
@@ -7533,7 +7573,7 @@ function advTick(){if(!advOn()||P.dead||ui==='menu'||ui==='char'||!world)return;
   if(dim===1){advance('deeper');advance('nether');advAdd('tourist',netherBiome(P.x,P.z));
     const nb=NF.bastion,nf=NF.fort;if(nb&&Math.abs(P.x-nb.x)<14&&Math.abs(P.z-nb.z)<14){advance('those_days');if(openChest)advance('war_pigs');}
     if(nf&&Math.abs(P.x-nf.x)<18&&Math.abs(P.z-nf.z)<18)advance('fortress');}
-  if(dim===2){advance('the_end_q');advance('the_end');}
+  if(dim===2){advance('the_end_q');advance('the_end');if(END&&END.outer&&Math.hypot(P.x-END.outer.x,P.z-END.outer.z)<END.outer.r+10){advance('getaway');for(const p of places)if(/End city/.test(p.name)&&Math.abs(p.x-P.x)<6&&Math.abs(p.z-P.z)<6){advance('end_city');break;}}}
   if(dim===0&&(worldType==='classic'||worldType==='hardcore')){const b=BIO[clamp(Math.floor(P.x),0,WX-1)+clamp(Math.floor(P.z),0,WZ-1)*WX];if(BIONAME[b])advAdd('adv_time',b);
     if(!advData.done.eye_spy)for(const p of places)if((p.name==='Stronghold'||p.name==='End portal room'||p.name==='Stronghold library')&&Math.hypot(p.x-P.x,p.z-P.z)<24&&Math.abs(p.y-P.y)<16){advance('eye_spy');break;}}
   if(P.riding&&P.riding.type==='strider')advance('boat_legs');}
