@@ -2603,7 +2603,7 @@ function mpPlayer(id,d){let o=MP.others.get(id);
     say('🌐 '+(d.n||'A player')+' joined the world','sys');renderMP();}
   if(d.n&&d.n!==o.n){o.n=d.n;o.m.g.remove(o.tag);o.tag=mpTag(d.n);o.m.g.add(o.tag);}
   if(d.h!=null){if(o.hp!=null&&d.h<o.hp)o.hurt=.35;o.hp=d.h;}o.dead=!!d.dd;o.gm=d.gm||0;
-  if(Array.isArray(d.ar)){const k=d.ar.slice(0,4).join(',');if(k!==o.ark){o.ark=k;setArmorLook(o.m,[0,1,2,3].map(i=>{const id=d.ar[i]|0,t=ITEMS[id];return t&&t.kind==='armor'&&t.slot===i?{id}:null;}));}}
+  if(Array.isArray(d.ar)){const k=d.ar.slice(0,4).join(',')+'|'+(Array.isArray(d.art)?d.art.join(','):'');if(k!==o.ark){o.ark=k;setArmorLook(o.m,[0,1,2,3].map(i=>{const id=d.ar[i]|0,t=ITEMS[id];return t&&t.kind==='armor'&&t.slot===i?{id,trim:Array.isArray(d.art)&&TRIMS[d.art[i]]?d.art[i]:0}:null;}));}}
   if(d.sw!=null&&d.sw!==o.swn){if(o.swn!=null)o.swing=.3;o.swn=d.sw;}setHeldLook(o.m,d.hd,d.oh);o.oh=d.oh|0;o.iv=!!d.iv;o.m.g.visible=!o.iv;if(o.tag)o.tag.visible=!o.iv;
   o.tx=d.x;o.ty=d.y;o.tz=d.z;o.tyaw=d.yaw||0;o.dim=d.d||0;o.last=performance.now();return o;}
 function mpRemove(id){const o=MP.others.get(id);if(!o)return;scene.remove(o.m.g);MP.others.delete(id);say('🌐 '+(o.n||'A player')+' left the world','sys');renderMP();}
@@ -2656,7 +2656,7 @@ function mpGotHit(d){if(P.dead||mode!=='survival')return;const dmg=Math.max(.5,M
   damagePlayer(dmg,(d.how==='shot'?'Shot by ':'Slain by ')+who,{x:+d.x,z:+d.z});
   if(P.dead){mpSend({t:'kill',v:charCfg.name,k:who,kid:d.from,how:d.how});say('☠️ You were '+(d.how==='shot'?'shot':'defeated')+' by '+who,'sys');}
   mpSendMe();}
-function mpSendMe(){if(!MP.id||!MP.conns.length)return;mpSend({t:'p',id:MP.id,n:charCfg.name,iv:fx.invis?1:0,ar:armor.map(a=>a?a.id:0),hd:inv[sel]?inv[sel].id:0,oh:offArr[0]?offArr[0].id:0,h:Math.ceil(P.hp),dd:P.dead?1:0,gm:mode==='creative'?1:mode==='spectator'?2:0,x:+P.x.toFixed(2),y:+P.y.toFixed(2),z:+P.z.toFixed(2),yaw:+yaw.toFixed(2),d:dim,sw:mpSwingN,
+function mpSendMe(){if(!MP.id||!MP.conns.length)return;mpSend({t:'p',id:MP.id,n:charCfg.name,iv:fx.invis?1:0,ar:armor.map(a=>a?a.id:0),art:armor.map(a=>a&&a.trim||0),hd:inv[sel]?inv[sel].id:0,oh:offArr[0]?offArr[0].id:0,h:Math.ceil(P.hp),dd:P.dead?1:0,gm:mode==='creative'?1:mode==='spectator'?2:0,x:+P.x.toFixed(2),y:+P.y.toFixed(2),z:+P.z.toFixed(2),yaw:+yaw.toFixed(2),d:dim,sw:mpSwingN,
       look:{skin:charCfg.skin,hair:charCfg.hair,style:charCfg.style,shirt:charCfg.shirt,pants:charCfg.pants,shoes:charCfg.shoes}});}
 // network sends run on a timer, not the draw loop, so they keep going in menus, paused screens and background tabs
 setInterval(()=>{if(!MP.conns.length)return;mpSendMe();if(MP.host){MP.timeT=(MP.timeT||0)-.12;if(MP.timeT<=0){MP.timeT=5;mpSend({t:'time',tod:timeOfDay,day:dayNum,rain:weather.target});}}},120);
@@ -4592,6 +4592,14 @@ function addArmorParts(m){const A=[];for(let s=0;s<4;s++){const mat=lam('#ffffff
   P2(1,m.root,.58,.78,.34,0,1.12,0);P2(1,m.armL,.32,.34,.32,0,-.13,0);P2(1,m.armR,.32,.34,.32,0,-.13,0);
   P2(2,m.root,.56,.16,.31,0,.8,0);P2(2,m.legL,.31,.44,.31,0,-.22,0);P2(2,m.legR,.31,.44,.31,0,-.22,0);
   P2(3,m.legL,.31,.24,.32,0,-.64,-.01);P2(3,m.legR,.31,.24,.32,0,-.64,-.01);
+  // armour trims: thin coloured lines just outside the armour, hidden until a trim is added
+  for(let s=0;s<4;s++){A[s].tmat=lam('#ffffff');m.mats.push(A[s].tmat);A[s].tmeshes=[];}
+  const T2=(s,par,w,h,d,x,y,z)=>{const me=part(par,w,h,d,A[s].tmat,x,y,z);me.visible=false;A[s].tmeshes.push(me);};
+  T2(0,m.head,.62,.05,.62,0,.36,0);T2(0,m.head,.07,.26,.62,0,.47,0);T2(0,m.head,.1,.07,.12,-.17,.31,.28);T2(0,m.head,.1,.07,.12,.17,.31,.28);
+  T2(1,m.root,.6,.05,.36,0,1.42,0);T2(1,m.root,.6,.05,.36,0,.86,0);for(const sx of[-.13,.13])T2(1,m.root,.05,.5,.36,sx,1.14,0);T2(1,m.root,.16,.16,.36,0,1.14,0);
+  T2(1,m.armL,.34,.05,.34,0,-.06,0);T2(1,m.armR,.34,.05,.34,0,-.06,0);T2(1,m.armL,.34,.04,.34,0,-.22,0);T2(1,m.armR,.34,.04,.34,0,-.22,0);
+  T2(2,m.root,.58,.05,.33,0,.84,0);for(const L of[m.legL,m.legR]){T2(2,L,.33,.05,.33,0,-.1,0);T2(2,L,.33,.05,.33,0,-.3,0);T2(2,L,.05,.4,.33,0,-.22,0);}
+  for(const L of[m.legL,m.legR]){T2(3,L,.33,.05,.34,0,-.56,-.01);T2(3,L,.05,.2,.34,0,-.66,-.01);}
   m.armor=A;}
 // items held in the hands: a flat picture of the item, like in the hotbar
 function addHeldParts(m){const mk2=()=>{const mt=new THREE.MeshLambertMaterial({transparent:true,alphaTest:.5,side:THREE.DoubleSide});mt.userData.base=new THREE.Color(1,1,1);m.mats.push(mt);return mt;};
@@ -4602,8 +4610,10 @@ function addHeldParts(m){const mk2=()=>{const mt=new THREE.MeshLambertMaterial({
 function setHeldLook(m,r,l){if(!m||!m.heldR)return;r=r|0;l=l|0;if(m.heldIds[0]===r&&m.heldIds[1]===l)return;m.heldIds=[r,l];
   const put=(me,id)=>{if(!id||!mpItemOK(id)){me.visible=false;return;}me.material.map=texOf(id);me.material.needsUpdate=true;me.visible=true;};
   put(m.heldR,r);const sh=l===SHIELD;put(m.shieldL,sh?l:0);put(m.heldL,sh?0:l);}
+const TRIMS={emerald:{n:'Emerald',id:166,c:'#2ee070'},diamond:{n:'Diamond',id:135,c:'#5ce8e4'},gold:{n:'Gold',id:134,c:'#f6c838'},lapis:{n:'Lapis',id:180,c:'#2a5ae0'},redstone:{n:'Redstone',id:179,c:'#e8262a'}};
 function setArmorLook(m,arr){for(let s=0;s<4;s++){const it=arr[s];const A=m.armor[s];
-  A.meshes.forEach(me=>me.visible=!!it);if(it)setCol(A.mat,TIERS[ITEMS[it.id].tier].a);}}
+  A.meshes.forEach(me=>me.visible=!!it);if(it)setCol(A.mat,TIERS[ITEMS[it.id].tier].a);
+  const tr=it&&TRIMS[it.trim];if(A.tmeshes){A.tmeshes.forEach(me=>me.visible=!!tr);if(tr)setCol(A.tmat,tr.c);}}}
 function applyLook(m,c){setCol(m.skin,c.skin);setCol(m.shirt,c.shirt);setCol(m.pants,c.pants);setCol(m.shoes,c.shoes);setCol(m.hair,c.hair);setHair(m,c.style);}
 
 function quadruped(o){
@@ -7176,7 +7186,7 @@ function fillSlot(el,s,ghost){el.classList.toggle('ench',!!(s&&s.ench));const im
   if(showDur){if(!bar){bar=document.createElement('span');bar.className='dur';bar.innerHTML='<i></i>';el.appendChild(bar);}
     const f=s.dur/d.dur;bar.hidden=false;const i=bar.firstChild;i.style.width=(f*100).toFixed(0)+'%';i.style.background='hsl('+Math.round(f*110)+',75%,50%)';}
   else if(bar)bar.hidden=true;
-  if(s){img.src=iconOf(s.id);img.hidden=false;c.textContent=s.count>1?s.count:'';el.title=d.n+(s.ench?' ('+enchText(s.ench)+')':'')+(s.dur!=null?' ('+s.dur+'/'+d.dur+')':'');el.classList.remove('ghost');}
+  if(s){img.src=iconOf(s.id);img.hidden=false;c.textContent=s.count>1?s.count:'';el.title=d.n+(s.trim&&TRIMS[s.trim]?' ('+TRIMS[s.trim].n+' trim)':'')+(s.ench?' ('+enchText(s.ench)+')':'')+(s.dur!=null?' ('+s.dur+'/'+d.dur+')':'');el.classList.remove('ghost');}
   else if(ghost){img.src=ghost;img.hidden=false;c.textContent='';el.title='';el.classList.add('ghost');}
   else{img.removeAttribute('src');img.hidden=true;c.textContent='';el.title='';el.classList.remove('ghost');}}
 function renderHotbar(){[...slotsEl.children].forEach((el,i)=>{fillSlot(el,inv[i]);el.classList.toggle('sel',i===sel);el.setAttribute('aria-label',inv[i]?itemDef(inv[i].id).n:'Empty slot');});updateHeld();}
@@ -7723,7 +7733,18 @@ function renderAnvil(msg){const L=$('anvilList');L.innerHTML='';const all=[...in
     const twin=all.find(t=>t!==o&&t.s.id===s.id);
     if(twin)row(s.id,'Join two '+d.n.toLowerCase()+'s','Makes one with both of their uses added together, and keeps the magic from both','Join',true,()=>{
       const t=twin.s;s.dur=Math.min(max,s.dur+t.dur+Math.round(max*.12));if(t.ench)for(const k in t.ench)applyEnch(s,k,t.ench[k]);twin.a[twin.i]=null;done(d,s);});
-    if(!m&&!twin)row(s.id,d.n+' ('+pct+'% left)','This one can only be fixed by joining it with another '+d.n.toLowerCase(),'Repair',false,()=>{});}}
+    if(!m&&!twin)row(s.id,d.n+' ('+pct+'% left)','This one can only be fixed by joining it with another '+d.n.toLowerCase(),'Repair',false,()=>{});}
+  // armour trims for netherite armour (worn or in your bag): 1 trim material paints coloured lines on it
+  const net=[...armor.map((s,i)=>({s,a:armor,i})),...inv.map((s,i)=>({s,a:inv,i}))].filter(o=>o.s&&o.s.id>=280&&o.s.id<=283);
+  if(net.length){const h=document.createElement('p');h.className='tip';h.textContent='Armour trims: give your netherite armour coloured lines. Each trim costs 1 emerald, diamond, gold ingot, lapis lazuli or redstone dust.';L.appendChild(h);
+    if(!worn.length&&!msg)$('anvilNote').textContent='Add a coloured trim to your netherite armour below.';
+    for(const o of net){const s=o.s,d=itemDef(s.id),r=document.createElement('div');r.className='brow';r.innerHTML='<div class="titem"><img alt="" src="'+iconOf(s.id)+'"><span></span></div>';
+      const sp=r.querySelector('span');sp.textContent=d.n+(o.a===armor?' (wearing)':'');const sm=document.createElement('small');sm.textContent=s.trim&&TRIMS[s.trim]?TRIMS[s.trim].n+' trim':'No trim yet';sp.appendChild(sm);
+      const bx=document.createElement('div');bx.style.cssText='display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end';
+      for(const k in TRIMS){const t=TRIMS[k],b=document.createElement('button');b.type='button';b.className='btn ghost small';b.textContent=t.n;b.style.borderColor=t.c;b.style.color=t.c;
+        b.disabled=s.trim===k||(mode!=='creative'&&countOf(t.id)<1);b.title=t.n+' trim (you have '+countOf(t.id)+' '+ITEMS[t.id].n.toLowerCase()+')';
+        b.addEventListener('click',()=>{if(mode!=='creative'){if(countOf(t.id)<1)return;takeN(t.id,1);}s.trim=k;sfx('anvil');burst(P.x,P.y+1.2,P.z,[1,.85,.4],12);invChanged();renderAnvil(t.n+' trim added to your '+d.n.toLowerCase()+'!');});bx.appendChild(b);}
+      r.appendChild(bx);L.appendChild(r);}}}
 function renderBrew(msg){const L=$('brewList');L.innerHTML='';const water=countOf(272),cr=mode==='creative';
   $('brewNote').textContent=msg||'Each potion needs a glass of water and one ingredient. Add gunpowder to a potion to make a splash potion you can throw. You have '+water+' glass'+(water===1?'':'es')+' of water.';
   const row=(icon,title,sub,label,ok,fn)=>{const r=document.createElement('div');r.className='brow';r.innerHTML='<div class="titem"><img alt="" src="'+iconOf(icon)+'"><span></span></div>';
