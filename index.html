@@ -581,7 +581,7 @@ if(!window.THREE){document.body.insertAdjacentHTML('beforeend','<div id="err">Th
    ========================================================= */
 const BIG=(()=>{try{return localStorage.getItem('blockland-last')==='hardcore';}catch(e){return false;}})();
 const CS=16,NCX=BIG?60:48,NCZ=BIG?44:32,NC=NCX,WX=CS*NCX,WZ=CS*NCZ,OLDW=512,CXW=256,WY=96,SEA=22,DAY=900,DAYPART=.68;
-const T=16,NT=299;
+const T=16,NT=300;
 const WATER=11,CHEST=25,FURNACE=29,BEDROCK=10,TABLE=30,FARMLAND=42,WHEAT0=43,WHEAT1=44,TORCH=49,BED=54,FIRE=61,LAVA=62,PORTAL=63,GLOW=64,OBSIDIAN=50,NETHERRACK=51;
 const DIRS6=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
 const SAVE_KEY='blockland-world-v3',CHAR_KEY='blockland-character',LAST_KEY='blockland-last';
@@ -901,6 +901,7 @@ paint(295,(x,y)=>{const n=vnoise(x/3,y/3,99);return jit(n<.4?[78,150,130]:n<.7?[
 paint(296,(x,y)=>{const row=y>>2,off=row%2?4:0;if(y%4===3||(x+off)%8===7)return jit([60,120,108],6);return jit([96,176,156],8);}); // prismarine bricks
 paint(297,(x,y)=>{if(x%8===0||y%8===0)return jit([30,56,48],5);return jit((x+y)%6===0?[60,96,82]:[46,82,70],6);}); // dark prismarine
 paint(298,(x,y)=>{if(x<2||x>13||y<2||y>13)return jit([150,190,180],6);const d=Math.abs(x-7.5)+Math.abs(y-7.5);return d<4?[250,255,250]:jit([206,232,224],8);}); // sea lantern
+paint(299,(x,y)=>{const e=x===0||y===0||x===15||y===15;return e?jit([120,86,50],8):R()<.2?jit([170,140,80],10):jit([150,120,66],10);}); // dirt path top
 paint(281,(x,y)=>{if(x<2||x>13||y<2||y>13)return jit([200,200,196],6);return jit((x+y)%7===0?[226,226,222]:[244,244,240],6);}); // bed pillow
 paint(278,()=>jit([196,104,46],18)); // red sand
 paint(279,(x,y)=>{const r=hash3(x,y,7,5);return r<.18?jit([92,64,44],10):r<.3?jit([120,110,100],10):jit([122,86,58],14);}); // coarse dirt
@@ -1032,7 +1033,7 @@ const NETHBLK=293,SECRETSHELF=294;B(293,'Block of netherite',[257,257,257],10,{t
 B(294,'Secret bookshelf',[32,8,8],1.5,{tool:'axe',pass:1});
 const RCTABLE=295,UNENCH=296;B(295,'Reverse crafting table',[259,258,8],2.5,{tool:'axe'});B(296,'Reverse enchanting table',[261,260,51],5,{tool:'pick'});
 const CONC0=297,CONC_OF={};COLS.forEach((c,i)=>{B(297+i,c[1]+' concrete',[262+i,262+i,262+i],1.8,{tool:'pick'});CONC_OF[c[0]]=297+i;});
-const REDSAND=313,COARSE=314,DEADBUSH=315;B(313,'Red sand',[278,278,278],.5,{tool:'shovel'});B(314,'Coarse dirt',[279,279,279],.5,{tool:'shovel'});B(315,'Dead bush',[280,280,280],0,{cross:1,drop:-1});B(332,'Pumpkin stem',[52,52,52],0,{cross:1,drop:447});B(333,'Melon stem',[52,52,52],0,{cross:1,drop:448});B(334,'Warped stem',[284,285,285],2,{tool:'axe'});B(335,'Warped nylium',[283,282,51],.4,{tool:'pick',lvl:0,drop:51});B(336,'Warped wart block',[286,286,286],1,{tool:'hoe'});B(337,'Warped fungus',[287,287,287],0,{cross:1});B(338,'Warped planks',[288,288,288],2,{tool:'axe'});B(339,'Purpur block',[289,289,289],2,{tool:'pick',lvl:0});B(340,'Purpur pillar',[290,291,291],2,{tool:'pick',lvl:0});B(341,'End stone bricks',[292,292,292],3,{tool:'pick',lvl:0});B(342,'End rod',[293,293,293],0,{cross:1,glow:1});B(343,'End gateway',[294,294,294],-1,{liquid:1,portal:1,glow:1});B(344,'Prismarine',[295,295,295],2,{tool:'pick',lvl:0});B(345,'Prismarine bricks',[296,296,296],2,{tool:'pick',lvl:0});B(346,'Dark prismarine',[297,297,297],2,{tool:'pick',lvl:0});B(347,'Sea lantern',[298,298,298],.4,{glow:1});const PRISM=344,PRISMB=345,DPRISM=346,SEALAN=347,PURPUR=339,PURPIL=340,ENDBRICK=341,ENDROD=342,GATEWAY=343,PSTEM=332,MSTEMC=333,WSTEM=334,WNYL=335,WWART=336,WFUNG=337,WPLANK=338;
+const REDSAND=313,COARSE=314,DEADBUSH=315;B(313,'Red sand',[278,278,278],.5,{tool:'shovel'});B(314,'Coarse dirt',[279,279,279],.5,{tool:'shovel'});B(315,'Dead bush',[280,280,280],0,{cross:1,drop:-1});B(332,'Pumpkin stem',[52,52,52],0,{cross:1,drop:447});B(333,'Melon stem',[52,52,52],0,{cross:1,drop:448});B(334,'Warped stem',[284,285,285],2,{tool:'axe'});B(335,'Warped nylium',[283,282,51],.4,{tool:'pick',lvl:0,drop:51});B(336,'Warped wart block',[286,286,286],1,{tool:'hoe'});B(337,'Warped fungus',[287,287,287],0,{cross:1});B(338,'Warped planks',[288,288,288],2,{tool:'axe'});B(339,'Purpur block',[289,289,289],2,{tool:'pick',lvl:0});B(340,'Purpur pillar',[290,291,291],2,{tool:'pick',lvl:0});B(341,'End stone bricks',[292,292,292],3,{tool:'pick',lvl:0});B(342,'End rod',[293,293,293],0,{cross:1,glow:1});B(343,'End gateway',[294,294,294],-1,{liquid:1,portal:1,glow:1});B(344,'Prismarine',[295,295,295],2,{tool:'pick',lvl:0});B(345,'Prismarine bricks',[296,296,296],2,{tool:'pick',lvl:0});B(346,'Dark prismarine',[297,297,297],2,{tool:'pick',lvl:0});B(347,'Sea lantern',[298,298,298],.4,{glow:1});B(348,'Dirt path',[2,299,2],.6,{tool:'shovel',drop:2});const DPATH=348,PRISM=344,PRISMB=345,DPRISM=346,SEALAN=347,PURPUR=339,PURPIL=340,ENDBRICK=341,ENDROD=342,GATEWAY=343,PSTEM=332,MSTEMC=333,WSTEM=334,WNYL=335,WWART=336,WFUNG=337,WPLANK=338;
 const BED_HEAD={},BED_FOOT={};{let hid=316;for(const f of[...BEDS]){B(hid,BL[f].n,[BL[f].t[0],281,8],.3,{tool:'axe',cut:1,drop:f<100?f:1000+f});BED_HEAD[f]=hid;BED_FOOT[hid]=f;hid++;}for(const h in BED_FOOT)BEDS.add(+h);}
 const bedFootOf=(x,y,z)=>{const b=get(x,y,z);if(BED_HEAD[b])return[x,y,z];if(BED_FOOT[b]){const p=bedPartner(x,y,z);return p||[x,y,z];}return null;},bedTaken=new Map();
 const bedPartner=(x,y,z)=>{const b=get(x,y,z),want=BED_HEAD[b]||BED_FOOT[b];if(!want)return null;for(const[dx,dz]of[[1,0],[-1,0],[0,1],[0,-1]])if(get(x+dx,y,z+dz)===want)return[x+dx,y,z+dz];return null;};
@@ -1041,7 +1042,7 @@ function pairBeds(){const isFoot=new Uint8Array(512);for(const f in BED_HEAD)isF
   for(let y=1;y<WY-1;y++)for(let z=1;z<WZ-1;z++)for(let x=1;x<WX-1;x++){const i=idx(x,y,z),b=world[i];if(!isFoot[b]||done.has(i))continue;done.add(i);let ok=false;
     for(const[dx,dz]of[[1,0],[-1,0],[0,1],[0,-1]]){const j=idx(x+dx,y,z+dz);if(world[j]===b&&!done.has(j)){world[j]=BED_HEAD[b];done.add(j);ok=true;break;}}
     if(!ok)for(const[dx,dz]of[[1,0],[0,1],[-1,0],[0,-1]]){const j=idx(x+dx,y,z+dz);if(world[j]===0&&SOLID[world[idx(x+dx,y-1,z+dz)]]){world[j]=BED_HEAD[b];done.add(j);break;}}}}
-const NB=348,RIDEB=103,BARS=102,TABLE2=99,CHAIR=100,TV=101,ASPHALT=95,ROADLINE=96,ARENAC=97,ZEBRA=98,LADDER=89,SEAWEED=87,PICKLE=88,BANKC=76,ENCHT=77,HEDGE=82,CLOUD=83,SKYGLASS=84,ATM=85,ANCIENT=86;
+const NB=349,RIDEB=103,BARS=102,TABLE2=99,CHAIR=100,TV=101,ASPHALT=95,ROADLINE=96,ARENAC=97,ZEBRA=98,LADDER=89,SEAWEED=87,PICKLE=88,BANKC=76,ENCHT=77,HEDGE=82,CLOUD=83,SKYGLASS=84,ATM=85,ANCIENT=86;
 const SOLID=new Uint8Array(512),OPAQ=new Uint8Array(512);
 for(let i=1;i<NB;i++){const b=BL[i];SOLID[i]=(b.liquid||b.cross||b.pass)?0:1;OPAQ[i]=(b.liquid||b.cut||b.cross)?0:1;}
 const PLANT_ON={337:[335,138,51,137],332:[42],333:[42],265:[1,2,12,259],258:[1,2,4,12,259,258],260:[1,2,12,259],160:[1,2,3,4,9,12,28,32,149,161,178,7,40],142:[138,51,137,149,1,2,3,9,12],143:[138,51,137,149,1,2,3,9,12],87:[4,26,2,3,9,87],88:[4,26,2,3,9],78:[FARMLAND],80:[FARMLAND],73:[1,2,12,42],74:[1,2,12,42],181:[1,2,12,42],182:[1,2,12,42],43:[FARMLAND],44:[FARMLAND],45:[1,2,12],46:[1,2,12],47:[1,2,12],244:[1,2,12],245:[1,2,12],246:[1,2,12],247:[1,2,12],248:[1,2,12],249:[1,2,12],250:[1,2,12],251:[1,2,12],252:[1,2,12],253:[1,2,12],48:[1,2,4,12,48]};
@@ -1301,7 +1302,7 @@ RC(372,1,['MMM','M.M'],{M:178});RC(373,1,['M.M','MMM','MMM'],{M:178});RC(374,1,[
 RS(290,1,[289,289,134,134]);
 RC(1136,1,['BBB','.I.','III'],{B:32,I:133});
 RC(305,1,['SIS','T.T','.S.'],{S:130,I:133,T:162});RC(1145,1,['.R.','CCC'],{R:250,C:9});
-RS(337,1,[103,134]);RS(338,1,[116,134]);RS(339,1,[341,134]);RS(343,1,[1147,232,449]);RS(343,1,[342,342,342,342,342,342,342,342,342]);RS(447,4,[1147]);RS(1338,4,[1334]);RC(1339,4,['CC','CC'],{C:355});RC(1341,4,['EE','EE'],{E:1113});RS(448,1,[341]);
+RS(337,1,[103,134]);RS(338,1,[116,134]);RS(339,1,[341,134]);RS(343,1,[1147,232,449]);RS(343,1,[342,342,342,342,342,342,342,342,342]);RS(447,4,[1147]);RS(1338,4,[1334]);RC(1314,4,['DG','GD'],{D:2,G:26});RC(1339,4,['CC','CC'],{C:355});RC(1341,4,['EE','EE'],{E:1113});RS(448,1,[341]);
 RS(345,1,[164,162]);RC(356,1,['III','.RW'],{I:133,R:179,W:'planks'});RS(359,1,[356,1016,133,133]);RC(360,1,['III','GII'],{I:133,G:356});RC(363,1,['MMM','.D.'],{M:360,D:135});RC(361,1,['III','T.I','III'],{I:133,T:1114});RS(362,2,[1114,355,133]);RC(354,1,['FSF','FLF','F.F'],{F:163,S:162,L:136});RS(355,3,[164,262]);RC(1155,1,['SS'],{S:3});RC(1157,1,['CCC','CBC','CRC'],{C:9,B:170,R:179});RC(1159,1,['.G.','GLG','.G.'],{G:134,L:180});RC(1160,1,['C','C','C'],{C:178});RS(1161,1,[351,351,351,351]);RS(1170,1,[352,352,352,352]);RS(1173,1,[14,14,14,14,14,14,14,14,14]);RS(1174,1,[1173,1173,1173,1173,1173,1173,1173,1173,1173]);RS(14,4,[351,351,351,351,1161]);RC(1164,1,['III','IRI','IGI'],{I:133,R:179,G:16});RC(1162,1,['GGG','GRG','GEG'],{G:134,R:179,E:166});RC(1163,1,['GGG','GCG','GGG'],{G:134,C:25});RC(349,1,['SSS','SSS','.T.'],{S:162,T:130});RS(1153,1,[232,232,232,232,168]);RS(1154,1,[169,169,169,169,232]);RC(304,1,['GEG','GDG','.G.'],{G:134,E:166,D:135});
 [[124,284],[144,285],[149,286],[154,287],[159,288],[212,280],[213,281],[214,282],[215,283]].forEach(([d,n])=>RS(n,1,[d,290]));
 RC(291,1,['PIP','PPP','.P.'],{P:'planks',I:133});[['planks',298],['stone',299],[133,292],[134,300],[135,301]].forEach(([m,id])=>RC(id,1,['..M','.S.','S..'],{M:m,S:130}));RS(302,1,[301,290]);
@@ -6842,6 +6843,9 @@ function useAction(){if(ui!=='play'||P.dead||P.spec)return;{const s0=inv[sel];if
     if(b===LIFTBTN){openCasino('lift');return;}
     if(b===CAMPFIRE){campfireUse(target);return;}
     const ht=heldTool();
+    if(ht&&ht.tool==='hoe'&&b===COARSE&&target.n[1]===1){setBlock(target.x,target.y,target.z,2);wear(1);sfx('place');swing();flash('The hoe turned the coarse dirt into normal dirt');return;}
+    if(ht&&ht.tool==='shovel'&&(b===COARSE||b===1||b===2||b===12||b===259)&&target.n[1]===1){const ab=get(target.x,target.y+1,target.z);if(ab&&!BL[ab].cross)return;if(ab)setBlock(target.x,target.y+1,target.z,0);
+      setBlock(target.x,target.y,target.z,DPATH);wear(1);sfx('place');swing();return;}
     if(ht&&ht.tool==='hoe'&&(b===1||b===2||b===12)&&target.n[1]===1){const ab=get(target.x,target.y+1,target.z);
       if(ab&&!BL[ab].cross)return;if(ab)setBlock(target.x,target.y+1,target.z,0);
       setBlock(target.x,target.y,target.z,FARMLAND);wear(1);sfx('place');swing();return;}
