@@ -581,7 +581,7 @@ if(!window.THREE){document.body.insertAdjacentHTML('beforeend','<div id="err">Th
    ========================================================= */
 const BIG=(()=>{try{return localStorage.getItem('blockland-last')==='hardcore';}catch(e){return false;}})();
 const CS=16,NCX=BIG?60:48,NCZ=BIG?44:32,NC=NCX,WX=CS*NCX,WZ=CS*NCZ,OLDW=512,CXW=256,WY=96,SEA=22,DAY=900,DAYPART=.68;
-const T=16,NT=282;
+const T=16,NT=289;
 const WATER=11,CHEST=25,FURNACE=29,BEDROCK=10,TABLE=30,FARMLAND=42,WHEAT0=43,WHEAT1=44,TORCH=49,BED=54,FIRE=61,LAVA=62,PORTAL=63,GLOW=64,OBSIDIAN=50,NETHERRACK=51;
 const DIRS6=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
 const SAVE_KEY='blockland-world-v3',CHAR_KEY='blockland-character',LAST_KEY='blockland-last';
@@ -884,6 +884,13 @@ paint(254,(x,y)=>{if(y>=12&&y<=13&&((x+y)%7!==0))return jit([110,78,40],12);if(y
   const fl=Math.abs(x-7.5)+(11-y)*.45;if(y<12&&y>2&&fl<4.2-(11-y)*.25)return fl<1.6?jit([255,240,150],14):fl<2.8?jit([255,170,40],16):jit([230,80,20],16);return null;});
 paint(255,(x,y)=>{const c=((x*3+y*5)%7<2)?[255,236,236]:((x+y*2)%5===0)?[226,200,206]:[244,232,232];return jit(c,10);}); // salt
 COLS.forEach((c,i)=>{const cc=c[2];paint(262+i,(x,y)=>jit(cc,5));}); // concrete
+paint(282,(x,y)=>R()<.12?jit([12,96,90],10):jit([22,150,136],14)); // warped nylium top
+paint(283,(x,y)=>{if(y<3||(y<6&&R()<.4))return jit([22,150,136],14);return jit([104,36,36],12);}); // warped nylium side
+paint(284,(x,y)=>x%4===0?jit([30,40,52],8):(x+y*3)%11===0?jit([60,200,180],10):jit([52,62,80],10)); // warped stem side
+paint(285,(x,y)=>{const d=Math.max(Math.abs(x-7.5),Math.abs(y-7.5));return d>6?jit([52,62,80],10):d%2<1?jit([40,140,130],8):jit([30,100,96],8);}); // warped stem top
+paint(286,(x,y)=>R()<.15?jit([10,90,96],10):jit([20,128,132],16)); // warped wart block
+paint(287,(x,y)=>{if(y>=3&&y<=7&&x>=3&&x<=12&&!(y===3&&(x<5||x>10))){return(x===5&&y===5)||(x===9&&y===4)?[250,140,40]:jit([24,160,140],10);}if(y>=8&&y<=13&&x>=7&&x<=8)return jit([230,170,110],6);return null;}); // warped fungus
+paint(288,(x,y)=>{if(y%4===3)return jit([28,70,72],6);return jit((x+(y>>2)*5)%8===0?[34,90,90]:[44,112,112],6);}); // warped planks
 paint(281,(x,y)=>{if(x<2||x>13||y<2||y>13)return jit([200,200,196],6);return jit((x+y)%7===0?[226,226,222]:[244,244,240],6);}); // bed pillow
 paint(278,()=>jit([196,104,46],18)); // red sand
 paint(279,(x,y)=>{const r=hash3(x,y,7,5);return r<.18?jit([92,64,44],10):r<.3?jit([120,110,100],10):jit([122,86,58],14);}); // coarse dirt
@@ -1015,7 +1022,7 @@ const NETHBLK=293,SECRETSHELF=294;B(293,'Block of netherite',[257,257,257],10,{t
 B(294,'Secret bookshelf',[32,8,8],1.5,{tool:'axe',pass:1});
 const RCTABLE=295,UNENCH=296;B(295,'Reverse crafting table',[259,258,8],2.5,{tool:'axe'});B(296,'Reverse enchanting table',[261,260,51],5,{tool:'pick'});
 const CONC0=297,CONC_OF={};COLS.forEach((c,i)=>{B(297+i,c[1]+' concrete',[262+i,262+i,262+i],1.8,{tool:'pick'});CONC_OF[c[0]]=297+i;});
-const REDSAND=313,COARSE=314,DEADBUSH=315;B(313,'Red sand',[278,278,278],.5,{tool:'shovel'});B(314,'Coarse dirt',[279,279,279],.5,{tool:'shovel'});B(315,'Dead bush',[280,280,280],0,{cross:1,drop:-1});B(332,'Pumpkin stem',[52,52,52],0,{cross:1,drop:447});B(333,'Melon stem',[52,52,52],0,{cross:1,drop:448});const PSTEM=332,MSTEMC=333;
+const REDSAND=313,COARSE=314,DEADBUSH=315;B(313,'Red sand',[278,278,278],.5,{tool:'shovel'});B(314,'Coarse dirt',[279,279,279],.5,{tool:'shovel'});B(315,'Dead bush',[280,280,280],0,{cross:1,drop:-1});B(332,'Pumpkin stem',[52,52,52],0,{cross:1,drop:447});B(333,'Melon stem',[52,52,52],0,{cross:1,drop:448});B(334,'Warped stem',[284,285,285],2,{tool:'axe'});B(335,'Warped nylium',[283,282,51],.4,{tool:'pick',lvl:0,drop:51});B(336,'Warped wart block',[286,286,286],1,{tool:'hoe'});B(337,'Warped fungus',[287,287,287],0,{cross:1});B(338,'Warped planks',[288,288,288],2,{tool:'axe'});const PSTEM=332,MSTEMC=333,WSTEM=334,WNYL=335,WWART=336,WFUNG=337,WPLANK=338;
 const BED_HEAD={},BED_FOOT={};{let hid=316;for(const f of[...BEDS]){B(hid,BL[f].n,[BL[f].t[0],281,8],.3,{tool:'axe',cut:1,drop:f<100?f:1000+f});BED_HEAD[f]=hid;BED_FOOT[hid]=f;hid++;}for(const h in BED_FOOT)BEDS.add(+h);}
 const bedFootOf=(x,y,z)=>{const b=get(x,y,z);if(BED_HEAD[b])return[x,y,z];if(BED_FOOT[b]){const p=bedPartner(x,y,z);return p||[x,y,z];}return null;},bedTaken=new Map();
 const bedPartner=(x,y,z)=>{const b=get(x,y,z),want=BED_HEAD[b]||BED_FOOT[b];if(!want)return null;for(const[dx,dz]of[[1,0],[-1,0],[0,1],[0,-1]])if(get(x+dx,y,z+dz)===want)return[x+dx,y,z+dz];return null;};
@@ -1024,10 +1031,10 @@ function pairBeds(){const isFoot=new Uint8Array(512);for(const f in BED_HEAD)isF
   for(let y=1;y<WY-1;y++)for(let z=1;z<WZ-1;z++)for(let x=1;x<WX-1;x++){const i=idx(x,y,z),b=world[i];if(!isFoot[b]||done.has(i))continue;done.add(i);let ok=false;
     for(const[dx,dz]of[[1,0],[-1,0],[0,1],[0,-1]]){const j=idx(x+dx,y,z+dz);if(world[j]===b&&!done.has(j)){world[j]=BED_HEAD[b];done.add(j);ok=true;break;}}
     if(!ok)for(const[dx,dz]of[[1,0],[0,1],[-1,0],[0,-1]]){const j=idx(x+dx,y,z+dz);if(world[j]===0&&SOLID[world[idx(x+dx,y-1,z+dz)]]){world[j]=BED_HEAD[b];done.add(j);break;}}}}
-const NB=334,RIDEB=103,BARS=102,TABLE2=99,CHAIR=100,TV=101,ASPHALT=95,ROADLINE=96,ARENAC=97,ZEBRA=98,LADDER=89,SEAWEED=87,PICKLE=88,BANKC=76,ENCHT=77,HEDGE=82,CLOUD=83,SKYGLASS=84,ATM=85,ANCIENT=86;
+const NB=339,RIDEB=103,BARS=102,TABLE2=99,CHAIR=100,TV=101,ASPHALT=95,ROADLINE=96,ARENAC=97,ZEBRA=98,LADDER=89,SEAWEED=87,PICKLE=88,BANKC=76,ENCHT=77,HEDGE=82,CLOUD=83,SKYGLASS=84,ATM=85,ANCIENT=86;
 const SOLID=new Uint8Array(512),OPAQ=new Uint8Array(512);
 for(let i=1;i<NB;i++){const b=BL[i];SOLID[i]=(b.liquid||b.cross||b.pass)?0:1;OPAQ[i]=(b.liquid||b.cut||b.cross)?0:1;}
-const PLANT_ON={332:[42],333:[42],265:[1,2,12,259],258:[1,2,4,12,259,258],260:[1,2,12,259],160:[1,2,3,4,9,12,28,32,149,161,178,7,40],142:[138,51,137,149,1,2,3,9,12],143:[138,51,137,149,1,2,3,9,12],87:[4,26,2,3,9,87],88:[4,26,2,3,9],78:[FARMLAND],80:[FARMLAND],73:[1,2,12,42],74:[1,2,12,42],181:[1,2,12,42],182:[1,2,12,42],43:[FARMLAND],44:[FARMLAND],45:[1,2,12],46:[1,2,12],47:[1,2,12],244:[1,2,12],245:[1,2,12],246:[1,2,12],247:[1,2,12],248:[1,2,12],249:[1,2,12],250:[1,2,12],251:[1,2,12],252:[1,2,12],253:[1,2,12],48:[1,2,4,12,48]};
+const PLANT_ON={337:[335,138,51,137],332:[42],333:[42],265:[1,2,12,259],258:[1,2,4,12,259,258],260:[1,2,12,259],160:[1,2,3,4,9,12,28,32,149,161,178,7,40],142:[138,51,137,149,1,2,3,9,12],143:[138,51,137,149,1,2,3,9,12],87:[4,26,2,3,9,87],88:[4,26,2,3,9],78:[FARMLAND],80:[FARMLAND],73:[1,2,12,42],74:[1,2,12,42],181:[1,2,12,42],182:[1,2,12,42],43:[FARMLAND],44:[FARMLAND],45:[1,2,12],46:[1,2,12],47:[1,2,12],244:[1,2,12],245:[1,2,12],246:[1,2,12],247:[1,2,12],248:[1,2,12],249:[1,2,12],250:[1,2,12],251:[1,2,12],252:[1,2,12],253:[1,2,12],48:[1,2,4,12,48]};
 
 const ITEMS={};
 function food(id,n,p,pal,f,heal){ITEMS[id]={n,kind:'food',p,pal,food:f,heal:heal||0,max:64};}
@@ -1237,7 +1244,7 @@ const maxOf=id=>itemDef(id).max;
 function mk(id,n){const d=itemDef(id);return d.dur?{id,count:1,dur:d.dur}:{id,count:n};}
 
 /* ---------- crafting recipes ---------- */
-const GRP={log:[5,18,1139,1175,1178,1254,1261],planks:[7,40,1177,1180,1256,1263],stone:[9,28],wool:[24,35,36,37,38,39,1218,1219,1220,1221,1222,1223,1224,1225,1226,1227]};
+const GRP={log:[5,18,1139,1175,1178,1254,1261],planks:[7,40,1177,1180,1256,1263,1338],stone:[9,28],wool:[24,35,36,37,38,39,1218,1219,1220,1221,1222,1223,1224,1225,1226,1227]};
 const GRPNAME={log:'log',planks:'planks',stone:'cobblestone',wool:'wool'};
 const ing=(k,id)=>typeof k==='string'?GRP[k].includes(id):k===id;
 const ingName=k=>typeof k==='string'?GRPNAME[k]:itemDef(k).n.toLowerCase();
@@ -1284,7 +1291,7 @@ RC(372,1,['MMM','M.M'],{M:178});RC(373,1,['M.M','MMM','MMM'],{M:178});RC(374,1,[
 RS(290,1,[289,289,134,134]);
 RC(1136,1,['BBB','.I.','III'],{B:32,I:133});
 RC(305,1,['SIS','T.T','.S.'],{S:130,I:133,T:162});RC(1145,1,['.R.','CCC'],{R:250,C:9});
-RS(337,1,[103,134]);RS(338,1,[116,134]);RS(339,1,[341,134]);RS(343,1,[1147,232,449]);RS(343,1,[342,342,342,342,342,342,342,342,342]);RS(447,4,[1147]);RS(448,1,[341]);
+RS(337,1,[103,134]);RS(338,1,[116,134]);RS(339,1,[341,134]);RS(343,1,[1147,232,449]);RS(343,1,[342,342,342,342,342,342,342,342,342]);RS(447,4,[1147]);RS(1338,4,[1334]);RS(448,1,[341]);
 RS(345,1,[164,162]);RC(356,1,['III','.RW'],{I:133,R:179,W:'planks'});RS(359,1,[356,1016,133,133]);RC(360,1,['III','GII'],{I:133,G:356});RC(363,1,['MMM','.D.'],{M:360,D:135});RC(361,1,['III','T.I','III'],{I:133,T:1114});RS(362,2,[1114,355,133]);RC(354,1,['FSF','FLF','F.F'],{F:163,S:162,L:136});RS(355,3,[164,262]);RC(1155,1,['SS'],{S:3});RC(1157,1,['CCC','CBC','CRC'],{C:9,B:170,R:179});RC(1159,1,['.G.','GLG','.G.'],{G:134,L:180});RC(1160,1,['C','C','C'],{C:178});RS(1161,1,[351,351,351,351]);RS(1170,1,[352,352,352,352]);RS(1173,1,[14,14,14,14,14,14,14,14,14]);RS(1174,1,[1173,1173,1173,1173,1173,1173,1173,1173,1173]);RS(14,4,[351,351,351,351,1161]);RC(1164,1,['III','IRI','IGI'],{I:133,R:179,G:16});RC(1162,1,['GGG','GRG','GEG'],{G:134,R:179,E:166});RC(1163,1,['GGG','GCG','GGG'],{G:134,C:25});RC(349,1,['SSS','SSS','.T.'],{S:162,T:130});RS(1153,1,[232,232,232,232,168]);RS(1154,1,[169,169,169,169,232]);RC(304,1,['GEG','GDG','.G.'],{G:134,E:166,D:135});
 [[124,284],[144,285],[149,286],[154,287],[159,288],[212,280],[213,281],[214,282],[215,283]].forEach(([d,n])=>RS(n,1,[d,290]));
 RC(291,1,['PIP','PPP','.P.'],{P:'planks',I:133});[['planks',298],['stone',299],[133,292],[134,300],[135,301]].forEach(([m,id])=>RC(id,1,['..M','.S.','S..'],{M:m,S:130}));RS(302,1,[301,290]);
@@ -3492,7 +3499,7 @@ const places=[],mineCrews=[];
 function addPlace(name,x,y,z){places.push({name,x:x+.5,y,z:z+.5});}
 const NR=100,NK=(512/2-8)/(NR-8);
 function inNether(x,z){return Math.abs(x-WX/2)<NR&&Math.abs(z-WZ/2)<NR;}
-function netherBiome(x,z){const v=vnoise3(x/110,.5,z/110,seed+7808);return v<.43?'soul':v>.63?'forest':'wastes';}
+function netherBiome(x,z){const v=vnoise3(x/110,.5,z/110,seed+7808);if(v<.43)return'soul';if(v>.6)return vnoise3(x/70,2.5,z/70,seed+7812)<.5?'warped':'forest';return'wastes';}
 function generateNether(){if(worldType==='chunk'){generateNetherChunk();return;}world.fill(0);CHEST_T.clear();villages.length=0;const s=seed+7777;
   for(let z=0;z<WZ;z++)for(let x=0;x<WX;x++)for(let y=0;y<64;y++){let id=0;
     if(y===0||y===63||(y<3&&hash3(x,y,z,s)<.5)||(y>60&&hash3(x,y,z,s+1)<.5))id=BEDROCK;
@@ -3513,18 +3520,19 @@ function generateNether(){if(worldType==='chunk'){generateNetherChunk();return;}
     if((nearLava&&hash3(x,y,z,s+61)<.45)||(up===0&&vnoise3(x/6,y/6,z/6,s+62)>.8))world[idx(x,y,z)]=MAGMA;}
   // biomes: soul sand valleys and crimson forests where voidwalkers roam
   {const RB=mulberry(s+515);
-    const tree=(x,y,z)=>{const h=4+(RB()*4|0);for(let k=0;k<h+3;k++)if(get(x,y+k,z)!==0)return;for(let k=0;k<h;k++)S(x,y+k,z,NSTEM);const top=y+h-1;
+    const tree=(x,y,z,w)=>{const h=4+(RB()*4|0)+(w?1:0);for(let k=0;k<h+3;k++)if(get(x,y+k,z)!==0)return;for(let k=0;k<h;k++)S(x,y+k,z,w?WSTEM:NSTEM);const top=y+h-1;
       for(let dy=-2;dy<=1;dy++){const r=dy===1?1:2;for(let dx=-r;dx<=r;dx++)for(let dz=-r;dz<=r;dz++){if(r===2&&Math.abs(dx)===2&&Math.abs(dz)===2&&RB()<.6)continue;
-        if(get(x+dx,top+dy,z+dz)===0)S(x+dx,top+dy,z+dz,RB()<.08?SHROOM:WART);}}};
+        if(get(x+dx,top+dy,z+dz)===0)S(x+dx,top+dy,z+dz,RB()<.08?SHROOM:w?WWART:WART);}}};
     for(let z=3;z<WZ-3;z++)for(let x=3;x<WX-3;x++){const bm=netherBiome(x,z);if(bm==='wastes')continue;
       for(let y=58;y>=12;y--){if(world[idx(x,y,z)]!==NETHERRACK||world[idx(x,y+1,z)]!==0)continue;
         if(bm==='soul'){world[idx(x,y,z)]=SOULSAND;if(world[idx(x,y-1,z)]===NETHERRACK)world[idx(x,y-1,z)]=SOULSAND;
           if(RB()<.003){const h=3+(RB()*4|0);for(let k=1;k<=h;k++)if(world[idx(x,y+k,z)]===0)world[idx(x,y+k,z)]=41;}}
+        else if(bm==='warped'){world[idx(x,y,z)]=WNYL;const r=RB();if(r<.008)tree(x,y+1,z,true);else if(r<.06)world[idx(x,y+1,z)]=WFUNG;}
         else{world[idx(x,y,z)]=NYLIUM;const r=RB();if(r<.007)tree(x,y+1,z);else if(r<.05)world[idx(x,y+1,z)]=RB()<.6?RMUSH:BMUSH;}}}
-    for(const[bm,name]of[['soul','Soul sand valley'],['forest','Crimson forest']]){let done=false;
+    for(const[bm,name]of[['soul','Soul sand valley'],['forest','Crimson forest'],['warped','Warped forest']]){let done=false;
       for(let r=10;r<88&&!done;r+=6)for(let a=0;a<24&&!done;a++){const x=Math.floor(CXW+Math.cos(a/16*6.283)*r),z=Math.floor(WZ/2+Math.sin(a/16*6.283)*r);
         if(x<4||z<4||x>=WX-4||z>=WZ-4||netherBiome(x,z)!==bm||netherBiome(x+12,z)!==bm||netherBiome(x,z+12)!==bm)continue;
-        for(let y=50;y>12;y--){const b=get(x,y-1,z);if((b===SOULSAND||b===NYLIUM)&&!get(x,y,z)&&!get(x,y+1,z)){addPlace(name,x,y,z);done=true;break;}}}}}
+        for(let y=50;y>12;y--){const b=get(x,y-1,z);if((b===SOULSAND||b===NYLIUM||b===WNYL)&&!get(x,y,z)&&!get(x,y+1,z)){addPlace(name,x,y,z);done=true;break;}}}}}
   buildNetherPlaces(s);
   // the Nether is smaller now: solid bedrock walls all around it
   for(let z=0;z<WZ;z++)for(let x=0;x<WX;x++){if(inNether(x,z))continue;for(let y=0;y<64;y++)world[idx(x,y,z)]=BEDROCK;}
@@ -5078,7 +5086,7 @@ function spawnMob(type,x,y,z,opt){const Tp=MT[type],mdl=Tp.build(opt);scene.add(
   if(Tp.vehicle){m.tame=true;m.saddle=true;m.keep=true;}
   if(m.type==='sheep'&&m.coat==null){const r=Math.random();m.coat=r<.8?0:r<.85?7:r<.9?8:r<.95?15:r<.99?12:6;}
   m.yawT=m.yaw;mobs.push(m);
-   if((type==='zombie'||type==='husk'||type==='drowned')&&!opt&&mdl.head&&mdl.armR){if(type==='zombie'&&Math.random()<.06&&!m.jock)makeJockey(m);else gearZombie(m);}
+   if((type==='zombie'||type==='husk'||type==='drowned')&&!opt&&mdl.head&&mdl.armR){if(type==='zombie'&&Math.random()<.06&&!m.jock)makeJockey(m);else gearZombie(m);}if(type==='charred'&&mdl.armR)armCharred(m);
    if(type==='bandit'&&!opt&&mdl.armR&&Math.random()<.4){m.melee=true;m.dmgMul=1.7;addHeldParts(mdl);setHeldLook(mdl,Math.random()<.7?148:146,0);if(mdl.cross)mdl.cross.visible=false;}
    return m;}
 // chicken jockey: a little baby zombie riding a chicken
@@ -5090,6 +5098,18 @@ function gearZombie(m){const arr=[null,null,null,null];let def=0,any=false;const
   const wp=Math.random()<.15+.15*day?ZWEAP[Math.floor(Math.random()*Math.random()*ZWEAP.length)]:0;
   if(any){addArmorParts(m.mdl);setArmorLook(m.mdl,arr);}if(wp){addHeldParts(m.mdl);setHeldLook(m.mdl,wp,0);m.dmgMul=(ITEMS[wp].dmg||5)/3;}
   if(any||wp)m.gear={arr,wp,def};}
+// voidwalkers pick up natural blocks, carry them about, and put them down somewhere else
+const VW_TAKE=new Set([1,2,4,12,26,45,46,47,137,138,149,259,1000,146,147,335,337,142,143]);
+function vwShow(m){if(m.carrySp){m.mdl.g.remove(m.carrySp);m.carrySp.material.dispose();m.carrySp=null;}if(!m.carry)return;
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:texOf(blockItem(m.carry)),alphaTest:.3}));sp.scale.setScalar(.5);sp.position.set(0,1.95,-.42);m.mdl.g.add(sp);m.carrySp=sp;}
+function vwSteal(m,dt){m.carryT=(m.carryT==null?4+Math.random()*10:m.carryT)-dt;if(m.carryT>0)return;m.carryT=6+Math.random()*14;if(m.anger>0)return;
+  const fx=Math.floor(m.x),fy=Math.floor(m.y),fz=Math.floor(m.z);
+  if(!m.carry){if(Math.random()<.5)return;const c=[];for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++){if(Math.abs(dx)<1&&Math.abs(dz)<1)continue;for(const dy of[-1,0]){const b=get(fx+dx,fy+dy,fz+dz);if(VW_TAKE.has(b)&&!get(fx+dx,fy+dy+1,fz+dz))c.push([fx+dx,fy+dy,fz+dz,b]);}}
+    if(!c.length)return;const[x,y,z,b]=c[Math.random()*c.length|0];m.carry=BL[b].cross?b:b===1||b===12?2:b===138||b===335?51:b;setShared(x,y,z,0);burst(x+.5,y+.5,z+.5,[.6,.3,.9],8);sfx('portal');vwShow(m);}
+  else{if(Math.random()<.6)return;const c=[];for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++){if(Math.abs(dx)<1&&Math.abs(dz)<1)continue;const x=fx+dx,z=fz+dz;for(const y of[fy,fy+1,fy-1]){if(get(x,y,z)||!SOLID[get(x,y-1,z)]||BL[get(x,y-1,z)].shape)continue;
+      if(Math.abs(x+.5-P.x)<1&&Math.abs(z+.5-P.z)<1&&y>=Math.floor(P.y)-1&&y<=Math.floor(P.y)+2)continue;if(BL[m.carry].cross&&!(PLANT_ON[m.carry]||[1,2,12,259,149]).includes(get(x,y-1,z)))continue;c.push([x,y,z]);break;}}
+    if(!c.length)return;const[x,y,z]=c[Math.random()*c.length|0];setShared(x,y,z,m.carry);burst(x+.5,y+.5,z+.5,[.6,.3,.9],8);sfx('portal');m.carry=0;vwShow(m);}}
+function armCharred(m){const wp=Math.random()<.7?123:121;addHeldParts(m.mdl);setHeldLook(m.mdl,wp,0);m.dmgMul=(ITEMS[wp].dmg||5)/4;m.gear={arr:[null,null,null,null],wp,def:0};}
 function removeMob(m){if(m.rope){scene.remove(m.rope);m.rope.geometry.dispose();m.rope=null;}if(m.beam){scene.remove(m.beam);m.beam.geometry.dispose();m.beam=null;}scene.remove(m.mdl.g);m.mdl.mats.forEach(x=>x.dispose());(m.mdl.extra||[]).forEach(x=>x.dispose());}
 function clearMobs(){mobs.forEach(removeMob);mobs.length=0;}
 // ten buses, spread out evenly along the bus route so there's one in every part of the world
@@ -5535,7 +5555,7 @@ if(m.dying)return;m.hp-=dmg;m.hurt=.35;sfx('hit');
     if(src==='player'){P.lastHit=m;if(m.T.goldy)for(const h of mobs)if(h.T.goldy&&Math.hypot(h.x-m.x,h.z-m.z)<16)h.anger=60;if(m.T.stare&&m.hp>0&&Math.random()<.65)vwTeleport(m,m.x,m.z,8,16);if(m.T.golem||m.T.soldier){m.anger=40;m.order=null;}if(m.T.villager&&!m.jailed)angerGolems(m.x,m.z);
       if(m.T.wolf&&!m.tame)for(const w of mobs)if(w.T.wolf&&!w.tame&&Math.hypot(w.x-m.x,w.z-m.z)<16)w.anger=30;}}
   if(m.hp<=0&&m.type==='bandit'&&!m.jailed&&src&&src!=='player'&&src.T&&src.T.soldier&&captureBandit(m,src))return;
-  if(m.hp<=0&&!m.dying){advKill(m,src);if(m.standArmor){m.standArmor.forEach(it=>it&&dropItem(it.id,1,m.x,m.y+1,m.z,it.dur,undefined,undefined,undefined,undefined,it.ench));m.standArmor=null;}
+  if(m.hp<=0&&!m.dying){advKill(m,src);if(m.carry){dropItem(blockItem(m.carry),1,m.x,m.y+1,m.z);m.carry=0;vwShow(m);}if(m.standArmor){m.standArmor.forEach(it=>it&&dropItem(it.id,1,m.x,m.y+1,m.z,it.dur,undefined,undefined,undefined,undefined,it.ench));m.standArmor=null;}
     if(m.T.stand)dropItem(444,1,m.x,m.y+.5,m.z);
     if(m.harmor){dropItem(m.harmor,1,m.x,m.y+1,m.z);m.harmor=0;}
     if(m.pouch&&m.pid){const k='pouch:'+m.pid;(chests[k]||[]).forEach(it=>it&&dropItem(it.id,it.count,m.x,m.y+1,m.z,it.dur,undefined,undefined,undefined,undefined,it.ench));delete chests[k];dropItem(CHEST,1,m.x,m.y+1,m.z);m.pouch=false;}
@@ -5556,6 +5576,7 @@ function updateMobs(dt){
     if(peaceful&&peaceBan(m)){removeMob(m);mobs.splice(i,1);continue;}
     if(m.dying){m.dying-=dt;m.mdl.g.rotation.z=Math.min(Math.PI/2,(.6-m.dying)*5);m.mdl.g.position.set(m.x,m.y,m.z);if(m.dying<=0){removeMob(m);mobs.splice(i,1);}continue;}
     if(m.puppet){puppetTick(m,dt);continue;}
+    if(m.type==='voidwalker'&&!m.jailed&&!m.exhibit&&!m.dying)vwSteal(m,dt);
     if(m.type==='chicken'&&!m.baby&&!m.inBoat){if(m.eggT==null)m.eggT=300+Math.random()*300;m.eggT-=dt;if(m.eggT<=0){m.eggT=300+Math.random()*300;if(dist<80&&drops.filter(d=>d.id===449).length<60){dropItem(449,1,m.x,m.y+.3,m.z);sfx('pop');}}}
     if(Tp.boat){boatTick(m,dt);continue;}
     if(m.inBoat){if(!mobs.includes(m.inBoat)||m.inBoat.dying)m.inBoat=null;else continue;}
@@ -5822,7 +5843,7 @@ function netherSpawn(){const cnt={};for(const m of mobs)if(!m.dying)cnt[m.type]=
     if((cnt.voidwalker||0)<3&&Math.random()<.12)spawnAtSpot('voidwalker',NF.fort.spots,3);}
   if(near(NF.bastion,95)){if((cnt.hogfolk||0)<9&&Math.random()<.5)spawnAtSpot('hogfolk',NF.bastion.spots,2);
     if(!NF.hinted&&near(NF.bastion,40)){NF.hinted=true;flash(wearingGold()?'Hogfolk like your gold armor. Give them gold ingots to trade':'Hogfolk attack anyone without gold armor! Wear gold to trade with them');}}
-  if((cnt.voidwalker||0)<5&&Math.random()<.25){const inH=near(NF.hollow,60),s2=inH?nSpot(NF.hollow.x,NF.hollow.z,12,3,0):nSpot(P.x,P.z,44,3,18);if(s2)spawnMob('voidwalker',s2.x,s2.y,s2.z);}
+  if((cnt.voidwalker||0)<8&&Math.random()<.3){const inH=near(NF.hollow,60),s2=inH?nSpot(NF.hollow.x,NF.hollow.z,12,3,0):nSpot(P.x,P.z,44,3,18);if(s2&&(inH||netherBiome(s2.x,s2.z)==='warped'||Math.random()<.04))spawnMob('voidwalker',s2.x,s2.y,s2.z);}
   if((cnt.hogfolk||0)<4&&Math.random()<.12){const s2=nSpot(P.x,P.z,40,2,18);if(s2&&netherBiome(s2.x,s2.z)==='wastes')spawnMob('hogfolk',s2.x,s2.y,s2.z);}
   if(worldType==='chunk')return;const nb=netherBiome(P.x,P.z);
   if(nb==='forest'&&(cnt.voidwalker||0)<9&&Math.random()<.5){const s2=nSpot(P.x,P.z,36,3,12);if(s2&&netherBiome(s2.x,s2.z)==='forest')spawnMob('voidwalker',s2.x,s2.y,s2.z);}
@@ -7387,7 +7408,7 @@ const ADV=[["minecraft","mc","🪵","Minecraft","Craft a crafting table",1],
 ["into_fire","ne","🔥","Into Fire","Get a flare rod",1],
 ["nine_lives","ne","⚓","Not Quite \"Nine\" Lives","Charge a respawn anchor",0],
 ["feels_home","ne","🏠","Feels Like Home","Ride a strider across lava in the Overworld",0],
-["tourist","ne","🗺️","Hot Tourist Destinations","Visit every Nether biome (wastes, soul sand valley, forest)",1],
+["tourist","ne","🗺️","Hot Tourist Destinations","Visit every Nether biome (wastes, soul sand valley, crimson and warped forests)",1],
 ["withering","ne","☠️","Withering Heights","Summon the Wither",1],
 ["brewery","ne","⚗️","Local Brewery","Brew a potion",1],
 ["beacon","ne","🔦","Bring Home the Beacon","Build a beacon",0],
@@ -7481,7 +7502,7 @@ const ADV=[["minecraft","mc","🪵","Minecraft","Craft a crafting table",1],
 ["whole_pack","hu","🐺","The Whole Pack","Tame every kind of wolf",0],
 ["shear_bril","hu","✂️","Shear Brilliance","Shear wolf armour off a wolf",0],
 ["blast_off","hu","💥","Blast Off","Let a sulfur cube absorb TNT",0]];
-const ADV_GOAL={"hunted": 10, "two_by_two": 6, "diet": 20, "tourist": 3, "adv_time": 14};
+const ADV_GOAL={"hunted": 10, "two_by_two": 6, "diet": 20, "tourist": 4, "adv_time": 14};
 const ADV_TABS=[['mc','Minecraft'],['ne','Nether'],['en','The End'],['ad','Adventure'],['hu','Husbandry']],ADV_BY={};for(const a of ADV)ADV_BY[a[0]]=a;
 let advData=(()=>{try{return JSON.parse(localStorage.getItem('blockland-adv'))||{};}catch(e){return{};}})();advData.done=advData.done||{};advData.sets=advData.sets||{};
 let advShot=null,advTab='mc',advFrom='play';
