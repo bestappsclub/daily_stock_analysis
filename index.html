@@ -6766,7 +6766,7 @@ function useAction(){if(ui!=='play'||P.dead||P.spec)return;{const s0=inv[sel];if
     launchFirework();useOne();if(!el||el.id!==354)setTimeout(()=>flash('Wear an elytra in your chest slot to fly with rockets'),900);return;}
   if(s.id===237){throwBall(eye.x+fwd.x*.5,eye.y+fwd.y*.5-.1,eye.z+fwd.z*.5,fwd.x*11,fwd.y*11+3,fwd.z*11);useOne();swing();sfx('whoosh');return;}
   if(d.kind==='snowball'){throwSnow(eye.x+fwd.x*.5,eye.y+fwd.y*.5-.1,eye.z+fwd.z*.5,0,0,0,'player',[fwd.x*20,fwd.y*20+2,fwd.z*20]);if(d.egg){const a=arrows[arrows.length-1];a.egg=true;if(!eggMat)eggMat=new THREE.MeshLambertMaterial({color:0xf0e2c4});a.me.material=eggMat;a.me.scale.set(.8,1,.8);}useOne();swing();sfx('whoosh');return;}
-  if(d.kind==='potion'){inv[sel]=mode==='creative'?s:mk(271,1);swing();sfx('drink');applyPotion(d.pot);invChanged();return;}
+  if(d.kind==='potion'){inv[sel]=mode==='creative'?s:mk(271,1);swing();sfx('drink');applyPotion(d.pot,s.long);invChanged();return;}
   if(d.kind==='splash'){throwSplash(s);return;}
   if(d.kind==='shield'){swapHands();return;}
   if(d.kind==='eye'){useEye();return;}
@@ -6883,19 +6883,20 @@ function tridentTick(a,i,dt){
   else{const dx=P.x-a.x,dy=P.y+1.2-a.y,dz=P.z-a.z,l=Math.hypot(dx,dy,dz)||1,v=Math.min(34,12+a.life*8)*(.7+.15*(a.loyal||1));
     if(l<1.3||P.dead||a.life>10){returnTrident(a);killArrow(i);return;}a.vx=dx/l*v;a.vy=dy/l*v;a.vz=dz/l*v;a.x+=a.vx*dt;a.y+=a.vy*dt;a.z+=a.vz*dt;}
   a.me.position.set(a.x,a.y,a.z);a.me.rotation.set(0,0,0);a.me.lookAt(a.x-a.vx,a.y-a.vy,a.z-a.vz);if(Math.random()<.4)burst(a.x,a.y,a.z,[.5,1,.9],1);}
-function applyPotion(k){const p=POT[k];if(!p)return;
+const LONG_POT=8/3,potT=(t,u)=>t>=120?Math.floor(t/60)+' min'+(t%60?' '+t%60+' s':''):t+u;
+function applyPotion(k,long){const p=POT[k];if(!p)return;
   if(k==='heal'){P.hp=Math.min(20,P.hp+8);renderStats();burst(P.x,P.y+1,P.z,[1,.3,.4],10);flash('You feel healed!');return;}
   if(k==='harm'){damagePlayer(6,'Killed by a potion of harming');return;}
   if(k==='doom'){P.inv=0;damagePlayer(9999,'Hit by a potion of instant death');return;}
-  fx[k]=Math.max(fx[k]||0,p.t);flash((p.bad?'Oh no! ':'')+p.n+' for '+p.t+' seconds');}
+  const t=Math.round(p.t*(long?LONG_POT:1));fx[k]=Math.max(fx[k]||0,t);flash((p.bad?'Oh no! ':'')+p.n+' for '+potT(t,' seconds'));}
 function throwSplash(s){const d=itemDef(s.id),me=new THREE.Mesh(sbox(.22,.28,.22),lam(POT[d.pot].c));me.position.set(eye.x+fwd.x*.5,eye.y+fwd.y*.5-.1,eye.z+fwd.z*.5);scene.add(me);
-  arrows.push({splash:true,pot:d.pot,x:me.position.x,y:me.position.y,z:me.position.z,vx:fwd.x*15,vy:fwd.y*15+3,vz:fwd.z*15,owner:'player',me,life:0,stuck:0});useOne();swing();sfx('whoosh');}
+  arrows.push({splash:true,pot:d.pot,long:!!s.long,x:me.position.x,y:me.position.y,z:me.position.z,vx:fwd.x*15,vy:fwd.y*15+3,vz:fwd.z*15,owner:'player',me,life:0,stuck:0});useOne();swing();sfx('whoosh');}
 function splashTick(a,i,dt){a.vy-=20*dt;const n=3,s=dt/n;let hit=false;
   for(let k=0;k<n&&!hit;k++){a.x+=a.vx*s;a.y+=a.vy*s;a.z+=a.vz*s;if(SOLID[get(Math.floor(a.x),Math.floor(a.y),Math.floor(a.z))]||ISW[get(Math.floor(a.x),Math.floor(a.y),Math.floor(a.z))])hit=true;
     for(const m of mobs)if(!m.dying&&Math.abs(a.x-m.x)<m.w+.2&&Math.abs(a.z-m.z)<m.w+.2&&a.y>m.y&&a.y<m.y+m.h)hit=true;}
-  a.me.position.set(a.x,a.y,a.z);a.me.rotation.x+=dt*8;if(hit||a.life>8){splashAt(a.x,a.y,a.z,a.pot);killArrow(i);}}
-function splashAt(x,y,z,k){const p=POT[k],c=new THREE.Color(p.c);burst(x,y,z,[c.r,c.g,c.b],24);burst(x,y+.5,z,[1,1,1],8);sfx('break');
-  if(!P.dead&&!P.spec&&Math.hypot(P.x-x,P.y+1-y,P.z-z)<4.5)applyPotion(k);
+  a.me.position.set(a.x,a.y,a.z);a.me.rotation.x+=dt*8;if(hit||a.life>8){splashAt(a.x,a.y,a.z,a.pot,a.long);killArrow(i);}}
+function splashAt(x,y,z,k,long){const p=POT[k],c=new THREE.Color(p.c);burst(x,y,z,[c.r,c.g,c.b],24);burst(x,y+.5,z,[1,1,1],8);sfx('break');
+  if(!P.dead&&!P.spec&&Math.hypot(P.x-x,P.y+1-y,P.z-z)<4.5)applyPotion(k,long);
   for(const m of mobs){if(m.dying||Math.hypot(m.x-x,m.y+m.h/2-y,m.z-z)>4.5)continue;
     if(k==='heal')m.hp=Math.min(m.maxHp,m.hp+8);else if(k==='harm')hurtMob(m,6,'player');else if(k==='doom'&&!m.T.boss&&!m.T.bigBoss)hurtMob(m,9999,'player');
     else if(k==='slow'||k==='weak'){m.slowT=30;if(k==='weak'){m.weakT=60;if(m.type==='zvillager')burst(m.x,m.y+1.4,m.z,[.5,.5,.6],10);}}else if(k==='speed')m.fastT=30;}
@@ -7125,7 +7126,8 @@ function chestArr(key){if(chests[key])return chests[key];const type=CHEST_T.get(
    Save / load
    ========================================================= */
 let saveT;
-const pack=s=>s?(s.text!=null?[s.id,s.count,s.dur!=null?s.dur:-1,s.ench||0,{t:s.text,ti:s.title||''}]:s.ench?[s.id,s.count,s.dur!=null?s.dur:-1,s.ench]:s.dur!=null?[s.id,s.count,s.dur]:[s.id,s.count]):0,unpack=a=>{if(!a)return null;const o={id:a[0],count:a[1]};if(a.length>2&&a[2]>=0)o.dur=a[2];if(a[3])o.ench=a[3];if(a[4]&&typeof a[4]==='object'){o.text=String(a[4].t||'').slice(0,2000);o.title=String(a[4].ti||'').slice(0,40);}return o;};
+const pack0=s=>s?(s.text!=null?[s.id,s.count,s.dur!=null?s.dur:-1,s.ench||0,{t:s.text,ti:s.title||''}]:s.ench?[s.id,s.count,s.dur!=null?s.dur:-1,s.ench]:s.dur!=null?[s.id,s.count,s.dur]:[s.id,s.count]):0,
+  pack=s=>{const a=pack0(s);if(!a||!(s.trim||s.long))return a;while(a.length<3)a.push(s.dur!=null?s.dur:-1);while(a.length<5)a.push(0);a.push({tr:s.trim||0,lg:s.long?1:0});return a;},unpack=a=>{if(!a)return null;const o={id:a[0],count:a[1]};if(a.length>2&&a[2]>=0)o.dur=a[2];if(a[3])o.ench=a[3];if(a[4]&&typeof a[4]==='object'){o.text=String(a[4].t||'').slice(0,2000);o.title=String(a[4].ti||'').slice(0,40);}if(a[5]&&typeof a[5]==='object'){if(TRIMS[a[5].tr])o.trim=a[5].tr;if(a[5].lg)o.long=true;}return o;};
 function save(){if(MP.guest)return;clearTimeout(saveT);saveT=setTimeout(saveNow,500);}
 function saveNow(){if(MP.guest)return;try{stashDim();const ser=m=>{const e=[];m.forEach((id,k)=>{const p=k.split(',').map(Number);e.push([p[0],p[1],p[2],id]);});return e;},serC=c=>{const o={};for(const k in c)o[k]=c[k].map(pack);return o;};
   localStorage.setItem(saveKey(worldType),JSON.stringify({v:3,furn:[...FURN].map(([k,f])=>[k,f.arr,+f.burn.toFixed(1),f.burnMax,+f.prog.toFixed(1)]),cf:[...campfires],fac:[...FACING],type:worldType,one:oneCount,seed,dim,edits:ser(arcSaveEdits(0)),chests:serC(chestsByDim[0]),edits1:ser(arcSaveEdits(1)),chests1:serC(chestsByDim[1]),edits2:ser(arcSaveEdits(2)),chests2:serC(chestsByDim[2]||{}),inv:inv.map(pack),armor:armor.map(pack),off:pack(offArr[0]),dispDir:[...dispDir],hp:P.hp,food:P.food,thirst:P.thirst|0,xp:P.xp|0,gang:!!P.gang,mode,t:timeOfDay,day:dayNum,
@@ -7186,7 +7188,7 @@ function fillSlot(el,s,ghost){el.classList.toggle('ench',!!(s&&s.ench));const im
   if(showDur){if(!bar){bar=document.createElement('span');bar.className='dur';bar.innerHTML='<i></i>';el.appendChild(bar);}
     const f=s.dur/d.dur;bar.hidden=false;const i=bar.firstChild;i.style.width=(f*100).toFixed(0)+'%';i.style.background='hsl('+Math.round(f*110)+',75%,50%)';}
   else if(bar)bar.hidden=true;
-  if(s){img.src=iconOf(s.id);img.hidden=false;c.textContent=s.count>1?s.count:'';el.title=d.n+(s.trim&&TRIMS[s.trim]?' ('+TRIMS[s.trim].n+' trim)':'')+(s.ench?' ('+enchText(s.ench)+')':'')+(s.dur!=null?' ('+s.dur+'/'+d.dur+')':'');el.classList.remove('ghost');}
+  if(s){img.src=iconOf(s.id);img.hidden=false;c.textContent=s.count>1?s.count:'';el.title=d.n+(s.long?' (long)':'')+(s.trim&&TRIMS[s.trim]?' ('+TRIMS[s.trim].n+' trim)':'')+(s.ench?' ('+enchText(s.ench)+')':'')+(s.dur!=null?' ('+s.dur+'/'+d.dur+')':'');el.classList.remove('ghost');}
   else if(ghost){img.src=ghost;img.hidden=false;c.textContent='';el.title='';el.classList.add('ghost');}
   else{img.removeAttribute('src');img.hidden=true;c.textContent='';el.title='';el.classList.remove('ghost');}}
 function renderHotbar(){[...slotsEl.children].forEach((el,i)=>{fillSlot(el,inv[i]);el.classList.toggle('sel',i===sel);el.setAttribute('aria-label',inv[i]?itemDef(inv[i].id).n:'Empty slot');});updateHeld();}
@@ -7755,7 +7757,13 @@ function renderBrew(msg){const L=$('brewList');L.innerHTML='';const water=countO
     row(PID(i),'Potion of '+p.n.toLowerCase()+(p.bad?' (bad)':''),'Glass of water + '+itemDef(p.ing).n.toLowerCase()+' (you have '+have+')'+(p.inst?' · works at once':' · lasts '+p.t+' s'),'Brew',cr||(water>0&&have>0),()=>{
       if(!cr){takeN(272,1);takeN(p.ing,1);}give(PID(i));sfx('splash');burst(P.x,P.y+1.2,P.z,[.6,.4,.9],12);invChanged();advance('brewery');renderBrew('You brewed a potion of '+p.n.toLowerCase()+'!');});
     if(sp>=0)row(SID(i),'Splash potion of '+p.n.toLowerCase(),'Your potion + gunpowder (you have '+countOf(262)+')','Make',cr||countOf(262)>0,()=>{
-      if(!cr)takeN(262,1);inv[sp]=mk(SID(i),1);sfx('splash');invChanged();renderBrew('You made a splash potion of '+p.n.toLowerCase()+'. Right-click to throw it!');});});}
+      if(!cr)takeN(262,1);const wasLong=inv[sp].long;inv[sp]=mk(SID(i),1);if(wasLong)inv[sp].long=true;sfx('splash');invChanged();renderBrew('You made a splash potion of '+p.n.toLowerCase()+'. Right-click to throw it!');});});
+  // redstone dust makes a potion (or splash potion) last much longer
+  const longable=inv.map((x,j)=>({x,j})).filter(o=>{if(!o.x||o.x.long)return false;const d=itemDef(o.x.id);return(d.kind==='potion'||d.kind==='splash')&&POT[d.pot]&&!POT[d.pot].inst;});
+  if(longable.length){const h=document.createElement('p');h.className='tip';h.textContent='Redstone dust makes a potion last '+LONG_POT.toFixed(1).replace('.0','')+' times longer.';L.appendChild(h);}
+  for(const o of longable){const d=itemDef(o.x.id),p=POT[d.pot],t=Math.round(p.t*LONG_POT);
+    row(o.x.id,'Long '+d.n.charAt(0).toLowerCase()+d.n.slice(1),'Your '+d.n.toLowerCase()+' + redstone dust (you have '+countOf(179)+') · lasts '+potT(t,' s')+' instead of '+p.t+' s','Brew',cr||countOf(179)>0,()=>{
+      if(!cr)takeN(179,1);if(inv[o.j]&&inv[o.j].id===o.x.id)inv[o.j].long=true;sfx('splash');burst(P.x,P.y+1.2,P.z,[.9,.2,.2],12);invChanged();renderBrew('Your '+d.n.toLowerCase()+' will now last '+potT(t,' s')+'!');});}}
 const REELS=['🍒','🍋','🔔','⭐','💎','7️⃣'],REEL_PAY=[4,5,8,10,20,50];let casTab='games';
 const BLOCK_PACK=[[9,20],[7,16],[16,10],[24,8],[35,6],[38,6],[33,2],[34,1],[1159,4],[64,6],[1170,4],[1153,3],[1154,3]],ITEM_PACK=[[133,16],[134,12],[105,12],[113,4],[135,6],[166,8],[289,3],[304,1],[171,10],[351,8],[345,5],[307,4],[309,4],[311,4]];
 function rollPack(list){let tot=0;for(const t of list)tot+=t[1];let r=Math.random()*tot;for(const t of list){r-=t[1];if(r<=0)return t[0];}return list[0][0];}
