@@ -581,7 +581,7 @@ if(!window.THREE){document.body.insertAdjacentHTML('beforeend','<div id="err">Th
    ========================================================= */
 const BIG=(()=>{try{return localStorage.getItem('blockland-last')==='hardcore';}catch(e){return false;}})();
 const CS=16,NCX=BIG?60:48,NCZ=BIG?44:32,NC=NCX,WX=CS*NCX,WZ=CS*NCZ,OLDW=512,CXW=256,WY=96,SEA=22,DAY=900,DAYPART=.68;
-const T=16,NT=295;
+const T=16,NT=299;
 const WATER=11,CHEST=25,FURNACE=29,BEDROCK=10,TABLE=30,FARMLAND=42,WHEAT0=43,WHEAT1=44,TORCH=49,BED=54,FIRE=61,LAVA=62,PORTAL=63,GLOW=64,OBSIDIAN=50,NETHERRACK=51;
 const DIRS6=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
 const SAVE_KEY='blockland-world-v3',CHAR_KEY='blockland-character',LAST_KEY='blockland-last';
@@ -897,6 +897,10 @@ paint(291,(x,y)=>{const d=Math.max(Math.abs(x-7.5),Math.abs(y-7.5));return d>6?j
 paint(292,(x,y)=>{const row=y>>2,off=row%2?4:0;if(y%4===3||(x+off)%8===7)return jit([190,190,140],6);return jit([226,228,172],8);}); // end stone bricks
 paint(293,(x,y)=>{if(x>=7&&x<=8&&y>=2)return jit([250,245,240],4);if(y>=13&&x>=5&&x<=10)return jit([120,90,140],6);return null;}); // end rod
 paint(294,(x,y)=>hash3(x,y,0,4747)<.12?jit([220,160,255],20):jit([10,6,18],4)); // end gateway
+paint(295,(x,y)=>{const n=vnoise(x/3,y/3,99);return jit(n<.4?[78,150,130]:n<.7?[96,170,152]:[110,160,180],10);}); // prismarine
+paint(296,(x,y)=>{const row=y>>2,off=row%2?4:0;if(y%4===3||(x+off)%8===7)return jit([60,120,108],6);return jit([96,176,156],8);}); // prismarine bricks
+paint(297,(x,y)=>{if(x%8===0||y%8===0)return jit([30,56,48],5);return jit((x+y)%6===0?[60,96,82]:[46,82,70],6);}); // dark prismarine
+paint(298,(x,y)=>{if(x<2||x>13||y<2||y>13)return jit([150,190,180],6);const d=Math.abs(x-7.5)+Math.abs(y-7.5);return d<4?[250,255,250]:jit([206,232,224],8);}); // sea lantern
 paint(281,(x,y)=>{if(x<2||x>13||y<2||y>13)return jit([200,200,196],6);return jit((x+y)%7===0?[226,226,222]:[244,244,240],6);}); // bed pillow
 paint(278,()=>jit([196,104,46],18)); // red sand
 paint(279,(x,y)=>{const r=hash3(x,y,7,5);return r<.18?jit([92,64,44],10):r<.3?jit([120,110,100],10):jit([122,86,58],14);}); // coarse dirt
@@ -1028,7 +1032,7 @@ const NETHBLK=293,SECRETSHELF=294;B(293,'Block of netherite',[257,257,257],10,{t
 B(294,'Secret bookshelf',[32,8,8],1.5,{tool:'axe',pass:1});
 const RCTABLE=295,UNENCH=296;B(295,'Reverse crafting table',[259,258,8],2.5,{tool:'axe'});B(296,'Reverse enchanting table',[261,260,51],5,{tool:'pick'});
 const CONC0=297,CONC_OF={};COLS.forEach((c,i)=>{B(297+i,c[1]+' concrete',[262+i,262+i,262+i],1.8,{tool:'pick'});CONC_OF[c[0]]=297+i;});
-const REDSAND=313,COARSE=314,DEADBUSH=315;B(313,'Red sand',[278,278,278],.5,{tool:'shovel'});B(314,'Coarse dirt',[279,279,279],.5,{tool:'shovel'});B(315,'Dead bush',[280,280,280],0,{cross:1,drop:-1});B(332,'Pumpkin stem',[52,52,52],0,{cross:1,drop:447});B(333,'Melon stem',[52,52,52],0,{cross:1,drop:448});B(334,'Warped stem',[284,285,285],2,{tool:'axe'});B(335,'Warped nylium',[283,282,51],.4,{tool:'pick',lvl:0,drop:51});B(336,'Warped wart block',[286,286,286],1,{tool:'hoe'});B(337,'Warped fungus',[287,287,287],0,{cross:1});B(338,'Warped planks',[288,288,288],2,{tool:'axe'});B(339,'Purpur block',[289,289,289],2,{tool:'pick',lvl:0});B(340,'Purpur pillar',[290,291,291],2,{tool:'pick',lvl:0});B(341,'End stone bricks',[292,292,292],3,{tool:'pick',lvl:0});B(342,'End rod',[293,293,293],0,{cross:1,glow:1});B(343,'End gateway',[294,294,294],-1,{liquid:1,portal:1,glow:1});const PURPUR=339,PURPIL=340,ENDBRICK=341,ENDROD=342,GATEWAY=343,PSTEM=332,MSTEMC=333,WSTEM=334,WNYL=335,WWART=336,WFUNG=337,WPLANK=338;
+const REDSAND=313,COARSE=314,DEADBUSH=315;B(313,'Red sand',[278,278,278],.5,{tool:'shovel'});B(314,'Coarse dirt',[279,279,279],.5,{tool:'shovel'});B(315,'Dead bush',[280,280,280],0,{cross:1,drop:-1});B(332,'Pumpkin stem',[52,52,52],0,{cross:1,drop:447});B(333,'Melon stem',[52,52,52],0,{cross:1,drop:448});B(334,'Warped stem',[284,285,285],2,{tool:'axe'});B(335,'Warped nylium',[283,282,51],.4,{tool:'pick',lvl:0,drop:51});B(336,'Warped wart block',[286,286,286],1,{tool:'hoe'});B(337,'Warped fungus',[287,287,287],0,{cross:1});B(338,'Warped planks',[288,288,288],2,{tool:'axe'});B(339,'Purpur block',[289,289,289],2,{tool:'pick',lvl:0});B(340,'Purpur pillar',[290,291,291],2,{tool:'pick',lvl:0});B(341,'End stone bricks',[292,292,292],3,{tool:'pick',lvl:0});B(342,'End rod',[293,293,293],0,{cross:1,glow:1});B(343,'End gateway',[294,294,294],-1,{liquid:1,portal:1,glow:1});B(344,'Prismarine',[295,295,295],2,{tool:'pick',lvl:0});B(345,'Prismarine bricks',[296,296,296],2,{tool:'pick',lvl:0});B(346,'Dark prismarine',[297,297,297],2,{tool:'pick',lvl:0});B(347,'Sea lantern',[298,298,298],.4,{glow:1});const PRISM=344,PRISMB=345,DPRISM=346,SEALAN=347,PURPUR=339,PURPIL=340,ENDBRICK=341,ENDROD=342,GATEWAY=343,PSTEM=332,MSTEMC=333,WSTEM=334,WNYL=335,WWART=336,WFUNG=337,WPLANK=338;
 const BED_HEAD={},BED_FOOT={};{let hid=316;for(const f of[...BEDS]){B(hid,BL[f].n,[BL[f].t[0],281,8],.3,{tool:'axe',cut:1,drop:f<100?f:1000+f});BED_HEAD[f]=hid;BED_FOOT[hid]=f;hid++;}for(const h in BED_FOOT)BEDS.add(+h);}
 const bedFootOf=(x,y,z)=>{const b=get(x,y,z);if(BED_HEAD[b])return[x,y,z];if(BED_FOOT[b]){const p=bedPartner(x,y,z);return p||[x,y,z];}return null;},bedTaken=new Map();
 const bedPartner=(x,y,z)=>{const b=get(x,y,z),want=BED_HEAD[b]||BED_FOOT[b];if(!want)return null;for(const[dx,dz]of[[1,0],[-1,0],[0,1],[0,-1]])if(get(x+dx,y,z+dz)===want)return[x+dx,y,z+dz];return null;};
@@ -1037,7 +1041,7 @@ function pairBeds(){const isFoot=new Uint8Array(512);for(const f in BED_HEAD)isF
   for(let y=1;y<WY-1;y++)for(let z=1;z<WZ-1;z++)for(let x=1;x<WX-1;x++){const i=idx(x,y,z),b=world[i];if(!isFoot[b]||done.has(i))continue;done.add(i);let ok=false;
     for(const[dx,dz]of[[1,0],[-1,0],[0,1],[0,-1]]){const j=idx(x+dx,y,z+dz);if(world[j]===b&&!done.has(j)){world[j]=BED_HEAD[b];done.add(j);ok=true;break;}}
     if(!ok)for(const[dx,dz]of[[1,0],[0,1],[-1,0],[0,-1]]){const j=idx(x+dx,y,z+dz);if(world[j]===0&&SOLID[world[idx(x+dx,y-1,z+dz)]]){world[j]=BED_HEAD[b];done.add(j);break;}}}}
-const NB=344,RIDEB=103,BARS=102,TABLE2=99,CHAIR=100,TV=101,ASPHALT=95,ROADLINE=96,ARENAC=97,ZEBRA=98,LADDER=89,SEAWEED=87,PICKLE=88,BANKC=76,ENCHT=77,HEDGE=82,CLOUD=83,SKYGLASS=84,ATM=85,ANCIENT=86;
+const NB=348,RIDEB=103,BARS=102,TABLE2=99,CHAIR=100,TV=101,ASPHALT=95,ROADLINE=96,ARENAC=97,ZEBRA=98,LADDER=89,SEAWEED=87,PICKLE=88,BANKC=76,ENCHT=77,HEDGE=82,CLOUD=83,SKYGLASS=84,ATM=85,ANCIENT=86;
 const SOLID=new Uint8Array(512),OPAQ=new Uint8Array(512);
 for(let i=1;i<NB;i++){const b=BL[i];SOLID[i]=(b.liquid||b.cross||b.pass)?0:1;OPAQ[i]=(b.liquid||b.cut||b.cross)?0:1;}
 const PLANT_ON={337:[335,138,51,137],332:[42],333:[42],265:[1,2,12,259],258:[1,2,4,12,259,258],260:[1,2,12,259],160:[1,2,3,4,9,12,28,32,149,161,178,7,40],142:[138,51,137,149,1,2,3,9,12],143:[138,51,137,149,1,2,3,9,12],87:[4,26,2,3,9,87],88:[4,26,2,3,9],78:[FARMLAND],80:[FARMLAND],73:[1,2,12,42],74:[1,2,12,42],181:[1,2,12,42],182:[1,2,12,42],43:[FARMLAND],44:[FARMLAND],45:[1,2,12],46:[1,2,12],47:[1,2,12],244:[1,2,12],245:[1,2,12],246:[1,2,12],247:[1,2,12],248:[1,2,12],249:[1,2,12],250:[1,2,12],251:[1,2,12],252:[1,2,12],253:[1,2,12],48:[1,2,4,12,48]};
@@ -1093,7 +1097,7 @@ const EGGS=[['pig','Pig','#f0a5a2','#d9787a','A'],['cow','Cow','#5c3d2a','#d8d2c
   ['wolf','Wolf','#d4cfc6','#b8916a','A'],['horse','Horse','#a0662e','#3a2414','A'],['villager','Villager','#6a4a32','#b88a5a','V'],['golem','Iron golem','#c8c4ba','#8a9a6a','V'],['soldier','Villager soldier','#8a8a94','#b8302a','V'],
   ['zombie','Zombie','#2e8a8c','#5e9a50','M'],['husk','Husk','#8a7a56','#d2bc84','M'],['skeleton','Skeleton','#c8c6bc','#5a5a56','M'],['spider','Spider','#2c2622','#b8201a','M'],['fusebug','Fusebug','#2b2f3a','#ff8a2a','M']];
 const EGG_ID={};
-const EXTRA_EGGS=[['dolphin','Dolphin','#7a8a9c','#c8d0d8',396,'A'],['turtle','Turtle','#4a8a3a','#e8e0b0',397,'A'],['watcher','Warden','#0e3a44','#2ad8e0',398,'M'],['wither','Wither Lord','#1a1a1e','#5a5a60',399,'M'],['witch','Witch','#3e2050','#5a9a3a',400,'M'],['ravager','Ravager','#5e5c58','#2a2826',450,'M'],['panda','Panda','#f2f2ee','#1c1c1c',392,'A'],['cat','Cat','#e8963a','#3a2a1a',377,'A'],['archer','Villager archer','#3a7a3a','#8a8a94',218,'V'],['firetruck','Fire truck','#c81e1e','#f4f4f2',244,'V'],['ambulance','Ambulance','#f4f4f2','#d42020',245,'V'],['bandit','Bandit','#2a2230','#8a1a1a',219,'M'],['mutantzombie','Mutant zombie','#1e5a5c','#ff2020',246,'M'],['mutantskeleton','Mutant skeleton','#c8c6bc','#2a2a2a',247,'M'],['mutantspider','Giant spider','#3a1a18','#ff3020',248,'M'],['mutantfusebug','Giant fusebug','#2b2f3a','#ffd040',249,'M'],['cod','Cod','#a8946e','#e4d8bc',240,'F'],['salmon','Salmon','#c85a50','#4a6a5a',241,'F'],['pufferfish','Pufferfish','#e8c030','#3a8ab8',242,'F'],['goldfish','Goldfish','#f08a20','#ffffff',243,'F'],['flare','Flare','#f2b030','#fff0a0',255,'M'],['charred','Charred skeleton','#2a2a2e','#6a6a70',256,'M'],['hogfolk','Hogfolk','#e8a0a0','#f2c440',257,'M'],['voidwalker','Voidwalker','#141418','#b06cff',258,'M'],
+const EXTRA_EGGS=[['dolphin','Dolphin','#7a8a9c','#c8d0d8',396,'A'],['turtle','Turtle','#4a8a3a','#e8e0b0',397,'A'],['watcher','Warden','#0e3a44','#2ad8e0',398,'M'],['wither','Wither Lord','#1a1a1e','#5a5a60',399,'M'],['witch','Witch','#3e2050','#5a9a3a',400,'M'],['guardian','Guardian','#5aa898','#e8c070',457,'F'],['elderguardian','Elder guardian','#c8c8b8','#8a8a7a',458,'F'],['ravager','Ravager','#5e5c58','#2a2826',450,'M'],['panda','Panda','#f2f2ee','#1c1c1c',392,'A'],['cat','Cat','#e8963a','#3a2a1a',377,'A'],['archer','Villager archer','#3a7a3a','#8a8a94',218,'V'],['firetruck','Fire truck','#c81e1e','#f4f4f2',244,'V'],['ambulance','Ambulance','#f4f4f2','#d42020',245,'V'],['bandit','Bandit','#2a2230','#8a1a1a',219,'M'],['mutantzombie','Mutant zombie','#1e5a5c','#ff2020',246,'M'],['mutantskeleton','Mutant skeleton','#c8c6bc','#2a2a2a',247,'M'],['mutantspider','Giant spider','#3a1a18','#ff3020',248,'M'],['mutantfusebug','Giant fusebug','#2b2f3a','#ffd040',249,'M'],['cod','Cod','#a8946e','#e4d8bc',240,'F'],['salmon','Salmon','#c85a50','#4a6a5a',241,'F'],['pufferfish','Pufferfish','#e8c030','#3a8ab8',242,'F'],['goldfish','Goldfish','#f08a20','#ffffff',243,'F'],['flare','Flare','#f2b030','#fff0a0',255,'M'],['charred','Charred skeleton','#2a2a2e','#6a6a70',256,'M'],['hogfolk','Hogfolk','#e8a0a0','#f2c440',257,'M'],['voidwalker','Voidwalker','#141418','#b06cff',258,'M'],
   ['whaleshark','Whale shark','#2e4a6a','#f2f2f2',293,'F'],['nurseshark','Nurse shark','#a8885a','#e8d8b0',294,'F'],['greatwhite','Great white shark','#6a7480','#f4f4f4',295,'S'],
   ['bullshark','Bull shark','#5a6066','#d8d8d0',296,'S'],['tigershark','Tiger shark','#6a6a58','#2a2a24',297,'S']];
 EGGS.forEach(([t,n,a,b],i)=>{const id=181+i;EGG_ID[t]=id;ITEMS[id]={n:n+' spawn egg',kind:'egg',mob:t,p:'egg',pal:{a,b,c:'#ffffff'},max:64};});
@@ -1217,7 +1221,7 @@ ITEMS[349]={n:'Fishing net',kind:'net',p:'net',pal:{a:'#d8d0b8',b:'#7a6a4a'},dur
  .forEach(([id,n,pal,dmg,dur,sm])=>ITEMS[id]={n,kind:'sword',mace:1,p:'mace',pal,dmg,dur,max:1,smash:sm});
 ITEMS[393]={n:'Turtle shell',kind:'armor',slot:0,tier:TIERS.length-1,def:2,turtle:1,p:'helmet',pal:{a:'#4a9a3a',b:'#2a5a24',c:'#a8e070'},dur:275,max:1};
 ITEMS[350]={n:'Carved pumpkin',kind:'armor',slot:0,tier:5,def:0,p:'pumpkin',pal:{a:'#e88c20',b:'#a05a10',c:'#ffd040'},max:1};
-ITEMS[351]={n:'Snowball',kind:'snowball',p:'snowball',pal:{a:'#f4f8fc',b:'#c8d4e0',c:'#ffffff'},max:16};[[451,'eye','#3a6a5a'],[452,'rib','#5a2a24'],[453,'snout','#3a3a40'],[454,'silence','#1a3a44']].forEach(([id,k,c])=>{ITEMS[id]={n:k.charAt(0).toUpperCase()+k.slice(1)+' armour trim',kind:'mat',trimPat:k,p:'book',pal:{a:c,b:'#cfd4d8',c:'#f2c440'},max:64};});ITEMS[449]={n:'Egg',kind:'snowball',egg:1,p:'snowball',pal:{a:'#f0e2c4',b:'#c4ac80',c:'#fff8ea'},max:16};
+ITEMS[351]={n:'Snowball',kind:'snowball',p:'snowball',pal:{a:'#f4f8fc',b:'#c8d4e0',c:'#ffffff'},max:16};[[451,'eye','#3a6a5a'],[452,'rib','#5a2a24'],[453,'snout','#3a3a40'],[454,'silence','#1a3a44'],[455,'coast','#2a5a8a'],[456,'tide','#2a8a7a']].forEach(([id,k,c])=>{ITEMS[id]={n:k.charAt(0).toUpperCase()+k.slice(1)+' armour trim',kind:'mat',trimPat:k,p:'book',pal:{a:c,b:'#cfd4d8',c:'#f2c440'},max:64};});ITEMS[449]={n:'Egg',kind:'snowball',egg:1,p:'snowball',pal:{a:'#f0e2c4',b:'#c4ac80',c:'#fff8ea'},max:16};
 mat(352,'Amethyst shard','shard',{a:'#b88af0',b:'#7a4ac0',c:'#f0e0ff'});mat(353,'Echo shard','shard',{a:'#2ac8c8',b:'#0e3a40',c:'#c8ffff'});
 ITEMS[354]={n:'Elytra',kind:'armor',slot:1,tier:6,def:0,elytra:1,p:'elytra',pal:{a:'#8a8aa8',b:'#4a4a68',c:'#d0d0ea'},dur:432,max:1};
 ITEMS[355]={n:'Fireworks rocket',kind:'rocket',p:'rocket',pal:{a:'#d83a3a',b:'#6b4a2a',c:'#f2e070'},max:64};
@@ -3208,6 +3212,26 @@ function mineshaft(sx,sy,sz,rng){addPlace('Mineshaft',sx,sy+2,sz);mineCrews.push
 function findBeach(sx,sz,rng){for(let r=18;r<160;r+=6){const tries=Math.max(12,r);for(let t=0;t<tries;t++){const a=rng()*6.283,x=Math.round(sx+Math.cos(a)*r),z=Math.round(sz+Math.sin(a)*r);
     if(x<6||z<6||x>=WX-6||z>=WZ-6)continue;const h=HM[x+z*WX];if(h<SEA||h>SEA+3||get(x,h,z)!==4||get(x,h-1,z)!==4)continue;
     let sea=false;for(let dx=-4;dx<=4&&!sea;dx++)for(let dz=-4;dz<=4;dz++)if(ISW[get(x+dx,SEA,z+dz)]||ISW[get(x+dx,SEA-1,z+dz)]){sea=true;break;}if(sea)return{x,z,h};}}return null;}
+// ocean monument: a big prismarine temple on the sea floor, full of water, lit by sea lanterns, guarded by guardians, with gold and a treasure chest in the middle
+function oceanMonument(x0,z0,fy){const W=31,H=10,top=Math.min(fy+H+6,SEA-2);
+  for(let z=z0-2;z<z0+W+2;z++)for(let x=x0-2;x<x0+W+2;x++){for(let y=fy;y>1&&(y===fy||!SOLID[get(x,y,z)]||ISW[get(x,y,z)]);y--)S(x,y,z,PRISMB);for(let y=fy+1;y<SEA;y++)S(x,y,z,WATER);}
+  const inBox=(x,z,k)=>x>=x0+k&&x<x0+W-k&&z>=z0+k&&z<z0+W-k;
+  for(let z=z0;z<z0+W;z++)for(let x=x0;x<x0+W;x++){const dx=x-x0,dz=z-z0,edge=dx===0||dz===0||dx===W-1||dz===W-1,corner=(dx<3||dx>W-4)&&(dz<3||dz>W-4);
+    for(let y=fy+1;y<=fy+H;y++){if(corner&&y<=fy+H+2){S(x,y,z,DPRISM);continue;}if(edge){const door=dz===W-1&&Math.abs(dx-15)<=2&&y<=fy+4;S(x,y,z,door?WATER:(y-fy)%5===0?DPRISM:((dx+dz)%6===0&&y===fy+3?SEALAN:PRISM));}}}
+  // stepped roof rings
+  for(let k=0;k<=4;k++){const y=fy+H+1+k;for(let z=z0;z<z0+W;z++)for(let x=x0;x<x0+W;x++){if(!inBox(x,z,k*3))continue;const ring=!inBox(x,z,k*3+3);if(ring||k===4)S(x,y,z,y<=top?(k%2?DPRISM:PRISMB):WATER);}}
+  for(let y=fy+H+1;y<=fy+H+5;y++)S(x0+15,y,z0+15,SEALAN);
+  // inner pillars with sea lanterns
+  for(const[px,pz]of[[7,7],[23,7],[7,23],[23,23],[15,6],[6,15],[24,15]])for(let y=fy+1;y<=fy+H;y++)S(x0+px,y,z0+pz,y===fy+5?SEALAN:DPRISM);
+  // treasure room: dark prismarine walls, 8 gold blocks and a chest
+  for(let z=z0+11;z<=z0+19;z++)for(let x=x0+11;x<=x0+19;x++){const e=x===x0+11||x===x0+19||z===z0+11||z===z0+19;for(let y=fy+1;y<=fy+6;y++)S(x,y,z,e?(y===fy+6||((x+z)%3)?DPRISM:SEALAN):(y===fy+6?DPRISM:WATER));}
+  for(let y=fy+1;y<=fy+3;y++)for(let dx=-1;dx<=1;dx++)S(x0+15+dx,y,z0+19,WATER);
+  for(let dx=0;dx<2;dx++)for(let dz=0;dz<2;dz++)for(let dy=1;dy<=2;dy++)S(x0+14+dx,fy+dy,z0+14+dz,33);
+  chestAt(x0+17,fy+1,z0+13,'monument');chestAt(x0+13,fy+1,z0+17,'monument');S(x0+13,fy+1,z0+13,SEALAN);S(x0+17,fy+1,z0+17,SEALAN);
+  const v={x:x0+15,z:z0+15,homes:[],monument:true,hidden:true,fish:[]};
+  for(let k=0;k<7;k++){const a=k/7*6.283;v.fish.push({t:'guardian',x:x0+15.5+Math.cos(a)*11,y:fy+3+(k%3),z:z0+15.5+Math.sin(a)*11,r:16});}
+  v.fish.push({t:'elderguardian',x:x0+15.5,y:fy+4,z:z0+15.5,r:3});v.fish.push({t:'elderguardian',x:x0+5.5,y:fy+5,z:z0+5.5,r:4});
+  villages.push(v);addPlace('Ocean monument',x0+15,top+2,z0+15);}
 function shipwreck(x0,z0,fl,rng){const y=fl+1;addPlace('Shipwreck',x0+4,y+5,z0+1);
   for(let i=0;i<9;i++){const end=i===0||i===8;
     for(let w=0;w<3;w++){if(end&&w!==1)continue;if(rng()<.12)continue;S(x0+i,y,z0+w,40);}
@@ -3814,6 +3838,10 @@ function generate(){places.length=0;LIFTS.length=0;bigHoles.length=0;SHIP_MAP.cl
     let found=false;for(let r=0;r<=110&&!found;r+=4)for(let k=0;k<Math.max(1,r);k++){const a=k/Math.max(1,r)*6.283,x=Math.round(OLDW-JUNGLE_R*.5+Math.cos(a)*r),z=Math.round(WZ-JUNGLE_R*.5+Math.sin(a)*r);if(deep(x,z)){tx=x;tz=z;found=true;break;}}
     jungleTemple(tx,tz);}
   if(!HC){banditMansion(OLDW+70,120);buildZoo(OLDW+195,115);}
+  // an ocean monument in the deep sea
+  {let best=null,bd=1e9;for(let z=24;z<WZ-60;z+=8)for(let x=24;x<WX-60;x+=8){if(!(used.every(u=>Math.hypot(u[0]-x-15,u[1]-z-15)>u[2]+24)&&Math.hypot(x+15-OLDW-70,z+15-120)>60&&Math.hypot(x+15-OLDW-195,z+15-115)>70)||(worldType==='classic'&&x+31>530&&x<756&&z+31>232&&z<352))continue;let mx=0,ok=true;for(let dz=0;dz<=30&&ok;dz+=5)for(let dx=0;dx<=30;dx+=5){const h=HM[(x+dx)+(z+dz)*WX];if(h>SEA-12){ok=false;break;}mx=Math.max(mx,h);}
+    if(ok&&mx<bd){bd=mx;best=[x,z,mx];}}
+   if(best){oceanMonument(best[0],best[1],Math.max(3,best[2]));claim(best[0]+15,best[1]+15,24);}}
   // bandit outposts scattered around the world
   for(let t=0,made=0;t<400&&made<(HC?4:3);t++){const x0=24+(R2()*(WX-64)|0),z0=24+(R2()*(WZ-64)|0);if(!free(x0+7,z0+7,16))continue;const b=BIO[(x0+7)+(z0+7)*WX];if(b===4||b===5||b===6)continue;
     const fy=flat(x0,z0,15,15);if(fy<0)continue;banditOutpost(x0,z0,fy);claim(x0+7,z0+7,16);made++;}
@@ -3927,7 +3955,7 @@ function vao(x,y,z,d,a1,a2,c){const n=[x+d[0],y+d[1],z+d[2]],o1=c[a1]?1:-1,o2=c[
 const SKYL=new Uint8Array(WX*WY*WZ),BLKL=new Uint8Array(WX*WY*WZ);
 const LQM=(1<<23)-1,LQ=new Int32Array(LQM+1);
 const COST=new Uint8Array(512);COST[11]=2;COST[6]=1;COST[19]=1;
-const EMIT=new Uint8Array(512);EMIT[88]=10;EMIT[49]=14;EMIT[61]=15;EMIT[62]=15;EMIT[63]=11;EMIT[64]=15;EMIT[342]=14;EMIT[343]=12;
+const EMIT=new Uint8Array(512);EMIT[88]=10;EMIT[49]=14;EMIT[61]=15;EMIT[62]=15;EMIT[63]=11;EMIT[64]=15;EMIT[342]=14;EMIT[347]=15;EMIT[343]=12;
 const ISL=new Uint8Array(512);for(const i of[62,105,106,107,108,109]){ISL[i]=1;EMIT[i]=i===62?15:13;}
 const lLevel=b=>b===62||b===109?0:(b>=105&&b<=108?b-104:99),lTop=b=>b===62?.88:b===109?1:Math.max(.12,(5-(b-104))/5*.88);
 EMIT[112]=12;EMIT[243]=3;EMIT[266]=14;EMIT[141]=15;EMIT[171]=7;EMIT[167]=4;EMIT[162]=8;EMIT[163]=8;EMIT[164]=9;
@@ -4613,11 +4641,11 @@ function addArmorParts(m){const A=[];for(let s=0;s<4;s++){const mat=lam('#ffffff
   for(let s=0;s<4;s++){A[s].tmat=lam('#ffffff');m.mats.push(A[s].tmat);A[s].tmeshes=[];}
   // each mesh belongs to some trim patterns: S silence (everything), R rib (bands), N snout (up-and-down lines), E eye (spots and a centre gem)
   const T2=(s,pp,par,w,h,d,x,y,z)=>{const me=part(par,w,h,d,A[s].tmat,x,y,z);me.visible=false;me.userData.pat=pp;A[s].tmeshes.push(me);};
-  T2(0,'SRE',m.head,.62,.05,.62,0,.36,0);T2(0,'SN',m.head,.07,.26,.62,0,.47,0);T2(0,'SE',m.head,.1,.07,.12,-.17,.31,.28);T2(0,'SE',m.head,.1,.07,.12,.17,.31,.28);T2(0,'R',m.head,.62,.05,.62,0,.5,0);T2(0,'N',m.head,.62,.26,.07,0,.47,0);
-  T2(1,'SR',m.root,.6,.05,.36,0,1.42,0);T2(1,'SR',m.root,.6,.05,.36,0,.86,0);T2(1,'R',m.root,.6,.05,.36,0,1.14,0);for(const sx of[-.13,.13])T2(1,'SN',m.root,.05,.5,.36,sx,1.14,0);T2(1,'SNE',m.root,.16,.16,.36,0,1.14,0);
-  T2(1,'SR',m.armL,.34,.05,.34,0,-.06,0);T2(1,'SR',m.armR,.34,.05,.34,0,-.06,0);T2(1,'SRE',m.armL,.34,.04,.34,0,-.22,0);T2(1,'SRE',m.armR,.34,.04,.34,0,-.22,0);T2(1,'N',m.armL,.05,.3,.34,0,-.14,0);T2(1,'N',m.armR,.05,.3,.34,0,-.14,0);
-  T2(2,'SR',m.root,.58,.05,.33,0,.84,0);for(const L of[m.legL,m.legR]){T2(2,'SR',L,.33,.05,.33,0,-.1,0);T2(2,'SR',L,.33,.05,.33,0,-.3,0);T2(2,'SNE',L,.05,.4,.33,0,-.22,0);}
-  for(const L of[m.legL,m.legR]){T2(3,'SRE',L,.33,.05,.34,0,-.56,-.01);T2(3,'SN',L,.05,.2,.34,0,-.66,-.01);}
+  T2(0,'SREC',m.head,.62,.05,.62,0,.36,0);T2(0,'SNT',m.head,.07,.26,.62,0,.47,0);T2(0,'SET',m.head,.1,.07,.12,-.17,.31,.28);T2(0,'SET',m.head,.1,.07,.12,.17,.31,.28);T2(0,'R',m.head,.62,.05,.62,0,.5,0);T2(0,'N',m.head,.62,.26,.07,0,.47,0);
+  T2(1,'SRC',m.root,.6,.05,.36,0,1.42,0);T2(1,'SR',m.root,.6,.05,.36,0,.86,0);T2(1,'RT',m.root,.6,.05,.36,0,1.14,0);for(const sx of[-.13,.13])T2(1,'SNC',m.root,.05,.5,.36,sx,1.14,0);T2(1,'SNET',m.root,.16,.16,.36,0,1.14,0);
+  T2(1,'SR',m.armL,.34,.05,.34,0,-.06,0);T2(1,'SR',m.armR,.34,.05,.34,0,-.06,0);T2(1,'SRET',m.armL,.34,.04,.34,0,-.22,0);T2(1,'SRET',m.armR,.34,.04,.34,0,-.22,0);T2(1,'N',m.armL,.05,.3,.34,0,-.14,0);T2(1,'N',m.armR,.05,.3,.34,0,-.14,0);
+  T2(2,'SR',m.root,.58,.05,.33,0,.84,0);for(const L of[m.legL,m.legR]){T2(2,'SRT',L,.33,.05,.33,0,-.1,0);T2(2,'SRT',L,.33,.05,.33,0,-.3,0);T2(2,'SNEC',L,.05,.4,.33,0,-.22,0);}
+  for(const L of[m.legL,m.legR]){T2(3,'SREC',L,.33,.05,.34,0,-.56,-.01);T2(3,'SNT',L,.05,.2,.34,0,-.66,-.01);}
   m.armor=A;}
 // items held in the hands: a flat picture of the item, like in the hotbar
 function addHeldParts(m){const mk2=()=>{const mt=new THREE.MeshLambertMaterial({transparent:true,alphaTest:.5,side:THREE.DoubleSide});mt.userData.base=new THREE.Color(1,1,1);m.mats.push(mt);return mt;};
@@ -4628,7 +4656,7 @@ function addHeldParts(m){const mk2=()=>{const mt=new THREE.MeshLambertMaterial({
 function setHeldLook(m,r,l){if(!m||!m.heldR)return;r=r|0;l=l|0;if(m.heldIds[0]===r&&m.heldIds[1]===l)return;m.heldIds=[r,l];
   const put=(me,id)=>{if(!id||!mpItemOK(id)){me.visible=false;return;}me.material.map=texOf(id);me.material.needsUpdate=true;me.visible=true;};
   put(m.heldR,r);const sh=l===SHIELD;put(m.shieldL,sh?l:0);put(m.heldL,sh?0:l);}
-const TRIM_PATS={silence:{n:'Silence',k:'S',id:454,from:'the deep dark'},rib:{n:'Rib',k:'R',id:452,from:'the Nether fortress'},snout:{n:'Snout',k:'N',id:453,from:'the hogfolk bastion'},eye:{n:'Eye',k:'E',id:451,from:'the stronghold'}};
+const TRIM_PATS={coast:{n:'Coast',k:'C',id:455,from:'shipwrecks'},tide:{n:'Tide',k:'T',id:456,from:'the ocean monument'},silence:{n:'Silence',k:'S',id:454,from:'the deep dark'},rib:{n:'Rib',k:'R',id:452,from:'the Nether fortress'},snout:{n:'Snout',k:'N',id:453,from:'the hogfolk bastion'},eye:{n:'Eye',k:'E',id:451,from:'the stronghold'}};
 const TRIMS={emerald:{n:'Emerald',id:166,c:'#2ee070'},diamond:{n:'Diamond',id:135,c:'#5ce8e4'},gold:{n:'Gold',id:134,c:'#f6c838'},lapis:{n:'Lapis',id:180,c:'#2a5ae0'},redstone:{n:'Redstone',id:179,c:'#e8262a'}};
 function setArmorLook(m,arr){for(let s=0;s<4;s++){const it=arr[s];const A=m.armor[s];
   A.meshes.forEach(me=>me.visible=!!it);if(it)setCol(A.mat,TIERS[ITEMS[it.id].tier].a);
@@ -4716,6 +4744,8 @@ const MT={
   goldfish:{n:'Goldfish',fish:1,w:.18,h:.25,hp:2,spd:1.5,drops:[[224,1,1]],build:()=>fishModel('gold')},
   whaleshark:{n:'Whale shark',fish:1,shark:1,w:1.3,h:1.3,hp:80,spd:1.1,drops:[[114,3,6]],build:()=>sharkModel('whale')},
   nurseshark:{n:'Nurse shark',fish:1,shark:1,w:.55,h:.5,hp:24,spd:.9,drops:[[114,1,3]],build:()=>sharkModel('nurse')},
+  guardian:{n:'Guardian',fish:1,shark:1,bite:4,w:.55,h:.85,hp:30,spd:2.2,drops:[[1344,1,3],[114,0,1]],build:()=>guardianModel(false)},
+  elderguardian:{n:'Elder guardian',fish:1,shark:1,bite:8,w:.95,h:1.6,hp:80,spd:1.2,drops:[[456,1,1],[1344,4,8],[1347,1,2]],build:()=>guardianModel(true)},
   greatwhite:{n:'Great white shark',fish:1,shark:1,bite:7,w:.85,h:.9,hp:50,spd:3,drops:[[114,2,4]],build:()=>sharkModel('white')},
   bullshark:{n:'Bull shark',fish:1,shark:1,bite:6,w:.6,h:.62,hp:32,spd:2.8,drops:[[114,1,3]],build:()=>sharkModel('bull')},
   tigershark:{n:'Tiger shark',fish:1,shark:1,bite:6,w:.7,h:.72,hp:40,spd:2.6,drops:[[114,2,4]],build:()=>sharkModel('tiger')},
@@ -5026,6 +5056,13 @@ function fishModel(k){const mats=[],M=c=>{const m=lam(c);mats.push(m);return m;}
   const tail=pivot(g,0,H/2+.03,L/2);part(tail,.02,H*1.1,.16,pat==='plain'?fin:R([fin,mark]),0,0,.08);
   const sc=.85+Math.random()*.35;g.scale.setScalar(sc);return{g,mats,tail,fish:true};}
 // sharks: a long body that tapers to the snout, a tall fin on the back and a swinging tail
+function guardianModel(elder){const mats=[],M=c=>{const m=lam(c);mats.push(m);return m;};const g=new THREE.Group(),S=elder?1.8:1;
+  const body=M(elder?'#c8c8b8':'#5aa898'),dk=M(elder?'#8a8a7a':'#3a7a6a'),sp=M(elder?'#f0eadc':'#e8c070'),ew=M('#f6f4ea'),ep=M('#2a1a10');
+  part(g,.8*S,.8*S,.8*S,body,0,.45*S,0);part(g,.82*S,.12*S,.82*S,dk,0,.12*S,0);
+  for(const[x,y,z]of[[.45,.45,0],[-.45,.45,0],[0,.9,0],[0,.45,.45],[.32,.78,.32],[-.32,.78,.32],[.32,.78,-.32],[-.32,.78,-.32],[.32,.12,.32],[-.32,.12,-.32]])part(g,.08*S,.08*S,.08*S,sp,x*S,y*S,z*S);
+  part(g,.34*S,.34*S,.04*S,ew,0,.48*S,-.41*S);part(g,.14*S,.14*S,.05*S,ep,0,.48*S,-.43*S);
+  const tail=pivot(g,0,.45*S,.4*S);part(tail,.3*S,.3*S,.35*S,body,0,0,.17*S);part(tail,.18*S,.18*S,.3*S,body,0,0,.48*S);part(tail,.06*S,.4*S,.12*S,dk,0,0,.66*S);
+  return{g,mats,tail,fish:true};}
 function sharkModel(k){const mats=[],M=c=>{const m=lam(c);mats.push(m);return m;};const g=new THREE.Group();
   const C={whale:['#2e4a6a','#e8ecf0','#24384e'],nurse:['#a8885a','#d8c49a','#8a6a40'],white:['#6a7480','#f4f4f4','#56606a'],bull:['#5a6066','#d8d8d0','#4a5056'],tiger:['#6a6a58','#d8d4c0','#565644']}[k];
   const[L,W,H]={whale:[6,1.3,1.2],nurse:[2.4,.55,.42],white:[4,.85,.85],bull:[2.8,.62,.6],tiger:[3.5,.7,.68]}[k];
@@ -5132,7 +5169,7 @@ function spawnBuses(){if(!busRoute||busRoute.pts.length<4)return;const pts=busRo
 function populateCrew(){if(!crimeHQ||worldType!=='classic')return;const h=crimeHQ;
   const b=spawnMob('villager',h.x,h.y,h.z+2,'crimeboss');b.home={x:h.x,z:h.z};b.homeR=4;b.crew=true;b.boss=true;if(P.gang&&!places.some(q=>q.name==='Criminal headquarters'))addPlace('Criminal headquarters',Math.floor(h.x),h.y+3,Math.floor(h.z));
   for(let i=0;i<3;i++){const m=spawnMob('villager',h.x-4+i*4,h.y,h.z-2,'robber');m.home={x:h.x,z:h.z};m.homeR=5;m.crew=true;}
-  let k=0;for(const v of villages){if(v.enemy||v.prison||v.base||v.sky||v.mine)continue;if(k++%3)continue;const m=spawnMob('villager',v.x+2.5,surfaceY(Math.floor(v.x+2),Math.floor(v.z))||v.y||SEA+2,v.z+.5,'shady');m.home={x:v.x,z:v.z};m.shady=true;m.crew=true;}}
+  let k=0;for(const v of villages){if(v.enemy||v.prison||v.base||v.sky||v.mine||v.monument||!v.homes.length)continue;if(k++%3)continue;const m=spawnMob('villager',v.x+2.5,surfaceY(Math.floor(v.x+2),Math.floor(v.z))||v.y||SEA+2,v.z+.5,'shady');m.home={x:v.x,z:v.z};m.shady=true;m.crew=true;}}
 function populateVillages(){carsMade=0;spawnBuses();spawnPlanes();populateCrew();for(const v of villages){
   const n=v.base||v.prison||v.enemy?0:v.homes.length+(v.hidden||v.city||v.mine||v.factory||v.attraction||v.tower||v.downtown||v.castle?0:1);
   for(let i=0;i<n;i++){const h=v.homes[i%v.homes.length];const j=h.post?0:1;
@@ -7125,6 +7162,7 @@ function releaseUse(){useHeld=false;if(charge<0)return;const c=Math.min(1,charge
 
 /* ---------- chests & loot ---------- */
 const LOOT={
+  monument:[[1,456,1,1],[1,135,2,5],[.8,134,4,10],[.6,1344,4,12],[.5,1347,2,4],[.5,'t3',1,1],[.4,113,1,1],[.4,442,1,1]],
   endcity:[[.7,135,2,7],[.5,133,4,10],[.5,134,3,9],[.45,166,2,6],[.35,289,1,3],[.25,1135,1,2],[.3,440,1,1],[.25,441,1,1],[.2,442,1,1],[.08,443,1,1],[.2,451,1,1],[.2,452,1,1],[.2,453,1,1],[.15,454,1,1],[.12,354,1,1],[.4,'t3',1,1],[.3,1342,2,6]],
   endship:[[1,354,1,1],[1,135,3,8],[.6,442,1,1],[.5,289,1,3],[.5,454,1,1],[.4,451,1,1],[.5,'t3',1,1],[.5,166,3,8]],
   ancient:[[.55,454,1,1],[.6,135,1,3],[.5,180,4,10],[.5,'t3',1,1],[.4,113,1,1],[.4,1166,1,1],[.5,253,1,2],[.3,354,1,1]],
@@ -7139,7 +7177,7 @@ const LOOT={
   igloo:[[.8,101,1,3],[.6,131,1,4],[.3,166,1,2],[.15,113,1,1],[.5,24,1,3]],
   portal:[[.7,134,2,7],[.4,'t1',1,1],[.3,'t1',1,1],[.25,113,1,1],[.4,50,1,2],[.3,122,1,1],[.2,142,1,1]],
   buried:[[1,166,8,20],[1,134,4,12],[1,135,3,8],[.9,133,6,14],[.5,289,1,3],[.85,'t3',1,1],[.7,'t2',1,1],[.6,357,1,3],[.4,362,1,2],[.6,304,1,1],[.5,34,1,2],[.6,175,1,1]],
-  ship:[[.8,102,1,3],[.5,'t0',1,1],[.5,133,1,4],[.4,134,1,3],[.25,135,1,2],[.5,166,1,3],[.5,171,4,10],[.3,170,1,1],[.4,175,1,1],[.6,131,2,6],[.2,195,1,1]],
+  ship:[[.45,455,1,1],[.12,451,1,1],[.8,102,1,3],[.5,'t0',1,1],[.5,133,1,4],[.4,134,1,3],[.25,135,1,2],[.5,166,1,3],[.5,171,4,10],[.3,170,1,1],[.4,175,1,1],[.6,131,2,6],[.2,195,1,1]],
   camp:[[.9,102,1,3],[.7,101,1,3],[.6,105,1,3],[.5,TORCH,3,8],[.4,162,2,5],[.4,171,3,8],[.3,170,1,1],[.35,195,1,1],[.5,131,2,5]],
   mine:[[.7,102,1,3],[.6,131,3,8],[.5,133,1,5],[.3,134,1,3],[.4,TORCH,4,12],[.15,135,1,2],[.2,166,1,2],[.1,113,1,1],[.3,140,1,1]]};
 LOOT.city=LOOT.village;
@@ -7805,7 +7843,7 @@ function renderAnvil(msg){const L=$('anvilList');L.innerHTML='';const all=[...in
   // armour trims for netherite armour (worn or in your bag): an armour trim template found in a structure gives its pattern, and you pick the colour
   const net=[...armor.map((s,i)=>({s,a:armor,i})),...inv.map((s,i)=>({s,a:inv,i}))].filter(o=>o.s&&o.s.id>=280&&o.s.id<=283);
   if(net.length){const tps=Object.keys(TRIM_PATS).filter(k=>mode==='creative'||countOf(TRIM_PATS[k].id)>0);if(!TRIM_PATS[anvilPat]||!tps.includes(anvilPat))anvilPat=tps[0]||'';
-    const h=document.createElement('p');h.className='tip';h.textContent=tps.length?'Armour trims: pick a trim template, then a colour. Each trim uses up 1 template.':'Armour trims: find armour trim templates in chests (Eye in the stronghold, Rib in the Nether fortress, Snout in the hogfolk bastion, Silence in the deep dark) to give your netherite armour coloured lines.';L.appendChild(h);
+    const h=document.createElement('p');h.className='tip';h.textContent=tps.length?'Armour trims: pick a trim template, then a colour. Each trim uses up 1 template.':'Armour trims: find armour trim templates in chests (Eye in the stronghold, Rib in the Nether fortress, Snout in the hogfolk bastion, Silence in the deep dark, Coast in shipwrecks, Tide from the ocean monument) to give your netherite armour coloured lines.';L.appendChild(h);
     if(!worn.length&&!msg)$('anvilNote').textContent=tps.length?'Add a trim to your netherite armour below.':'Find an armour trim template to decorate your netherite armour.';
     if(tps.length){const tb=document.createElement('div');tb.className='tabs';for(const k of tps){const b=document.createElement('button');b.type='button';b.className='tab';b.setAttribute('aria-pressed',String(k===anvilPat));b.textContent=TRIM_PATS[k].n+' ('+(mode==='creative'?'∞':countOf(TRIM_PATS[k].id))+')';b.addEventListener('click',()=>{anvilPat=k;renderAnvil(msg);});tb.appendChild(b);}L.appendChild(tb);
     for(const o of net){const s=o.s,d=itemDef(s.id),r=document.createElement('div');r.className='brow';r.innerHTML='<div class="titem"><img alt="" src="'+iconOf(s.id)+'"><span></span></div>';
