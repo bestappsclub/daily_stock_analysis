@@ -1080,7 +1080,7 @@ const EGGS=[['pig','Pig','#f0a5a2','#d9787a','A'],['cow','Cow','#5c3d2a','#d8d2c
   ['wolf','Wolf','#d4cfc6','#b8916a','A'],['horse','Horse','#a0662e','#3a2414','A'],['villager','Villager','#6a4a32','#b88a5a','V'],['golem','Iron golem','#c8c4ba','#8a9a6a','V'],['soldier','Villager soldier','#8a8a94','#b8302a','V'],
   ['zombie','Zombie','#2e8a8c','#5e9a50','M'],['husk','Husk','#8a7a56','#d2bc84','M'],['skeleton','Skeleton','#c8c6bc','#5a5a56','M'],['spider','Spider','#2c2622','#b8201a','M'],['fusebug','Fusebug','#2b2f3a','#ff8a2a','M']];
 const EGG_ID={};
-const EXTRA_EGGS=[['dolphin','Dolphin','#7a8a9c','#c8d0d8',396,'A'],['turtle','Turtle','#4a8a3a','#e8e0b0',397,'A'],['watcher','Warden','#0e3a44','#2ad8e0',398,'M'],['wither','Wither Lord','#1a1a1e','#5a5a60',399,'M'],['witch','Witch','#3e2050','#5a9a3a',400,'M'],['panda','Panda','#f2f2ee','#1c1c1c',392,'A'],['cat','Cat','#e8963a','#3a2a1a',377,'A'],['archer','Villager archer','#3a7a3a','#8a8a94',218,'V'],['firetruck','Fire truck','#c81e1e','#f4f4f2',244,'V'],['ambulance','Ambulance','#f4f4f2','#d42020',245,'V'],['bandit','Bandit','#2a2230','#8a1a1a',219,'M'],['mutantzombie','Mutant zombie','#1e5a5c','#ff2020',246,'M'],['mutantskeleton','Mutant skeleton','#c8c6bc','#2a2a2a',247,'M'],['mutantspider','Giant spider','#3a1a18','#ff3020',248,'M'],['mutantfusebug','Giant fusebug','#2b2f3a','#ffd040',249,'M'],['cod','Cod','#a8946e','#e4d8bc',240,'F'],['salmon','Salmon','#c85a50','#4a6a5a',241,'F'],['pufferfish','Pufferfish','#e8c030','#3a8ab8',242,'F'],['goldfish','Goldfish','#f08a20','#ffffff',243,'F'],['flare','Flare','#f2b030','#fff0a0',255,'M'],['charred','Charred skeleton','#2a2a2e','#6a6a70',256,'M'],['hogfolk','Hogfolk','#e8a0a0','#f2c440',257,'M'],['voidwalker','Voidwalker','#141418','#b06cff',258,'M'],
+const EXTRA_EGGS=[['dolphin','Dolphin','#7a8a9c','#c8d0d8',396,'A'],['turtle','Turtle','#4a8a3a','#e8e0b0',397,'A'],['watcher','Warden','#0e3a44','#2ad8e0',398,'M'],['wither','Wither Lord','#1a1a1e','#5a5a60',399,'M'],['witch','Witch','#3e2050','#5a9a3a',400,'M'],['ravager','Ravager','#5e5c58','#2a2826',450,'M'],['panda','Panda','#f2f2ee','#1c1c1c',392,'A'],['cat','Cat','#e8963a','#3a2a1a',377,'A'],['archer','Villager archer','#3a7a3a','#8a8a94',218,'V'],['firetruck','Fire truck','#c81e1e','#f4f4f2',244,'V'],['ambulance','Ambulance','#f4f4f2','#d42020',245,'V'],['bandit','Bandit','#2a2230','#8a1a1a',219,'M'],['mutantzombie','Mutant zombie','#1e5a5c','#ff2020',246,'M'],['mutantskeleton','Mutant skeleton','#c8c6bc','#2a2a2a',247,'M'],['mutantspider','Giant spider','#3a1a18','#ff3020',248,'M'],['mutantfusebug','Giant fusebug','#2b2f3a','#ffd040',249,'M'],['cod','Cod','#a8946e','#e4d8bc',240,'F'],['salmon','Salmon','#c85a50','#4a6a5a',241,'F'],['pufferfish','Pufferfish','#e8c030','#3a8ab8',242,'F'],['goldfish','Goldfish','#f08a20','#ffffff',243,'F'],['flare','Flare','#f2b030','#fff0a0',255,'M'],['charred','Charred skeleton','#2a2a2e','#6a6a70',256,'M'],['hogfolk','Hogfolk','#e8a0a0','#f2c440',257,'M'],['voidwalker','Voidwalker','#141418','#b06cff',258,'M'],
   ['whaleshark','Whale shark','#2e4a6a','#f2f2f2',293,'F'],['nurseshark','Nurse shark','#a8885a','#e8d8b0',294,'F'],['greatwhite','Great white shark','#6a7480','#f4f4f4',295,'S'],
   ['bullshark','Bull shark','#5a6066','#d8d8d0',296,'S'],['tigershark','Tiger shark','#6a6a58','#2a2a24',297,'S']];
 EGGS.forEach(([t,n,a,b],i)=>{const id=181+i;EGG_ID[t]=id;ITEMS[id]={n:n+' spawn egg',kind:'egg',mob:t,p:'egg',pal:{a,b,c:'#ffffff'},max:64};});
@@ -3220,9 +3220,21 @@ function witchHut(x0,z0){const gy=SEA,fl=gy+3;
 // criminal headquarters: a room carved inside a hill, reached by a tunnel hidden behind hanging vines
 let crimeHQ=null;
 // which rooms are special: floor index, room number along the corridor, side (-1 north, 1 south)
-const MANSION_ROOMS={'0,0,-1':'cellar','2,1,-1':'attic','2,2,1':'office','2,1,1':'planning','2,3,1':'armory','2,2,-1':'vault','1,1,-1':'kitchen','1,2,-1':'dining','0,3,-1':'jail','0,1,1':'training','1,3,1':'library'};
+const MANSION_ROOMS={'0,0,-1':'cellar','2,1,-1':'attic','2,2,1':'office','2,1,1':'planning','2,3,1':'armory','2,2,-1':'vault','1,1,-1':'kitchen','1,2,-1':'dining','0,3,-1':'jail','0,1,1':'training','1,3,1':'library','1,0,1':'potions','0,3,1':'ravagers','0,2,-1':'cells'};
 function mansionRoom(t,xa,xb,za,zb,fl,side,v){const cxr=(xa+xb)>>1,czr=(za+zb)>>1,wall=side<0?za:zb,door=side<0?zb:za,y=fl+1;S(cxr,fl+5,czr,64);
-  if(t==='office'){// the general's office: big desk, chair, gold, bookshelves, a banner and a locked-up treasure chest
+  if(t==='potions'){// the witches' potion room: brewing stands, shelves of potion chests, a cauldron pit of water and purple light
+    for(let x=xa;x<=xb;x++)for(let z=za;z<=zb;z++)S(x,fl,z,CARPET_OF.purple);for(let x=xa;x<=xb;x++){S(x,y,wall,BREWER);S(x,y+1,wall,27);}
+    for(let x=xa;x<=xb;x+=2)chestAt(x,y,wall-side,'potions');S(xa,y,czr,BREWER);S(xb,y,czr,BREWER);S(cxr,y,czr,TABLE2);S(cxr+1,y,czr,TABLE2);
+    S(xa,y+3,czr,64);S(xb,y+3,czr,64);v.witches=(v.witches||[]).concat([{x:xa+1.5,y,z:czr+.5},{x:xb-.5,y,z:czr-side+.5}]);addPlace('Potion room',cxr,y+3,czr);}
+  else if(t==='ravagers'){// the ravager pen: iron bars across the room, hay to eat, and two ravagers locked inside
+    const pz=za+2*side*(side>0?1:-1);const bz=side>0?za+2:zb-2;for(let x=xa;x<=xb;x++)for(let h=0;h<4;h++)S(x,y+h,bz,BARS);
+    const z1p=side>0?zb:za,z0p=side>0?bz+1:bz-1;for(let x=xa;x<=xb;x++)for(let z=Math.min(z0p,z1p);z<=Math.max(z0p,z1p);z++)S(x,fl,z,3);S(xa,y,z1p,53);S(xa+1,y,z1p,53);S(xa,y+1,z1p,53);S(xb,y,z1p,53);
+    v.ravagers=(v.ravagers||[]).concat([{x:cxr-.5,y,z:(z0p+z1p)/2-1+.5,pen:true},{x:cxr+1.5,y,z:(z0p+z1p)/2+1+.5,pen:true}]);addPlace('Ravager pen',cxr,y+3,czr);}
+  else if(t==='cells'){// two prison cells: a captured iron golem in the big one, a captured villager in the small one
+    const bz=wall-side*5;for(let x=xa;x<=xb;x++)for(let h=0;h<4;h++)S(x,y+h,bz,BARS);for(let h=0;h<4;h++)for(let z=Math.min(wall,bz);z<=Math.max(wall,bz);z++)S(xa+2,y+h,z,40);
+    S(xa,y,wall,BED);S(xa,y,wall-side,BED_HEAD[BED]||BED);S(xb,y+3,wall,64);
+    v.prisoners=(v.prisoners||[]).concat([{t:'golem',x:xa+4.5,y,z:wall-side*2.5+.5}]);v.captives.push({x:xa+1.2,y,z:wall-side*3+.5});addPlace('Golem and villager cells',cxr,y+3,czr);}
+  else if(t==='office'){// the general's office: big desk, chair, gold, bookshelves, a banner and a locked-up treasure chest
     for(let x=xa;x<=xb;x++)for(let z=za;z<=zb;z++)S(x,fl,z,35);for(let x=xa;x<=xb;x++){S(x,y,wall,27);S(x,y+1,wall,27);}
     for(let x=cxr-1;x<=cxr+1;x++)S(x,y,czr,TABLE2);S(cxr,y,czr+side,CHAIR);S(xa,y,door-side,33);S(xb,y,door-side,33);S(cxr,y+3,wall,35);S(cxr,y+2,wall,35);
     chestAt(xb,y,wall-side,'general');S(xa,y,wall-side,TORCH);v.general={x:cxr+.5,y,z:czr+side*1.5+.5};addPlace('General’s office',cxr,y+3,czr);}
@@ -3370,6 +3382,27 @@ function buildZoo(cx,cz){const types=Object.keys(MT).filter(t=>!ZOO_SKIP.has(t)&
   for(let k=0;k<12;k++){const x=x0+3+(hash2(k,cx,seed+141)*(W-6)|0),z=z0+D+2;if(!get(x,fy+1,z))littleTree(x,fy,z);}
   const v={x:cx,z:cz,y:fy+1,zoo:true,golems:0,homes:[{x:cx+.5,y:fy+1,z:z0+D-1.5,prof:'farmer',post:true},{x:cx-1.5,y:fy+1,z:z0+D-3.5,prof:'shepherd'}],exhibits:ex};
   villages.push(v);addPlace('Blockland Zoo',cx,fy+8,cz);}
+// a bandit outpost: a dark wooden watchtower with a lookout deck, tents, a caged iron golem and a ravager
+function banditOutpost(x0,z0,fy){foundation(x0,z0,15,15,fy,9);clearBox(x0-1,z0-1,17,17,fy,20);for(let z=z0;z<z0+15;z++)for(let x=x0;x<x0+15;x++)S(x,fy,z,(x+z)%5?2:26);
+  const tx=x0+4,tz=z0+4,T=7,H=16;
+  for(let y=fy+1;y<=fy+H;y++)for(let z=tz;z<tz+T;z++)for(let x=tx;x<tx+T;x++){const e=x===tx||x===tx+T-1||z===tz||z===tz+T-1;if(!e)continue;const c=(x===tx||x===tx+T-1)&&(z===tz||z===tz+T-1);
+    S(x,y,z,c?18:(y-fy)%5===3&&(x===tx+3||z===tz+3)?BARS:40);}
+  for(const fl of[fy+5,fy+10,fy+H])for(let z=tz+1;z<tz+T-1;z++)for(let x=tx+1;x<tx+T-1;x++)S(x,fl,z,40);
+  for(let y=fy+1;y<=fy+H;y++)S(tx+1,y,tz+1,LADDER);for(const fl of[fy+5,fy+10,fy+H])S(tx+1,fl,tz+1,LADDER);
+  for(let y=fy+1;y<=fy+3;y++)S(tx+3,y,tz+T-1,0);
+  // lookout deck sticking out on every side with a fence rail
+  for(let z=tz-1;z<=tz+T;z++)for(let x=tx-1;x<=tx+T;x++){S(x,fy+H,z,40);if(x===tx-1||x===tx+T||z===tz-1||z===tz+T)S(x,fy+H+1,z,126);}
+  S(tx+1,fy+H+1,tz+1,0);for(let z=tz;z<tz+T;z++)for(let x=tx;x<tx+T;x++)if((x+z)%2)S(x,fy+H+4,z,40);for(const[cx,cz]of[[tx,tz],[tx+T-1,tz],[tx,tz+T-1],[tx+T-1,tz+T-1]])for(let y=fy+H+1;y<=fy+H+3;y++)S(cx,y,cz,18);
+  S(tx+3,fy+H+1,tz+3,64);S(tx+3,fy+6,tz+3,64);S(tx+3,fy+11,tz+3,64);S(tx+3,fy+1,tz+3,TORCH);
+  chestAt(tx+5,fy+H+1,tz+5,'outpost');chestAt(tx+5,fy+1,tz+1,'outpost');S(tx+5,fy+11,tz+5,30);S(tx+1,fy+6,tz+5,BED);S(tx+2,fy+6,tz+5,BED);
+  // a cage of bars with a captured iron golem
+  const gx=x0,gz=z0+11;for(let z=gz;z<gz+4;z++)for(let x=gx;x<gx+4;x++){const e=x===gx||x===gx+3||z===gz||z===gz+3;for(let y=fy+1;y<=fy+4;y++)S(x,y,z,e?BARS:0);S(x,fy+5,z,40);}
+  // a striped tent and a pile of hay for the ravager
+  for(let dz=0;dz<4;dz++)for(let k=0;k<=2;k++){const xa=x0+11+k,xb=x0+14-k;for(let x=xa;x<=xb;x++)S(x,fy+1+k,z0+dz,(dz+k)%2?39:35);}
+  S(x0+13,fy+1,z0+11,53);S(x0+14,fy+1,z0+11,53);S(x0+14,fy+2,z0+11,53);S(x0+14,fy+1,z0+12,53);
+  const v={x:tx+3,z:tz+3,enemy:true,R:14,outpost:true,homes:[],bandits:[{x:tx+3.5,y:fy+H+1,z:tz+5.5},{x:tx+5.5,y:fy+11,z:tz+2.5},{x:tx+3.5,y:fy+1,z:tz+5.5},{x:x0+2.5,y:fy+1,z:z0+2.5},{x:x0+12.5,y:fy+1,z:z0+7.5},{x:x0+7.5,y:fy+1,z:z0+13.5}],captives:[],
+    prisoners:[{t:'golem',x:gx+1.5,y:fy+1,z:gz+1.5}],ravagers:[{x:x0+12.5,y:fy+1,z:z0+9.5}]};
+  villages.push(v);addPlace('Bandit outpost',tx+3,fy+H+3,tz+3);}
 function banditMansion(cx,cz){const W=35,D=27,x0=cx-17,z0=cz-13,x1=x0+W-1,z1=z0+D-1;let fy=0,n=0;for(let z=z0;z<=z1;z+=3)for(let x=x0;x<=x1;x+=3){fy+=HM[x+z*WX];n++;}fy=Math.round(fy/n);
   for(let z=z0-3;z<=z1+5;z++)for(let x=x0-3;x<=x1+3;x++){for(let y=fy+1;y<=Math.min(WY-1,fy+34);y++)S(x,y,z,0);for(let y=fy;y>fy-8&&y>0;y--){if(y<fy&&SOLID[get(x,y,z)]&&!ISW[get(x,y,z)])break;S(x,y,z,y===fy?(x<x0||x>x1||z<z0||z>z1?1:9):3);}HM[x+z*WX]=fy;}
   const L=[fy,fy+6,fy+12],top=fy+18;
@@ -3409,6 +3442,7 @@ function banditMansion(cx,cz){const W=35,D=27,x0=cx-17,z0=cz-13,x1=x0+W-1,z1=z0+
   for(const fl of L){for(let x=x0+1;x<x1;x++)rug(x,fl+1,cz,CARPET_OF.red);
     for(let k=0,rx=x0+1;rx<x1-6;rx+=7,k++)for(const side of[-1,1]){const za=side<0?z0+1:cz+3,zb=side<0?cz-3:z1-1,col=[CARPET_OF.purple,CARPET_OF.blue,CARPET_OF.green,CARPET_OF.orange,CARPET_OF.cyan][(k+(side>0?2:0)+L.indexOf(fl))%5];
       for(let x=rx+1;x<=rx+4;x++)for(let z=za+2;z<=zb-2;z++)rug(x,fl+1,z,col);}}
+  v.ravagers=(v.ravagers||[]).concat([{x:cx-4.5,y:fy+1,z:z1+4.5},{x:cx+5.5,y:fy+1,z:z1+4.5}]);
   villages.push(v);addPlace('Bandit mansion',cx,top+4,cz);}
 function crimeHideout(cx,cz,fy){const x0=cx-7,x1=cx+7,z0=cz-5,z1=cz+5;
   for(let x=x0;x<=x1;x++)for(let z=z0;z<=z1;z++){S(x,fy,z,40);for(let y=fy+1;y<=fy+4;y++)S(x,y,z,0);S(x,fy+5,z,(x-cx)%4===0&&(z-cz)%4===0?64:3);}
@@ -3765,6 +3799,9 @@ function generate(){places.length=0;LIFTS.length=0;bigHoles.length=0;SHIP_MAP.cl
     let found=false;for(let r=0;r<=110&&!found;r+=4)for(let k=0;k<Math.max(1,r);k++){const a=k/Math.max(1,r)*6.283,x=Math.round(OLDW-JUNGLE_R*.5+Math.cos(a)*r),z=Math.round(WZ-JUNGLE_R*.5+Math.sin(a)*r);if(deep(x,z)){tx=x;tz=z;found=true;break;}}
     jungleTemple(tx,tz);}
   if(!HC){banditMansion(OLDW+70,120);buildZoo(OLDW+195,115);}
+  // bandit outposts scattered around the world
+  for(let t=0,made=0;t<400&&made<(HC?4:3);t++){const x0=24+(R2()*(WX-64)|0),z0=24+(R2()*(WZ-64)|0);if(!free(x0+7,z0+7,16))continue;const b=BIO[(x0+7)+(z0+7)*WX];if(b===4||b===5||b===6)continue;
+    const fy=flat(x0,z0,15,15);if(fy<0)continue;banditOutpost(x0,z0,fy);claim(x0+7,z0+7,16);made++;}
   crimeHQ=null;if(!HC){let best=null,bs=-1;for(let cz=24;cz<WZ-24;cz+=6)for(let cx=24;cx<WX-24;cx+=6){if(inJungle(cx,cz,20)||!free(cx,cz,16))continue;const b=BIO[cx+cz*WX];if(b===7||b===2)continue;
       let mn=99;for(let dz=-6;dz<=6;dz+=2)for(let dx=-8;dx<=8;dx+=2)mn=Math.min(mn,HM[(cx+dx)+(cz+dz)*WX]);if(mn>bs){bs=mn;best={cx,cz};}}
     if(best){let fy=SEA+3;if(bs<fy+7){// no hill tall enough: raise one
@@ -4657,6 +4694,9 @@ const MT={
   watcher:{n:'Warden',hostile:1,blindHunter:1,far:26,fireproof:1,w:.6,h:2.9,hp:500,spd:2.9,dmg:[22,30],reach:2.3,drops:[[353,1,2]],build:watcherModel},
   snowgolem:{n:'Snow golem',golem:1,ranged:1,snowShot:1,range:12,w:.35,h:1.9,hp:8,spd:1.6,dmg:0,reach:1,drops:[[351,0,15]],build:snowGolemModel},
   skelhorse:{n:'Skeletal horseman',hostile:1,ranged:1,w:.6,h:2.7,hp:40,spd:3.6,dmg:5,reach:1.6,drops:[[173,1,4],[171,2,5],[136,0,2]],build:skelHorseModel},
+  ravager:{n:'Ravager',hostile:1,w:.85,h:2.2,hp:100,spd:2.5,dmg:[6,12],reach:2.5,far:24,drops:[[175,1,1],[106,1,3]],build:()=>quadruped({bw:1.25,bh:1.15,bl:2.0,lh:.9,lw:.42,hs:.95,body:'#5e5c58',leg:'#45433f',head:'#4f4d49',
+    extra:(m)=>{const hn=m.M('#d8ccb0'),dk=m.M('#2a2826'),mo=m.M('#3a3836');part(m.head,.18,.5,.18,hn,-.5,.35,-.15);part(m.head,.18,.5,.18,hn,.5,.35,-.15);part(m.head,.16,.16,.3,hn,-.56,.62,-.05);part(m.head,.16,.16,.3,hn,.56,.62,-.05);
+      part(m.head,.6,.28,.3,mo,0,-.38,-.55);part(m.head,.95,.12,.12,dk,0,.2,-.9);part(m.g,1.0,.28,1.4,m.M('#6a6864'),0,2.1,.1);}})},
   golem:{n:'Iron golem',golem:1,w:.7,h:2.65,hp:100,spd:1.5,dmg:[7,15],reach:2.4,drops:[[133,3,5]],build:golemModel},
   skeleton:{n:'Skeleton',hostile:1,ranged:1,w:.3,h:1.9,hp:20,spd:2.1,dmg:3,reach:1.4,burns:1,drops:[[173,0,2],[171,0,2]],build:skeletonModel},
   panda:{n:'Panda',w:.6,h:1.25,hp:20,spd:1.1,drops:[[1258,1,3]],build:()=>quadruped({bw:.86,bh:.72,bl:1.2,lh:.42,lw:.3,hs:.55,body:'#f2f2ee',leg:'#1c1c1c',head:'#f2f2ee',
@@ -5067,6 +5107,8 @@ function populateVillages(){carsMade=0;spawnBuses();spawnPlanes();populateCrew()
   for(const a of v.animals||[]){const m=spawnMob(a.t,a.x,a.y,a.z,a.t==='horse'?(Math.random()*6|0):undefined);m.home={x:a.x,z:a.z};m.homeR=a.r||3;m.zoo=true;}
   for(const f of v.fish||[]){const m=spawnMob(f.t,f.x,f.y,f.z);m.home={x:f.x,z:f.z};m.homeR=f.r||3;m.keep=true;}
   for(const b of v.bandits||[]){const m=spawnMob('bandit',b.x,b.y,b.z);m.home={x:v.x,z:v.z};m.keep=true;}
+  for(const r of v.ravagers||[]){const m=spawnMob('ravager',r.x,r.y,r.z);m.keep=true;if(r.pen){m.jailed=true;m.post=true;m.home={x:r.x,z:r.z};m.homeR=2;}else{m.home={x:v.x,z:v.z};m.homeR=v.R||12;}}
+  for(const w of v.witches||[]){const m=spawnMob('witch',w.x,w.y,w.z);m.keep=true;m.home={x:w.x,z:w.z};m.homeR=3;}
   if(v.general){const g=spawnMob('bgeneral',v.general.x,v.general.y,v.general.z);g.home={x:v.general.x,z:v.general.z};g.homeR=3;g.keep=true;g.mansion=v;}
   for(const c of v.captives||[]){const m=spawnMob('villager',c.x,c.y,c.z,PROFS[Math.random()*PROFS.length|0]);m.jailed=true;m.post=true;m.captive=true;m.home={x:c.x,z:c.z};}
   if(v.prison)for(let i=0;i<Math.min(40,capturedBandits);i++)spawnPrisoner(v,i);
@@ -5535,7 +5577,7 @@ function updateMobs(dt){
     else if(m.bribed){if(m.hired&&m.cmd!=='stay')for(const h of mobs){if(!h.T.hostile||h.bribed||h.dying||h.jailed||h.arena||h===m)continue;const d=Math.hypot(h.x-m.x,h.z-m.z);if(d<16&&d<td&&Math.abs(h.y-m.y)<6&&Math.hypot(h.x-P.x,h.z-P.z)<24){tgt=h;td=d;}}}
     else if(Tp.hostile&&!m.jailed){if(Tp.diver&&!(P.inWater||ISW[get(Math.floor(P.x),Math.floor(P.y+.4),Math.floor(P.z))]));else if(hostileOK&&dist<(m.anger>0?Math.max(40,Tp.far||0):(Tp.far||18))&&Math.abs(P.y-m.y)<(m.anger>0?Math.max(14,Tp.far?30:0):(Tp.far?30:8))&&wantsPlayer(m)){tgt=PL;td=dist;}
       if(!Tp.stare&&!Tp.goldy)for(const v of mobs){if(!(v.T.villager||v.T.soldier)||v.dying||v.hide||v.jailed||v.arena)continue;const d=Math.hypot(v.x-m.x,v.z-m.z);if(d<14&&d<td&&Math.abs(v.y-m.y)<6){tgt=v;td=d;}}}
-    else if(Tp.golem){if(m.anger>0&&hostileOK&&dist<24){tgt=PL;td=dist;}
+    else if(Tp.golem&&!m.jailed){if(m.anger>0&&hostileOK&&dist<24){tgt=PL;td=dist;}
       else for(const h of mobs){if(!h.T.hostile||h.bribed||h.dying||h.jailed||h.arena)continue;const d=Math.hypot(h.x-m.x,h.z-m.z);if(d<16&&d<td){tgt=h;td=d;}}}
     else if(Tp.soldier){if(m.anger>0&&hostileOK&&dist<24){tgt=PL;td=dist;}
       else{const R=m.order==='attack'?30:m.order==='stay'?7:Tp.ranged?26:18;
@@ -7010,6 +7052,8 @@ function releaseUse(){useHeld=false;if(charge<0)return;const c=Math.min(1,charge
 
 /* ---------- chests & loot ---------- */
 const LOOT={
+  potions:[[1,318,1,2],[.8,310,1,2],[.7,309,1,1],[.6,311,1,2],[.6,312,1,1],[.5,307,1,1],[.5,313,1,1],[.5,333,1,2],[.5,331,1,2],[.4,334,1,2],[.4,330,1,1],[.3,308,1,1],[.3,317,1,1]],
+  outpost:[[1,171,6,16],[.7,102,2,5],[.5,305,1,1],[.6,166,1,4],[.5,133,1,3],[.3,175,1,1],[.2,'t2',1,1]],
   house:[[.9,102,1,3],[.7,101,1,3],[.6,103,1,4],[.3,107,1,2],[.45,'t0',1,1],[.5,131,2,6],[.4,130,2,6],[.25,140,1,1],[.2,145,1,1],[.4,24,2,5],[.25,16,2,6]],
   temple:[[.7,'t1',1,1],[.5,'t1',1,1],[.35,'t2',1,1],[.25,113,1,1],[.1,'t3',1,1],[.6,102,1,3],[.6,112,2,5],[.5,134,2,5],[.4,133,1,4],[.3,135,1,2],[.15,122,1,1],[.3,175,1,1],[.5,173,1,4]],
   cabin:[[.7,109,1,3],[.5,107,1,2],[.5,101,1,3],[.6,'t0',1,1],[.3,'t2',1,1],[.5,131,2,6],[.4,136,1,3],[.25,141,1,1]],
@@ -7551,6 +7595,8 @@ function startRaid(){if(isHC())return;const vs=villages.filter(v=>v.city||!(v.mi
   for(let i=0;i<n*4&&made<n;i++){const a=ang+(Math.random()-.5)*.9,r=24+Math.random()*10;let x=Math.floor(v.x+Math.cos(a)*r),z=Math.floor(v.z+Math.sin(a)*r);
     if(v.gate){x=Math.floor(v.gate.x+(Math.random()-.5)*6);z=Math.floor(v.gate.z-14-Math.random()*8);}const y=surfaceY(x,z);
     if(y<0)continue;const b=spawnMob('bandit',x+.5,y,z+.5);b.raider=true;b.keep=true;b.home={x:v.x,z:v.z};b.war=v.gate?{x:v.gate.x+(Math.random()-.5)*2,z:v.gate.z+12+Math.random()*8}:{x:v.x+Math.cos(ang)*4+(Math.random()-.5)*6,z:v.z+Math.sin(ang)*4+(Math.random()-.5)*6};made++;}
+  if(made){const rv=1+(dayNum>4?1:0);for(let k=0;k<rv;k++){const a=ang+(Math.random()-.5)*.6,r=28;const x=Math.floor(v.x+Math.cos(a)*r),z=Math.floor(v.z+Math.sin(a)*r),y=surfaceY(x,z);if(y<0)continue;
+    const b=spawnMob('ravager',x+.5,y,z+.5);b.raider=true;b.keep=true;b.home={x:v.x,z:v.z};b.war={x:v.x+(Math.random()-.5)*6,z:v.z+(Math.random()-.5)*6};made++;}}
   if(!made)return;const vn=v.city?'the villager city':v.homes.length>=8?'a big village':'a village';raid={v,t:240,name:vn};
   say('⚔ '+made+' bandits are raiding '+vn+', '+Math.round(vs[0].d)+' blocks '+dirName(v.x-P.x,v.z-P.z)+'! The villager army is marching to war.','err');
   flash('Bandit raid! The army is going to war');sfx('boom');
