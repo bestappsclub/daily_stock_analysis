@@ -1015,7 +1015,7 @@ const NETHBLK=293,SECRETSHELF=294;B(293,'Block of netherite',[257,257,257],10,{t
 B(294,'Secret bookshelf',[32,8,8],1.5,{tool:'axe',pass:1});
 const RCTABLE=295,UNENCH=296;B(295,'Reverse crafting table',[259,258,8],2.5,{tool:'axe'});B(296,'Reverse enchanting table',[261,260,51],5,{tool:'pick'});
 const CONC0=297,CONC_OF={};COLS.forEach((c,i)=>{B(297+i,c[1]+' concrete',[262+i,262+i,262+i],1.8,{tool:'pick'});CONC_OF[c[0]]=297+i;});
-const REDSAND=313,COARSE=314,DEADBUSH=315;B(313,'Red sand',[278,278,278],.5,{tool:'shovel'});B(314,'Coarse dirt',[279,279,279],.5,{tool:'shovel'});B(315,'Dead bush',[280,280,280],0,{cross:1,drop:-1});
+const REDSAND=313,COARSE=314,DEADBUSH=315;B(313,'Red sand',[278,278,278],.5,{tool:'shovel'});B(314,'Coarse dirt',[279,279,279],.5,{tool:'shovel'});B(315,'Dead bush',[280,280,280],0,{cross:1,drop:-1});B(332,'Pumpkin stem',[52,52,52],0,{cross:1,drop:447});B(333,'Melon stem',[52,52,52],0,{cross:1,drop:448});const PSTEM=332,MSTEMC=333;
 const BED_HEAD={},BED_FOOT={};{let hid=316;for(const f of[...BEDS]){B(hid,BL[f].n,[BL[f].t[0],281,8],.3,{tool:'axe',cut:1,drop:f<100?f:1000+f});BED_HEAD[f]=hid;BED_FOOT[hid]=f;hid++;}for(const h in BED_FOOT)BEDS.add(+h);}
 const bedFootOf=(x,y,z)=>{const b=get(x,y,z);if(BED_HEAD[b])return[x,y,z];if(BED_FOOT[b]){const p=bedPartner(x,y,z);return p||[x,y,z];}return null;},bedTaken=new Map();
 const bedPartner=(x,y,z)=>{const b=get(x,y,z),want=BED_HEAD[b]||BED_FOOT[b];if(!want)return null;for(const[dx,dz]of[[1,0],[-1,0],[0,1],[0,-1]])if(get(x+dx,y,z+dz)===want)return[x+dx,y,z+dz];return null;};
@@ -1024,10 +1024,10 @@ function pairBeds(){const isFoot=new Uint8Array(512);for(const f in BED_HEAD)isF
   for(let y=1;y<WY-1;y++)for(let z=1;z<WZ-1;z++)for(let x=1;x<WX-1;x++){const i=idx(x,y,z),b=world[i];if(!isFoot[b]||done.has(i))continue;done.add(i);let ok=false;
     for(const[dx,dz]of[[1,0],[-1,0],[0,1],[0,-1]]){const j=idx(x+dx,y,z+dz);if(world[j]===b&&!done.has(j)){world[j]=BED_HEAD[b];done.add(j);ok=true;break;}}
     if(!ok)for(const[dx,dz]of[[1,0],[0,1],[-1,0],[0,-1]]){const j=idx(x+dx,y,z+dz);if(world[j]===0&&SOLID[world[idx(x+dx,y-1,z+dz)]]){world[j]=BED_HEAD[b];done.add(j);break;}}}}
-const NB=332,RIDEB=103,BARS=102,TABLE2=99,CHAIR=100,TV=101,ASPHALT=95,ROADLINE=96,ARENAC=97,ZEBRA=98,LADDER=89,SEAWEED=87,PICKLE=88,BANKC=76,ENCHT=77,HEDGE=82,CLOUD=83,SKYGLASS=84,ATM=85,ANCIENT=86;
+const NB=334,RIDEB=103,BARS=102,TABLE2=99,CHAIR=100,TV=101,ASPHALT=95,ROADLINE=96,ARENAC=97,ZEBRA=98,LADDER=89,SEAWEED=87,PICKLE=88,BANKC=76,ENCHT=77,HEDGE=82,CLOUD=83,SKYGLASS=84,ATM=85,ANCIENT=86;
 const SOLID=new Uint8Array(512),OPAQ=new Uint8Array(512);
 for(let i=1;i<NB;i++){const b=BL[i];SOLID[i]=(b.liquid||b.cross||b.pass)?0:1;OPAQ[i]=(b.liquid||b.cut||b.cross)?0:1;}
-const PLANT_ON={265:[1,2,12,259],258:[1,2,4,12,259,258],260:[1,2,12,259],160:[1,2,3,4,9,12,28,32,149,161,178,7,40],142:[138,51,137,149,1,2,3,9,12],143:[138,51,137,149,1,2,3,9,12],87:[4,26,2,3,9,87],88:[4,26,2,3,9],78:[FARMLAND],80:[FARMLAND],73:[1,2,12,42],74:[1,2,12,42],181:[1,2,12,42],182:[1,2,12,42],43:[FARMLAND],44:[FARMLAND],45:[1,2,12],46:[1,2,12],47:[1,2,12],244:[1,2,12],245:[1,2,12],246:[1,2,12],247:[1,2,12],248:[1,2,12],249:[1,2,12],250:[1,2,12],251:[1,2,12],252:[1,2,12],253:[1,2,12],48:[1,2,4,12,48]};
+const PLANT_ON={332:[42],333:[42],265:[1,2,12,259],258:[1,2,4,12,259,258],260:[1,2,12,259],160:[1,2,3,4,9,12,28,32,149,161,178,7,40],142:[138,51,137,149,1,2,3,9,12],143:[138,51,137,149,1,2,3,9,12],87:[4,26,2,3,9,87],88:[4,26,2,3,9],78:[FARMLAND],80:[FARMLAND],73:[1,2,12,42],74:[1,2,12,42],181:[1,2,12,42],182:[1,2,12,42],43:[FARMLAND],44:[FARMLAND],45:[1,2,12],46:[1,2,12],47:[1,2,12],244:[1,2,12],245:[1,2,12],246:[1,2,12],247:[1,2,12],248:[1,2,12],249:[1,2,12],250:[1,2,12],251:[1,2,12],252:[1,2,12],253:[1,2,12],48:[1,2,4,12,48]};
 
 const ITEMS={};
 function food(id,n,p,pal,f,heal){ITEMS[id]={n,kind:'food',p,pal,food:f,heal:heal||0,max:64};}
@@ -1109,7 +1109,7 @@ for(const[id,t,n,col]of[[273,'cod','cod','#b8a07a'],[274,'salmon','salmon','#d06
 const FISH_BUCKET={cod:273,salmon:274,pufferfish:275,goldfish:276};
 ITEMS[198]={n:'Lava bucket',kind:'bucket',fill:62,p:'bucket',pal:{a:'#cfcfd4',b:'#6c6c74',c:'#f2781e'},max:1};
 food(116,'Potato','potato',{a:'#c8a060',b:'#7a5a28',c:'#e8cc90'},1);food(117,'Baked potato','potato',{a:'#d8962e',b:'#7a4a14',c:'#f8d488'},5);
-ITEMS[103].place=78;ITEMS[116].place=80;
+ITEMS[103].place=78;ITEMS[116].place=80;mat(447,'Pumpkin seeds','seeds',{a:'#f0e0a0',b:'#b09a50',c:'#fff8d0'});ITEMS[447].place=332;mat(448,'Melon seeds','seeds',{a:'#2a2018',b:'#120c08',c:'#5a4a38'});ITEMS[448].place=333;
 ITEMS[199]={n:'Enchanted book',kind:'ebook',p:'book',pal:{a:'#7a3ab8',b:'#3a1a6a',c:'#f0d070'},max:1};
 food(114,'Raw cod','fish',{a:'#b8a07a',b:'#6a5a40',c:'#e8dcc0'},2);food(115,'Cooked cod','fish',{a:'#d8a060',b:'#7a5020',c:'#f4d8a0'},5);
 food(221,'Raw salmon','fish',{a:'#d86a5a',b:'#8a3a30',c:'#f8b0a0'},2);food(222,'Cooked salmon','fish',{a:'#c87a40',b:'#7a4018',c:'#f0c080'},6);
@@ -1284,7 +1284,7 @@ RC(372,1,['MMM','M.M'],{M:178});RC(373,1,['M.M','MMM','MMM'],{M:178});RC(374,1,[
 RS(290,1,[289,289,134,134]);
 RC(1136,1,['BBB','.I.','III'],{B:32,I:133});
 RC(305,1,['SIS','T.T','.S.'],{S:130,I:133,T:162});RC(1145,1,['.R.','CCC'],{R:250,C:9});
-RS(337,1,[103,134]);RS(338,1,[116,134]);RS(339,1,[341,134]);RC(340,1,['.I','S.'],{I:133,S:130});RS(343,1,[342,342,342,342,342,342,342,342,342]);
+RS(337,1,[103,134]);RS(338,1,[116,134]);RS(339,1,[341,134]);RC(340,1,['.I','S.'],{I:133,S:130});RS(343,1,[342,342,342,342,342,342,342,342,342]);RS(447,4,[1147]);RS(448,1,[341]);
 RS(345,1,[164,162]);RC(356,1,['III','.RW'],{I:133,R:179,W:'planks'});RS(359,1,[356,1016,133,133]);RC(360,1,['III','GII'],{I:133,G:356});RC(363,1,['MMM','.D.'],{M:360,D:135});RC(361,1,['III','T.I','III'],{I:133,T:1114});RS(362,2,[1114,355,133]);RC(354,1,['FSF','FLF','F.F'],{F:163,S:162,L:136});RS(355,3,[164,262]);RC(1155,1,['SS'],{S:3});RC(1157,1,['CCC','CBC','CRC'],{C:9,B:170,R:179});RC(1159,1,['.G.','GLG','.G.'],{G:134,L:180});RC(1160,1,['C','C','C'],{C:178});RS(1161,1,[351,351,351,351]);RS(1170,1,[352,352,352,352]);RS(1173,1,[14,14,14,14,14,14,14,14,14]);RS(1174,1,[1173,1173,1173,1173,1173,1173,1173,1173,1173]);RS(14,4,[351,351,351,351,1161]);RC(1164,1,['III','IRI','IGI'],{I:133,R:179,G:16});RC(1162,1,['GGG','GRG','GEG'],{G:134,R:179,E:166});RC(1163,1,['GGG','GCG','GGG'],{G:134,C:25});RC(349,1,['SSS','SSS','.T.'],{S:162,T:130});RS(1153,1,[232,232,232,232,168]);RS(1154,1,[169,169,169,169,232]);RC(304,1,['GEG','GDG','.G.'],{G:134,E:166,D:135});
 [[124,284],[144,285],[149,286],[154,287],[159,288],[212,280],[213,281],[214,282],[215,283]].forEach(([d,n])=>RS(n,1,[d,290]));
 RC(291,1,['PIP','PPP','.P.'],{P:'planks',I:133});[['planks',298],['stone',299],[133,292],[134,300],[135,301]].forEach(([m,id])=>RC(id,1,['..M','.S.','S..'],{M:m,S:130}));RS(302,1,[301,290]);
@@ -3988,9 +3988,9 @@ const crops=new Set();
 const fires=new Map();
 function fireLife(x,y,z){return get(x,y-1,z)===NETHERRACK?Infinity:5+Math.random()*8;}
 function flamNear(x,y,z){for(const d of DIRS6)if(FLAM[get(x+d[0],y+d[1],z+d[2])])return true;return false;}
-const NEXTCROP={43:44,78:79,80:81};const GROWS=b=>!!NEXTCROP[b]||b===73||b===74||b===48;
+const NEXTCROP={43:44,78:79,80:81};const GROWS=b=>b===332||b===333||!!NEXTCROP[b]||b===73||b===74||b===48;
 // a crop must sit on the right ground; anything left floating in the air (like old sky farms) is removed
-function cropSupported(b,u){return b===48?[1,2,4,12,48].includes(u):(b===73||b===74)?[1,2,12,42].includes(u):NEXTCROP[b]||b===44||b===79||b===81?u===FARMLAND:true;}
+function cropSupported(b,u){return b===48?[1,2,4,12,48].includes(u):(b===73||b===74)?[1,2,12,42].includes(u):NEXTCROP[b]||b===44||b===79||b===81||b===332||b===333?u===FARMLAND:true;}
 const lavaSpots=new Set();
 const busStops=[];let busRoute=null;
 const ROADOK=new Set([261,262,264,265,259,257,258,1,2,3,4,12,13,26,45,46,47,244,245,246,247,248,249,250,251,252,253,5,6,18,19,15,73,74]);
@@ -4439,9 +4439,13 @@ function growCrops(dt){cropT-=dt;if(cropT>0)return;cropT=2;
   crops.forEach(k=>{const p=k.split(',').map(Number),b=get(p[0],p[1],p[2]);
     if(GROWS(b)&&!cropSupported(b,get(p[0],p[1]-1,p[2]))){setBlock(p[0],p[1],p[2],0);return;}
     if(NEXTCROP[b]){if(Math.random()<.05)setBlock(p[0],p[1],p[2],NEXTCROP[b]);}
+    else if(b===332||b===333){if(Math.random()<.05)growFruit(p[0],p[1],p[2],b===332?PUMPKIN:MELON);}
     else if(b===48){if(Math.random()<.03)growCane(p[0],p[1],p[2]);}
     else if(b===73||b===74||b===181||b===182){if(Math.random()<.03&&lightAtB(p[0],p[1]+1,p[2])>=8)growTree(p[0],p[1],p[2],b);}
     else crops.delete(k);});}
+// a pumpkin or melon stem grows its fruit on a free spot next to it (dirt, grass or farmland underneath)
+function growFruit(x,y,z,f){for(const d of DIRS6){if(d[1])continue;if(get(x+d[0],y,z+d[2])===f)return;}
+  const sp=DIRS6.filter(d=>!d[1]&&!get(x+d[0],y,z+d[2])&&[1,2,42,314].includes(get(x+d[0],y-1,z+d[2])));if(!sp.length)return;const d=sp[Math.random()*sp.length|0];setBlock(x+d[0],y,z+d[2],f);}
 function growCane(x,y,z){if(get(x,y+1,z))return;let b=y;while(get(x,b-1,z)===48)b--;if(y-b>=2)return;
   for(const d of DIRS6){if(d[1])continue;if(ISW[get(x+d[0],b-1,z+d[2])]){setBlock(x,y+1,z,48);return;}}}
 function lightAtB(x,y,z){const l=litAt(x,y,z);return Math.max(l>>4,l&15);}
@@ -6699,8 +6703,8 @@ function useAction(){if(ui!=='play'||P.dead||P.spec)return;{const s0=inv[sel];if
   if(d.kind==='spear'){spearDash();return;}
   if(d.kind==='trident'){throwTrident();return;}
   if(d.kind==='knife'){const b=target&&get(target.x,target.y,target.z);
-    if(b===MELON){setBlock(target.x,target.y,target.z,0);dropItem(341,5+(Math.random()*4|0),target.x+.5,target.y+.5,target.z+.5);wear(1);swing();sfx('break');flash('You sliced the melon open!');return;}
-    if(b===PUMPKIN){setBlock(target.x,target.y,target.z,CARVED);dropItem(342,4+(Math.random()*3|0),target.x+.5+target.n[0]*.6,target.y+.5,target.z+.5+target.n[2]*.6);wear(1);swing();sfx('break');flash('You carved the pumpkin! Break it to get a carved pumpkin you can wear');return;}
+    if(b===MELON){setBlock(target.x,target.y,target.z,0);dropItem(341,5+(Math.random()*4|0),target.x+.5,target.y+.5,target.z+.5);dropItem(448,2,target.x+.5,target.y+.5,target.z+.5);wear(1);swing();sfx('break');flash('You sliced the melon open!');return;}
+    if(b===PUMPKIN){setBlock(target.x,target.y,target.z,CARVED);dropItem(342,4+(Math.random()*3|0),target.x+.5+target.n[0]*.6,target.y+.5,target.z+.5+target.n[2]*.6);dropItem(447,2,target.x+.5+target.n[0]*.6,target.y+.5,target.z+.5+target.n[2]*.6);wear(1);swing();sfx('break');flash('You carved the pumpkin! Break it to get a carved pumpkin you can wear');return;}
     flash('Use the knife on a melon or a pumpkin');return;}
   if(d.kind==='net'){castNet();return;}
   if(d.kind==='gun'){useHeld=true;shootGun(s);return;}
@@ -6763,6 +6767,8 @@ function useAction(){if(ui!=='play'||P.dead||P.spec)return;{const s0=inv[sel];if
       else flash('Your new pet '+MT[t].n.toLowerCase()+' loves you already and follows you. Use it with an empty hand to make it stay or follow.');}
     return;}
   if(d.kind==='food'&&!(d.place&&target&&get(target.x,target.y,target.z)===FARMLAND&&target.n[1]===1)){eat(s);return;}
+  if(s.id===350&&target&&get(target.x,target.y,target.z)===32&&get(target.x,target.y+1,target.z)===0){const tx=target.x,ty=target.y+1,tz=target.z;world[idx(tx,ty,tz)]=CARVED;
+    if(checkGolem(tx,ty,tz)){useOne();return;}world[idx(tx,ty,tz)]=0;flash('To build an iron golem: 2 iron blocks stacked, one more on each side of the top one (a T), then the carved pumpkin on top');return;}
   if(s.id===350&&target&&get(target.x,target.y,target.z)===SNOWBLK&&get(target.x,target.y-1,target.z)===SNOWBLK){const gx=target.x,gy=target.y-1,gz=target.z;
     setBlock(gx,gy+1,gz,0);setBlock(gx,gy,gz,0);const g=spawnMob('snowgolem',gx+.5,gy,gz+.5);g.keep=true;g.fromEgg=true;useOne();burst(gx+.5,gy+1,gz+.5,[1,1,1],20);sfx('pop');
     flash('You made a snow golem! It throws snowballs at flares and wailers');return;}
@@ -6779,7 +6785,7 @@ function useAction(){if(ui!=='play'||P.dead||P.spec)return;{const s0=inv[sel];if
     if(pb.shape&&pb.shape!=='fence'&&pb.shape!=='gate'&&pb.shape!=='slab'&&pb.shape!=='stairs'&&pid!==ANVIL&&(!SOLID[get(x,y-1,z)]||BL[get(x,y-1,z)].shape)){flash('Put it on top of a solid block');return;}
     if(pb.cross){const below=get(x,y-1,z);
       const ok=pid===COBWEB?true:pid===TORCH?(SOLID[below]&&!BL[below].cross):(PLANT_ON[pid]||[]).includes(below);
-      if(!ok){flash(pid===WHEAT0?'Seeds only grow on farmland. Use a hoe on grass or dirt first':pid===48?'Sugar cane grows on sand, grass or dirt':'That can’t grow there');return;}}
+      if(!ok){flash(pid===WHEAT0||pid===332||pid===333?'Seeds only grow on farmland. Use a hoe on grass or dirt first':pid===48?'Sugar cane grows on sand, grass or dirt':'That can’t grow there');return;}}
     if(SOLID[pid]){if(x<P.x+P.w&&x+1>P.x-P.w&&y<P.y+P.h&&y+1>P.y&&z<P.z+P.w&&z+1>P.z-P.w)return;
       for(const m of mobs)if(x<m.x+m.w&&x+1>m.x-m.w&&y<m.y+m.h&&y+1>m.y&&z<m.z+m.w&&z+1>m.z-m.w)return;}
     if(mode==='survival')makeNoise(x+.5,y,z+.5,1);
